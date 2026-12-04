@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<!-- Mein Vermögen – Startseite – Version 1 – 04.12.2026 20:20 -->
+<html lang="de" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mein Vermögen</title><meta name="theme-color" content="#f6f7f9">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root,html[data-theme=light]{--bg:#f6f7f9;--card:#fff;--card2:#f0f2f5;--line:rgba(16,24,40,.07);--line2:rgba(16,24,40,.13);--txt:#0d1117;--mut:#6b7280;--up:#0e9f6e;--dn:#e5484d;--acc:#0f9d8a;--acc2:#e6f6f3;--shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05)}
+html[data-theme=dark]{--bg:#0b0c0f;--card:#15171c;--card2:#1d2027;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--txt:#f3f4f6;--mut:#8b919c;--up:#2fd39a;--dn:#ff6369;--acc:#2dd4bf;--acc2:rgba(45,212,191,.12);--shadow:0 8px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 110px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hrow{display:flex;align-items:center;justify-content:space-between;max-width:760px;margin:0 auto;padding:14px 16px 8px}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:34px;height:34px;border-radius:10px}
+h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}.ver{font-size:11px;color:var(--mut)}
+.ibtn{border:0;background:var(--card2);border-radius:12px;width:38px;height:38px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin:14px 0}
+h2{font-size:18px;font-weight:800;margin:24px 2px 10px}
+.mut{color:var(--mut)}.up{color:var(--up)}.dn{color:var(--dn)}
+.big{font-size:36px;font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.chart{height:200px;margin:10px -6px 0;position:relative}
+.alloc{display:flex;height:10px;border-radius:9px;overflow:hidden;margin:14px 0 8px;background:var(--card2)}.alloc i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mut)}.leg span i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.row .ic{width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:flex;align-items:center;justify-content:center}.row .ic svg{width:19px;height:19px}
+.row .nm{min-width:0}.row .nm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .nm small{color:var(--mut);font-size:12px}
+.row .rt{text-align:right}.row .rt b{display:block;font-variant-numeric:tabular-nums}.row .rt small{font-size:12.5px;font-weight:650}
+.sec{display:flex;justify-content:space-between;align-items:baseline}.sec b{font-size:16px}
+.note{font-size:12.5px;color:var(--mut);line-height:1.5}
+.inp{width:100%;border:1px solid var(--line2);background:var(--card2);border-radius:12px;padding:10px;font-size:15px;outline:none}.inp:focus{border-color:var(--acc)}
+.acc{display:grid;grid-template-columns:1fr 130px 34px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.suf{position:relative}.suf em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mut);font-size:13px;pointer-events:none}.suf .inp{padding-right:26px;text-align:right}
+.chip{border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:650;font-size:13.5px;cursor:pointer}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:650;color:var(--mut);padding:4px 10px;cursor:pointer}nav button svg{width:22px;height:22px}nav button.on{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:50;background:var(--txt);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600}
+.empty{padding:6px 0}
+</style></head><body>
+<header><div class="hrow"><div class="brand"><img src="icon-192.png" alt=""><div><h1>Mein Vermögen</h1><div class="ver">Version 1 · <span id="st">lädt …</span></div></div></div>
+  <button class="ibtn" id="theme" aria-label="Hell/Dunkel"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div></header>
+<div class="wrap" id="main"></div>
+<nav id="nav">
+  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg>Vermögen</button>
+  <button data-go="ak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Aktien</button>
+  <button data-go="kr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4zm0 4h4.5a2 2 0 0 1 0 4H9.5zM9.5 6.5v11M12 6.5V8M12 16v1.5"/></svg>Krypto</button>
+  <button data-tab="acc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>Konten</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mehr</button>
+</nav>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+const J = (k, d) => { try { return JSON.parse(LS(k) || 'null') ?? d; } catch (e) { return d; } };
+const eur = v => v == null || !isFinite(v) ? '–' : Math.round(v).toLocaleString('de-DE') + ' €';
+const eur2 = v => v == null || !isFinite(v) ? '–' : v.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
+const pc = v => v == null || !isFinite(v) ? '' : (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' %';
+const cls = v => v == null ? '' : v >= 0 ? 'up' : 'dn';
+const today = () => new Date().toISOString().slice(0, 10);
+function toast(m){ const x = document.createElement('div'); x.className = 'toast'; x.textContent = m; document.body.append(x); setTimeout(() => x.remove(), 2200); }
+document.documentElement.dataset.theme = LS('hub_theme') || 'light';
+$('theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; LS('hub_theme', t); render(); };
+// ---------- Wo liegen die beiden Dashboards? (gleiche Adresse, eigene Unterordner – wird automatisch gesucht)
+const CAND = {ak: ['/Aktien-Dashboard/', '/aktien-dashboard/', '/Aktien/', '/aktien/'], kr: ['/Krypto-Dashboard/', '/krypto-dashboard/', '/Crypto-Dashboard/', '/crypto-dashboard/', '/Krypto/', '/krypto/', '/Krypto-Score/', '/Krypto-Score-Dashboard/']};
+const NAME = {ak: 'Aktien Score', kr: 'Krypto Score'};
+let PATHS = J('hub_paths', {});
+async function findPath(k){ if (PATHS[k]) return PATHS[k];
+  for (const p of CAND[k]) { try { const r = await fetch(p + 'manifest.webmanifest', {cache: 'no-store'}); if (r.ok) { const m = await r.json(); if ((m.name || '') === NAME[k]) { PATHS[k] = p; LS('hub_paths', JSON.stringify(PATHS)); return p; } } } catch (e) {} }
+  return null; }
+// ---------- Kurse aus den Dashboards lesen
+let AK = null, KR = null;
+async function loadAk(){ const p = await findPath('ak'); if (!p) return null; try { const t = await (await fetch(p + 'index.html', {cache: 'no-store'})).text(); const m = t.match(/const D = (.*);\n/); if (!m) return null; const D = JSON.parse(m[1]); return {rows: D.rows, updated: D.updated}; } catch (e) { return null; } }
+async function loadKr(){ const p = await findPath('kr'); if (!p) return null; try { const t = await (await fetch(p + 'index.html', {cache: 'no-store'})).text(); const m = t.match(/window\.DATA = (\{[\s\S]*?\});<\/script>/); if (!m) return null; const D = JSON.parse(m[1]);
+    const fx = D.fx && D.fx.length ? D.fx[D.fx.length - 1][1] : null; return {coins: D.coins || [], fx, updated: D.updated}; } catch (e) { return null; } }
+// ---------- Bestände
+const ACC0 = [{n: 'Trade Republic (Verrechnungskonto)', v: 0}, {n: 'Scalable Capital (Verrechnungskonto)', v: 0}, {n: 'Sparda-Bank (wird aufgelöst)', v: 0}, {n: 'Bondora Go & Grow', v: 0}, {n: 'Bitvavo (Guthaben)', v: 0}, {n: 'Bitget (Guthaben)', v: 0}];
+let ACC = J('hub_acc', null) || ACC0.map(x => Object.assign({}, x));
+const accSave = () => LS('hub_acc', JSON.stringify(ACC));
+function stockPos(){ const P = J('ak_pos', {}), out = []; if (!AK) return out;
+  for (const [id, L] of Object.entries(P)) { const r = AK.rows.find(x => x.id === id); if (!r || !L || !L.length) continue; const n = L.reduce((a, t) => a + t.n, 0), c = L.reduce((a, t) => a + t.n * t.p, 0); out.push({nm: r.n, sub: `${n.toLocaleString('de-DE')} Stück`, v: n * r.p, c, art: r.art}); }
+  return out.sort((a, b) => b.v - a.v); }
+function cryptoPos(){ const P = J('pos', {}), out = []; if (!KR) return out;
+  for (const [sym, L] of Object.entries(P)) { const m = KR.coins.find(x => x.s === sym); if (!m || !L || !L.length) continue; let v = 0, c = 0;
+    for (const e of L) { const fx = KR.fx || 1, px = e.cc === 'EUR' ? m.p / fx : m.p, lev = e.ty === 'fut' ? (+e.lev || 1) : 1, dir = e.ty === 'fut' && e.side === 'short' ? -1 : 1;
+      const qty = e.q ? +e.q : (e.a ? +e.a * (e.ty === 'fut' ? lev : 1) / e.p : 0), cost = e.ty === 'fut' ? qty * e.p / lev : qty * e.p, val = cost + dir * qty * (px - e.p), toE = e.cc === 'EUR' ? 1 : 1 / fx;
+      v += val * toE; c += cost * toE; }
+    out.push({nm: sym, sub: L.map(e => e.ty === 'fut' ? 'Futures' : e.ty === 'etp' ? 'ETP' : 'Coins').filter((x, i, a) => a.indexOf(x) === i).join(' · '), v, c}); }
+  return out.sort((a, b) => b.v - a.v); }
+// ---------- Verlauf: einmal pro Tag den Gesamtstand merken
+function snap(tot, parts){ const H = J('hub_hist', {}); H[today()] = [Math.round(tot), Math.round(parts[0]), Math.round(parts[1]), Math.round(parts[2])]; LS('hub_hist', JSON.stringify(H)); return H; }
+// ---------- Seiten
+let tab = 'home', chart = null;
+const ICS = {s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg>', k: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M10 8v8m2-8v8m-3-6h4a1.5 1.5 0 0 1 0 3H9m0 0h4.5a1.5 1.5 0 0 1 0 3H9"/></svg>', b: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M12 10v8M19 10v8M3 21h18"/></svg>'};
+const COL = ['#0f9d8a', '#7c6cf5', '#94a3b8'];
+function rowHtml(ic, nm, sub, v, c){ const g = c ? v - c : null; return `<div class="row"><span class="ic">${ic}</span><div class="nm"><b>${esc(nm)}</b><small>${esc(sub || '')}</small></div><div class="rt"><b>${eur(v)}</b>${g != null ? `<small class="${cls(g)}">${eur(g)} ${pc(c ? g / c * 100 : null)}</small>` : ''}</div></div>`; }
+function homeHtml(){ const S = stockPos(), K = cryptoPos(), A = ACC.filter(a => +a.v), sS = S.reduce((a, x) => a + x.v, 0), sK = K.reduce((a, x) => a + x.v, 0), sA = A.reduce((a, x) => a + (+x.v || 0), 0), tot = sS + sK + sA;
+  const H = (AK || KR) ? snap(tot, [sS, sK, sA]) : J('hub_hist', {}), ds = Object.keys(H).sort(), prev = ds.length > 1 ? H[ds[ds.length - 2]][0] : null, d30 = ds.find(d => d >= new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10));
+  const ch = prev ? tot - prev : null, ch30 = d30 && d30 !== today() ? tot - H[d30][0] : null, w = v => tot > 0 ? Math.max(0, v / tot * 100) : 0;
+  return `<div class="card"><small class="mut">Gesamtvermögen</small><div class="big">${eur(tot)}</div>
+      <div style="font-size:14px">${ch != null ? `<b class="${cls(ch)}">${(ch >= 0 ? '+' : '−') + eur(Math.abs(ch))}</b> <span class="mut">seit ${new Date(ds[ds.length - 2]).toLocaleDateString('de-DE')}</span>` : '<span class="mut">Die Kurve entsteht ab jetzt – jeden Tag, an dem du die App öffnest, kommt ein Punkt dazu.</span>'}${ch30 != null ? ` · <b class="${cls(ch30)}">${pc(ch30 / (tot - ch30) * 100)}</b> <span class="mut">30 Tage</span>` : ''}</div>
+      <div class="chart" id="hc"></div>
+      <div class="alloc"><i style="width:${w(sS)}%;background:${COL[0]}"></i><i style="width:${w(sK)}%;background:${COL[1]}"></i><i style="width:${w(sA)}%;background:${COL[2]}"></i></div>
+      <div class="leg"><span><i style="background:${COL[0]}"></i>Aktien & ETFs ${eur(sS)}</span><span><i style="background:${COL[1]}"></i>Krypto ${eur(sK)}</span><span><i style="background:${COL[2]}"></i>Konten ${eur(sA)}</span></div></div>
+    <h2>Aktien & ETFs</h2><div class="card" style="padding:4px 16px">${S.length ? S.map(x => rowHtml(ICS.s, x.nm, x.sub, x.v, x.c)).join('') : `<p class="note empty">${AK ? 'Noch keine Positionen – trag sie auf der Aktien-Seite ein oder lies dort die Scalable-Datei ein.' : 'Aktien-Seite nicht gefunden (siehe „Mehr“).'}</p>`}</div>
+    <h2>Krypto</h2><div class="card" style="padding:4px 16px">${K.length ? K.map(x => rowHtml(ICS.k, x.nm, x.sub, x.v, x.c)).join('') : `<p class="note empty">${KR ? 'Noch keine Positionen – trag sie auf der Krypto-Seite unter „Meine Position“ ein.' : 'Krypto-Seite nicht gefunden (siehe „Mehr“).'}</p>`}</div>
+    <h2>Konten</h2><div class="card" style="padding:4px 16px">${A.length ? A.map(a => rowHtml(ICS.b, a.n, a.d ? 'Stand ' + new Date(a.d).toLocaleDateString('de-DE') : '', +a.v)).join('') : '<p class="note empty">Trag deine Kontostände unter „Konten“ ein.</p>'}</div>
+    <p class="note">Alles wird nur auf diesem Handy berechnet und gespeichert – nichts davon landet auf GitHub. Kurse: Aktien ${AK ? new Date(AK.updated).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'}) : '–'}, Krypto ${KR ? new Date(KR.updated).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'}) : '–'}.</p>`; }
+function accHtml(){ return `<h2>Konten</h2><div class="card"><p class="note" style="margin-top:0">Guthaben, die nicht in Aktien oder Krypto stecken – z. B. Verrechnungskonten, Tagesgeld, Go & Grow. Depots bei Scalable und Trade Republic zählen schon über die Aktien-Seite mit.</p>
+    ${ACC.map((a, i) => `<div class="acc"><input class="inp" data-an="${i}" value="${esc(a.n)}"><span class="suf"><input class="inp" type="number" inputmode="decimal" step="any" data-av="${i}" value="${a.v || ''}" placeholder="0"><em>€</em></span><button class="ibtn" data-adel="${i}" aria-label="löschen">×</button></div>`).join('')}
+    <div class="btnrow"><button class="chip" data-aadd="1">+ Konto</button></div><p class="note">Änderungen werden sofort gespeichert.</p></div>`; }
+function moreHtml(){ return `<h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
+    <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
+    <h2>Sichern</h2><div class="card"><p class="note" style="margin-top:0">Speichert alles – Konten, Verlauf, Aktien- und Krypto-Positionen – als eine Datei, z. B. für Google Drive oder ein neues Handy.</p>
+    <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
+    <p class="note" style="text-align:center">Mein Vermögen · Version 1</p>`; }
+function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab)); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
+  $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : moreHtml(); if (tab === 'home') drawChart(); }
+function drawChart(){ const L = window.LightweightCharts, el = $('hc'); if (!L || !el) return; const H = J('hub_hist', {}), ds = Object.keys(H).sort(); if (ds.length < 2) { el.style.height = '0'; return; }
+  const cs = getComputedStyle(document.documentElement), acc = cs.getPropertyValue('--acc').trim();
+  chart = L.createChart(el, {autoSize: true, layout: {background: {type: 'solid', color: 'transparent'}, textColor: cs.getPropertyValue('--mut').trim(), fontSize: 11}, grid: {vertLines: {visible: false}, horzLines: {color: cs.getPropertyValue('--line').trim()}},
+    rightPriceScale: {borderVisible: false}, timeScale: {borderVisible: false, fixLeftEdge: true, fixRightEdge: true}, handleScroll: false, handleScale: false, crosshair: {mode: 0, vertLine: {labelVisible: false}},
+    localization: {locale: 'de-DE', priceFormatter: v => Math.round(v).toLocaleString('de-DE') + ' €'}});
+  const s = chart.addAreaSeries({lineColor: acc, topColor: acc + '33', bottomColor: acc + '00', lineWidth: 2, priceLineVisible: false}); s.setData(ds.map(d => ({time: d, value: H[d][0]}))); chart.timeScale().fitContent(); }
+// ---------- Bedienung
+document.addEventListener('click', async e => { const g = s => e.target.closest(s); let b;
+  if ((b = g('[data-tab]'))) { tab = b.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  if ((b = g('[data-go]'))) { const p = await findPath(b.dataset.go); if (p) location.href = p; else { toast('Seite nicht gefunden – Adresse unter „Mehr“ eintragen'); tab = 'more'; render(); } return; }
+  if ((b = g('[data-aadd]'))) { ACC.push({n: 'Neues Konto', v: 0}); accSave(); render(); return; }
+  if ((b = g('[data-adel]'))) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '?'; return; } ACC.splice(+b.dataset.adel, 1); accSave(); render(); return; }
+  if ((b = g('[data-bk]'))) { if (b.dataset.bk === 'load') { $('fBk').click(); return; }
+    const o = {app: 'Mein Vermögen', at: new Date().toISOString(), data: {}}; ['hub_acc', 'hub_hist', 'hub_paths', 'ak_pos', 'ak_imp', 'ak_favs', 'pos', 'ksig'].forEach(k => { const v = LS(k); if (v != null) o.data[k] = v; });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], {type: 'application/json'})); a.download = `vermoegen-sicherung-${today()}.json`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('Sicherung gespeichert'); } });
+document.addEventListener('input', e => { const t = e.target;
+  if (t.dataset.an != null) { ACC[+t.dataset.an].n = t.value; accSave(); }
+  if (t.dataset.av != null) { ACC[+t.dataset.av].v = +t.value || 0; ACC[+t.dataset.av].d = today(); accSave(); }
+  if (t.dataset.path) { let v = t.value.trim(); if (v && !v.startsWith('/')) v = '/' + v; if (v && !v.endsWith('/')) v += '/'; if (v) PATHS[t.dataset.path] = v; else delete PATHS[t.dataset.path]; LS('hub_paths', JSON.stringify(PATHS)); } });
+document.addEventListener('change', e => { if (e.target.id !== 'fBk' || !e.target.files[0]) return; const fr = new FileReader();
+  fr.onload = () => { try { const o = JSON.parse(fr.result); Object.entries(o.data || {}).forEach(([k, v]) => LS(k, v)); ACC = J('hub_acc', ACC); PATHS = J('hub_paths', {}); toast('Wiederhergestellt'); render(); } catch (x) { toast('Datei nicht erkannt'); } }; fr.readAsText(e.target.files[0]); e.target.value = ''; });
+(async () => { render(); [AK, KR] = await Promise.all([loadAk(), loadKr()]);
+  $('st').textContent = AK || KR ? 'Stand ' + new Date().toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) + ' Uhr' : 'Dashboards nicht gefunden'; render(); })();
+</script></body></html>
