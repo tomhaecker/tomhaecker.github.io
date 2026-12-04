@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Mein Vermögen – Startseite – Version 1 – 04.12.2026 20:20 -->
-<html lang="de" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Mein Vermögen – Startseite – Version 2 – 04.12.2026 21:00 -->
+<html lang="de" data-theme="light" data-app="hub"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mein Vermögen</title><meta name="theme-color" content="#f6f7f9">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -35,16 +35,22 @@ h2{font-size:18px;font-weight:800;margin:24px 2px 10px}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
 nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:650;color:var(--mut);padding:4px 10px;cursor:pointer}nav button svg{width:22px;height:22px}nav button.on{color:var(--acc)}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:50;background:var(--txt);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:50;background:var(--txt);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600}
 .empty{padding:6px 0}
+:root{--ab-bg:color-mix(in srgb,var(--card) 96%,transparent);--ab-line:var(--line);--ab-mut:var(--mut);--ab-acc:var(--acc)}
+nav#nav{bottom:calc(57px + env(safe-area-inset-bottom));padding:5px 6px;background:color-mix(in srgb,var(--bg) 94%,transparent)}nav#nav button{font-size:10.5px}nav#nav button svg{width:19px;height:19px}
+.wrap{padding-bottom:180px}
+.ac{border-bottom:1px solid var(--line);padding:12px 0}.ac:last-child{border-bottom:0}.ac summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.ac summary::-webkit-details-marker{display:none}
+.ac summary b{display:block}.ac summary small{color:var(--mut);font-size:12px}.ac .rt{text-align:right}.ac .rt b{font-variant-numeric:tabular-nums}
+.sub{margin-top:12px;padding:12px;border-radius:14px;background:var(--card2)}.sub h4{margin:0 0 8px;font-size:13px}.g2{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}.g2 label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
+.warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><img src="icon-192.png" alt=""><div><h1>Mein Vermögen</h1><div class="ver">Version 1 · <span id="st">lädt …</span></div></div></div>
+<header><div class="hrow"><div class="brand"><img src="icon-192.png" alt=""><div><h1>Mein Vermögen</h1><div class="ver">Version 2 · <span id="st">lädt …</span></div></div></div>
   <button class="ibtn" id="theme" aria-label="Hell/Dunkel"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
-  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg>Vermögen</button>
-  <button data-go="ak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Aktien</button>
-  <button data-go="kr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4zm0 4h4.5a2 2 0 0 1 0 4H9.5zM9.5 6.5v11M12 6.5V8M12 16v1.5"/></svg>Krypto</button>
+  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
   <button data-tab="acc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>Konten</button>
   <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mehr</button>
 </nav>
@@ -72,71 +78,136 @@ async function findPath(k){ if (PATHS[k]) return PATHS[k];
 let AK = null, KR = null;
 async function loadAk(){ const p = await findPath('ak'); if (!p) return null; try { const t = await (await fetch(p + 'index.html', {cache: 'no-store'})).text(); const m = t.match(/const D = (.*);\n/); if (!m) return null; const D = JSON.parse(m[1]); return {rows: D.rows, updated: D.updated}; } catch (e) { return null; } }
 async function loadKr(){ const p = await findPath('kr'); if (!p) return null; try { const t = await (await fetch(p + 'index.html', {cache: 'no-store'})).text(); const m = t.match(/window\.DATA = (\{[\s\S]*?\});<\/script>/); if (!m) return null; const D = JSON.parse(m[1]);
-    const fx = D.fx && D.fx.length ? D.fx[D.fx.length - 1][1] : null; return {coins: D.coins || [], fx, updated: D.updated}; } catch (e) { return null; } }
-// ---------- Bestände
-const ACC0 = [{n: 'Trade Republic (Verrechnungskonto)', v: 0}, {n: 'Scalable Capital (Verrechnungskonto)', v: 0}, {n: 'Sparda-Bank (wird aufgelöst)', v: 0}, {n: 'Bondora Go & Grow', v: 0}, {n: 'Bitvavo (Guthaben)', v: 0}, {n: 'Bitget (Guthaben)', v: 0}];
-let ACC = J('hub_acc', null) || ACC0.map(x => Object.assign({}, x));
-const accSave = () => LS('hub_acc', JSON.stringify(ACC));
+    const fx = D.fx && D.fx.length ? D.fx[D.fx.length - 1][1] : null; return {coins: D.coins || [], fx, fxs: D.fx || [], updated: D.updated}; } catch (e) { return null; } }
+// ---------- Konten: Verlauf der Kontostände + Zinsliste (gültig ab)
+const T0 = today();
+const ACC0 = [{n: 'Trade Republic (Girokonto)', h: [], r: [[T0, 2.5]]}, {n: 'Scalable Capital Tagesgeld', h: [], r: [[T0, 2.6]]}, {n: 'Scalable Capital Verrechnungskonto', h: [], r: [[T0, 0]]},
+  {n: 'Bondora Go & Grow', h: [], r: [['2024-01-01', 6.75], ['2025-04-01', 6]]}, {n: 'Sparda-Bank (wird aufgelöst)', h: [], r: [[T0, 0]]}, {n: 'Bitvavo (Guthaben)', h: [], r: [[T0, 0]]}, {n: 'Bitget (Guthaben)', h: [], r: [[T0, 0]]}];
+function migrate(L){ if (!Array.isArray(L)) return null; return L.map(a => { if (a.h) return a; const o = {n: a.n, h: +a.v ? [[a.d || T0, +a.v]] : [], r: [[T0, 0]]};
+  if (/trade republic/i.test(a.n)) { o.r = [[T0, 2.5]]; o.n = a.n.replace('Verrechnungskonto', 'Girokonto'); } if (/go ?& ?grow|bondora/i.test(a.n)) o.r = [['2024-01-01', 6.75], ['2025-04-01', 6]]; return o; }); }
+let ACC = migrate(J('hub_acc', null)) || ACC0.map(x => JSON.parse(JSON.stringify(x)));
+if (!ACC.some(a => /tagesgeld/i.test(a.n) && /scalable/i.test(a.n))) ACC.splice(1, 0, {n: 'Scalable Capital Tagesgeld', h: [], r: [[T0, 2.6]]});
+const accSave = () => LS('hub_acc', JSON.stringify(ACC)); accSave();
+const dnum = s => Math.floor(Date.parse(s + 'T12:00:00Z') / 864e5), dstr = n => new Date(n * 864e5).toISOString().slice(0, 10);
+const rateAt = (a, d) => { let r = 0; for (const [x, v] of (a.r || []).slice().sort((p, q) => p[0].localeCompare(q[0]))) { if (dnum(x) <= d) r = v; } return r; };
+function grow(a, from, to){ let f = 1; for (let d = from; d < to; d++) f *= 1 + rateAt(a, d) / 100 / 365; return f; }
+function accAt(a, d){ const H = (a.h || []).slice().sort((p, q) => p[0].localeCompare(q[0])); let last = null; for (const e of H) { if (dnum(e[0]) <= d) last = e; } if (!last) return 0; return last[1] * grow(a, dnum(last[0]), d); }
+const accNow = a => accAt(a, dnum(T0));
+// ---------- Positionen
 function stockPos(){ const P = J('ak_pos', {}), out = []; if (!AK) return out;
-  for (const [id, L] of Object.entries(P)) { const r = AK.rows.find(x => x.id === id); if (!r || !L || !L.length) continue; const n = L.reduce((a, t) => a + t.n, 0), c = L.reduce((a, t) => a + t.n * t.p, 0); out.push({nm: r.n, sub: `${n.toLocaleString('de-DE')} Stück`, v: n * r.p, c, art: r.art}); }
+  for (const [id, L] of Object.entries(P)) { const r = AK.rows.find(x => x.id === id); if (!r || !L || !L.length) continue; const n = L.reduce((a, t) => a + t.n, 0), c = L.reduce((a, t) => a + t.n * t.p, 0); out.push({id, nm: r.n, sub: `${n.toLocaleString('de-DE')} Stück`, v: n * r.p, c, art: r.art, L}); }
   return out.sort((a, b) => b.v - a.v); }
+function krVal(e, pxUsd, fx){ const px = e.cc === 'EUR' ? pxUsd / fx : pxUsd, lev = e.ty === 'fut' ? (+e.lev || 1) : 1, dir = e.ty === 'fut' && e.side === 'short' ? -1 : 1;
+  const qty = e.q ? +e.q : (e.a ? +e.a * (e.ty === 'fut' ? lev : 1) / e.p : 0), cost = e.ty === 'fut' ? qty * e.p / lev : qty * e.p, toE = e.cc === 'EUR' ? 1 : 1 / fx;
+  return {v: (cost + dir * qty * (px - e.p)) * toE, c: cost * toE}; }
 function cryptoPos(){ const P = J('pos', {}), out = []; if (!KR) return out;
   for (const [sym, L] of Object.entries(P)) { const m = KR.coins.find(x => x.s === sym); if (!m || !L || !L.length) continue; let v = 0, c = 0;
-    for (const e of L) { const fx = KR.fx || 1, px = e.cc === 'EUR' ? m.p / fx : m.p, lev = e.ty === 'fut' ? (+e.lev || 1) : 1, dir = e.ty === 'fut' && e.side === 'short' ? -1 : 1;
-      const qty = e.q ? +e.q : (e.a ? +e.a * (e.ty === 'fut' ? lev : 1) / e.p : 0), cost = e.ty === 'fut' ? qty * e.p / lev : qty * e.p, val = cost + dir * qty * (px - e.p), toE = e.cc === 'EUR' ? 1 : 1 / fx;
-      v += val * toE; c += cost * toE; }
-    out.push({nm: sym, sub: L.map(e => e.ty === 'fut' ? 'Futures' : e.ty === 'etp' ? 'ETP' : 'Coins').filter((x, i, a) => a.indexOf(x) === i).join(' · '), v, c}); }
+    for (const e of L) { const r = krVal(e, m.p, KR.fx || 1); v += r.v; c += r.c; }
+    out.push({sym, f: m.f, nm: sym, sub: L.map(e => e.ty === 'fut' ? 'Futures' : e.ty === 'etp' ? 'ETP' : 'Coins').filter((x, i, a) => a.indexOf(x) === i).join(' · '), v, c, L}); }
   return out.sort((a, b) => b.v - a.v); }
-// ---------- Verlauf: einmal pro Tag den Gesamtstand merken
-function snap(tot, parts){ const H = J('hub_hist', {}); H[today()] = [Math.round(tot), Math.round(parts[0]), Math.round(parts[1]), Math.round(parts[2])]; LS('hub_hist', JSON.stringify(H)); return H; }
+// ---------- Vermögenskurve rückwirkend: Kaufdaten × historische Kurse + Kontostände mit Zinsen
+let CURVE = null;
+async function buildCurve(){ const S = stockPos(), K = cryptoPos(), dates = [];
+  S.forEach(x => x.L.forEach(t => t.d && dates.push(dnum(t.d)))); K.forEach(x => x.L.forEach(t => t.d && dates.push(dnum(t.d)))); ACC.forEach(a => (a.h || []).forEach(e => dates.push(dnum(e[0]))));
+  const end = dnum(T0); let start = dates.length ? Math.min(...dates) : end; start = Math.max(start, end - 5 * 366); if (end - start < 2) { CURVE = null; return; }
+  const N = end - start + 1, tot = new Float64Array(N), parts = [new Float64Array(N), new Float64Array(N), new Float64Array(N)];
+  const fill = (ts, vs) => { const o = new Float64Array(N); let j = 0, last = NaN; for (let d = 0; d < N; d++) { const day = start + d; while (j < ts.length && ts[j] <= day) { last = vs[j]; j++; } o[d] = last; } return o; };
+  const ak = PATHS.ak, kr = PATHS.kr;
+  await Promise.all(S.map(async x => { try { const j = await (await fetch(ak + 'data/' + x.id + '.json')).json(); const px = fill(j.t, j.c);
+    for (const t of x.L) { const d0 = t.d ? dnum(t.d) - start : 0; for (let d = Math.max(0, d0); d < N; d++) if (px[d] > 0) parts[0][d] += t.n * px[d]; } } catch (e) {} }));
+  const fxs = KR && KR.fxs ? fill(KR.fxs.map(x => x[0]), KR.fxs.map(x => x[1])) : null;
+  await Promise.all(K.map(async x => { try { const j = await (await fetch(kr + 'data/' + x.f + '.json')).json(), c = (j.tf && j.tf['1d'] && j.tf['1d'].c) || []; const px = fill(c.map(k => Math.floor(k[0] / 86400)), c.map(k => k[4]));
+    for (const t of x.L) { const d0 = t.d ? dnum(t.d) - start : 0; for (let d = Math.max(0, d0); d < N; d++) if (px[d] > 0) parts[1][d] += krVal(t, px[d], (fxs && fxs[d]) || KR.fx || 1).v; } } catch (e) {} }));
+  ACC.forEach(a => { for (let d = 0; d < N; d++) parts[2][d] += accAt(a, start + d); });
+  for (let d = 0; d < N; d++) tot[d] = parts[0][d] + parts[1][d] + parts[2][d];
+  CURVE = {start, tot, parts, undated: S.some(x => x.L.some(t => !t.d)) || K.some(x => x.L.some(t => !t.d))}; }
 // ---------- Seiten
 let tab = 'home', chart = null;
 const ICS = {s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg>', k: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M10 8v8m2-8v8m-3-6h4a1.5 1.5 0 0 1 0 3H9m0 0h4.5a1.5 1.5 0 0 1 0 3H9"/></svg>', b: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M12 10v8M19 10v8M3 21h18"/></svg>'};
 const COL = ['#0f9d8a', '#7c6cf5', '#94a3b8'];
 function rowHtml(ic, nm, sub, v, c){ const g = c ? v - c : null; return `<div class="row"><span class="ic">${ic}</span><div class="nm"><b>${esc(nm)}</b><small>${esc(sub || '')}</small></div><div class="rt"><b>${eur(v)}</b>${g != null ? `<small class="${cls(g)}">${eur(g)} ${pc(c ? g / c * 100 : null)}</small>` : ''}</div></div>`; }
-function homeHtml(){ const S = stockPos(), K = cryptoPos(), A = ACC.filter(a => +a.v), sS = S.reduce((a, x) => a + x.v, 0), sK = K.reduce((a, x) => a + x.v, 0), sA = A.reduce((a, x) => a + (+x.v || 0), 0), tot = sS + sK + sA;
-  const H = (AK || KR) ? snap(tot, [sS, sK, sA]) : J('hub_hist', {}), ds = Object.keys(H).sort(), prev = ds.length > 1 ? H[ds[ds.length - 2]][0] : null, d30 = ds.find(d => d >= new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10));
-  const ch = prev ? tot - prev : null, ch30 = d30 && d30 !== today() ? tot - H[d30][0] : null, w = v => tot > 0 ? Math.max(0, v / tot * 100) : 0;
+function homeHtml(){ const S = stockPos(), K = cryptoPos(), A = ACC.map(a => ({a, v: accNow(a)})).filter(x => x.v), sS = S.reduce((a, x) => a + x.v, 0), sK = K.reduce((a, x) => a + x.v, 0), sA = A.reduce((a, x) => a + x.v, 0), tot = sS + sK + sA, w = v => tot > 0 ? Math.max(0, v / tot * 100) : 0;
+  let ch = null, ch30 = null; if (CURVE) { const n = CURVE.tot.length; ch = n > 1 ? tot - CURVE.tot[n - 2] : null; ch30 = n > 30 ? tot - CURVE.tot[n - 31] : null; }
+  const old = ACC.filter(a => (a.r || []).some(x => x[1] > 0) && (Date.now() - Date.parse((a.ok || (a.r || [[T0]]).slice(-1)[0][0]) + 'T12:00:00Z')) / 864e5 > 90);
   return `<div class="card"><small class="mut">Gesamtvermögen</small><div class="big">${eur(tot)}</div>
-      <div style="font-size:14px">${ch != null ? `<b class="${cls(ch)}">${(ch >= 0 ? '+' : '−') + eur(Math.abs(ch))}</b> <span class="mut">seit ${new Date(ds[ds.length - 2]).toLocaleDateString('de-DE')}</span>` : '<span class="mut">Die Kurve entsteht ab jetzt – jeden Tag, an dem du die App öffnest, kommt ein Punkt dazu.</span>'}${ch30 != null ? ` · <b class="${cls(ch30)}">${pc(ch30 / (tot - ch30) * 100)}</b> <span class="mut">30 Tage</span>` : ''}</div>
+      <div style="font-size:14px">${ch != null ? `<b class="${cls(ch)}">${(ch >= 0 ? '+' : '−') + eur(Math.abs(ch))}</b> <span class="mut">seit gestern</span>` : ''}${ch30 != null ? ` · <b class="${cls(ch30)}">${pc(ch30 / (tot - ch30) * 100)}</b> <span class="mut">30 Tage</span>` : ''}${!CURVE ? '<span class="mut">Die Kurve erscheint, sobald Käufe mit Datum oder Kontostände eingetragen sind.</span>' : ''}</div>
       <div class="chart" id="hc"></div>
       <div class="alloc"><i style="width:${w(sS)}%;background:${COL[0]}"></i><i style="width:${w(sK)}%;background:${COL[1]}"></i><i style="width:${w(sA)}%;background:${COL[2]}"></i></div>
-      <div class="leg"><span><i style="background:${COL[0]}"></i>Aktien & ETFs ${eur(sS)}</span><span><i style="background:${COL[1]}"></i>Krypto ${eur(sK)}</span><span><i style="background:${COL[2]}"></i>Konten ${eur(sA)}</span></div></div>
+      <div class="leg"><span><i style="background:${COL[0]}"></i>Aktien & ETFs ${eur(sS)}</span><span><i style="background:${COL[1]}"></i>Krypto ${eur(sK)}</span><span><i style="background:${COL[2]}"></i>Konten ${eur(sA)}</span></div>
+      ${CURVE && CURVE.undated ? '<p class="note">Käufe ohne Datum zählen in der Kurve ab ihrem Anfang – trag das Kaufdatum nach, dann stimmt der Verlauf.</p>' : ''}</div>
+    ${old.length ? `<div class="card note"><span class="warn">Zinssatz prüfen:</span> ${old.map(a => esc(a.n)).join(', ')} – seit über 3 Monaten nicht bestätigt (unter „Konten“).</div>` : ''}
     <h2>Aktien & ETFs</h2><div class="card" style="padding:4px 16px">${S.length ? S.map(x => rowHtml(ICS.s, x.nm, x.sub, x.v, x.c)).join('') : `<p class="note empty">${AK ? 'Noch keine Positionen – trag sie auf der Aktien-Seite ein oder lies dort die Scalable-Datei ein.' : 'Aktien-Seite nicht gefunden (siehe „Mehr“).'}</p>`}</div>
     <h2>Krypto</h2><div class="card" style="padding:4px 16px">${K.length ? K.map(x => rowHtml(ICS.k, x.nm, x.sub, x.v, x.c)).join('') : `<p class="note empty">${KR ? 'Noch keine Positionen – trag sie auf der Krypto-Seite unter „Meine Position“ ein.' : 'Krypto-Seite nicht gefunden (siehe „Mehr“).'}</p>`}</div>
-    <h2>Konten</h2><div class="card" style="padding:4px 16px">${A.length ? A.map(a => rowHtml(ICS.b, a.n, a.d ? 'Stand ' + new Date(a.d).toLocaleDateString('de-DE') : '', +a.v)).join('') : '<p class="note empty">Trag deine Kontostände unter „Konten“ ein.</p>'}</div>
+    <h2>Konten</h2><div class="card" style="padding:4px 16px">${A.length ? A.map(x => rowHtml(ICS.b, x.a.n, `${rateAt(x.a, dnum(T0)).toLocaleString('de-DE')} % Zinsen · Stand ${new Date((x.a.h || []).slice().sort().slice(-1)[0][0]).toLocaleDateString('de-DE')}`, x.v)).join('') : '<p class="note empty">Trag deine Kontostände unter „Konten“ ein.</p>'}</div>
     <p class="note">Alles wird nur auf diesem Handy berechnet und gespeichert – nichts davon landet auf GitHub. Kurse: Aktien ${AK ? new Date(AK.updated).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'}) : '–'}, Krypto ${KR ? new Date(KR.updated).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'}) : '–'}.</p>`; }
-function accHtml(){ return `<h2>Konten</h2><div class="card"><p class="note" style="margin-top:0">Guthaben, die nicht in Aktien oder Krypto stecken – z. B. Verrechnungskonten, Tagesgeld, Go & Grow. Depots bei Scalable und Trade Republic zählen schon über die Aktien-Seite mit.</p>
-    ${ACC.map((a, i) => `<div class="acc"><input class="inp" data-an="${i}" value="${esc(a.n)}"><span class="suf"><input class="inp" type="number" inputmode="decimal" step="any" data-av="${i}" value="${a.v || ''}" placeholder="0"><em>€</em></span><button class="ibtn" data-adel="${i}" aria-label="löschen">×</button></div>`).join('')}
-    <div class="btnrow"><button class="chip" data-aadd="1">+ Konto</button></div><p class="note">Änderungen werden sofort gespeichert.</p></div>`; }
+let accOpen = -1;
+function accHtml(){ const now = dnum(T0);
+  return `<h2>Konten</h2><div class="card"><p class="note" style="margin-top:0">Guthaben außerhalb von Aktien und Krypto. Jeder neue Kontostand wird mit Datum gespeichert, die Zinsen rechnet die Seite täglich mit. Depots bei Scalable und Trade Republic zählen schon über die Aktien-Seite.</p>
+    ${ACC.map((a, i) => { const H = (a.h || []).slice().sort((p, q) => q[0].localeCompare(p[0])), R = (a.r || []).slice().sort((p, q) => q[0].localeCompare(p[0])), r = rateAt(a, now), ok = a.ok || (R[0] || [T0])[0], age = (Date.now() - Date.parse(ok + 'T12:00:00Z')) / 864e5;
+      return `<details class="ac" ${accOpen === i ? 'open' : ''} data-ai="${i}"><summary><span><b>${esc(a.n)}</b><small>${r.toLocaleString('de-DE')} % Zinsen${r > 0 ? ` · bestätigt ${new Date(ok).toLocaleDateString('de-DE')}${age > 90 ? ' <span class="warn">· bitte prüfen</span>' : ''}` : ''}</small></span><span class="rt"><b>${eur(accNow(a))}</b><br><small class="mut">${H.length ? 'Stand ' + new Date(H[0][0]).toLocaleDateString('de-DE') : 'noch kein Stand'}</small></span></summary>
+        <div class="sub"><h4>Neuer Kontostand</h4><div class="g2"><label>Datum<input class="inp" type="date" id="hd${i}" value="${T0}" max="${T0}"></label><label>Betrag<span class="suf"><input class="inp" type="number" inputmode="decimal" step="any" id="hv${i}"><em>€</em></span></label><button class="chip on" data-hadd="${i}">+</button></div>
+          ${H.map((e, k) => `<div class="hl"><span>${new Date(e[0]).toLocaleDateString('de-DE')}</span><span><b>${eur2(e[1])}</b> <button data-hdel="${i}:${e[0]}">×</button></span></div>`).join('') || '<p class="note">Noch kein Kontostand eingetragen.</p>'}</div>
+        <div class="sub"><h4>Zinssatz</h4><div class="g2"><label>gültig ab<input class="inp" type="date" id="rd${i}" value="${T0}"></label><label>Zins pro Jahr<span class="suf"><input class="inp" type="number" inputmode="decimal" step="any" id="rv${i}"><em>%</em></span></label><button class="chip on" data-radd="${i}">+</button></div>
+          ${R.map(e => `<div class="hl"><span>ab ${new Date(e[0]).toLocaleDateString('de-DE')}</span><span><b>${e[1].toLocaleString('de-DE')} %</b> <button data-rdel="${i}:${e[0]}">×</button></span></div>`).join('')}
+          ${r > 0 ? `<div class="btnrow"><button class="chip" data-rok="${i}">✓ Zinssatz ist noch aktuell</button></div>` : ''}</div>
+        <div class="sub"><h4>Name</h4><input class="inp" data-an="${i}" value="${esc(a.n)}"><div class="btnrow"><button class="chip" data-adel="${i}">Konto löschen</button></div></div></details>`; }).join('')}
+    <div class="btnrow"><button class="chip" data-aadd="1">+ Konto</button></div><p class="note">Voreingestellte Zinssätze (Stand Dez. 2026, ohne Gewähr): Trade Republic 2,5 %, Scalable Tagesgeld 2,6 %, Scalable Verrechnungskonto 0 %, Go & Grow 6 % (ab 01.04.2025, davor 6,75 %). Ändert sich ein Satz, neuen Eintrag mit „gültig ab“ anlegen.</p></div>`; }
 function moreHtml(){ return `<h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
     <h2>Sichern</h2><div class="card"><p class="note" style="margin-top:0">Speichert alles – Konten, Verlauf, Aktien- und Krypto-Positionen – als eine Datei, z. B. für Google Drive oder ein neues Handy.</p>
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
-    <p class="note" style="text-align:center">Mein Vermögen · Version 1</p>`; }
+    <p class="note" style="text-align:center">Mein Vermögen · Version 2</p>`; }
 function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab)); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
   $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : moreHtml(); if (tab === 'home') drawChart(); }
-function drawChart(){ const L = window.LightweightCharts, el = $('hc'); if (!L || !el) return; const H = J('hub_hist', {}), ds = Object.keys(H).sort(); if (ds.length < 2) { el.style.height = '0'; return; }
+function drawChart(){ const L = window.LightweightCharts, el = $('hc'); if (!L || !el) return; if (!CURVE) { el.style.height = '0'; return; }
   const cs = getComputedStyle(document.documentElement), acc = cs.getPropertyValue('--acc').trim();
   chart = L.createChart(el, {autoSize: true, layout: {background: {type: 'solid', color: 'transparent'}, textColor: cs.getPropertyValue('--mut').trim(), fontSize: 11}, grid: {vertLines: {visible: false}, horzLines: {color: cs.getPropertyValue('--line').trim()}},
     rightPriceScale: {borderVisible: false}, timeScale: {borderVisible: false, fixLeftEdge: true, fixRightEdge: true}, handleScroll: false, handleScale: false, crosshair: {mode: 0, vertLine: {labelVisible: false}},
     localization: {locale: 'de-DE', priceFormatter: v => Math.round(v).toLocaleString('de-DE') + ' €'}});
-  const s = chart.addAreaSeries({lineColor: acc, topColor: acc + '33', bottomColor: acc + '00', lineWidth: 2, priceLineVisible: false}); s.setData(ds.map(d => ({time: d, value: H[d][0]}))); chart.timeScale().fitContent(); }
+  const s = chart.addAreaSeries({lineColor: acc, topColor: acc + '33', bottomColor: acc + '00', lineWidth: 2, priceLineVisible: false});
+  s.setData(Array.from(CURVE.tot, (v, d) => ({time: dstr(CURVE.start + d), value: Math.round(v)}))); chart.timeScale().fitContent(); }
 // ---------- Bedienung
 document.addEventListener('click', async e => { const g = s => e.target.closest(s); let b;
   if ((b = g('[data-tab]'))) { tab = b.dataset.tab; render(); window.scrollTo(0, 0); return; }
   if ((b = g('[data-go]'))) { const p = await findPath(b.dataset.go); if (p) location.href = p; else { toast('Seite nicht gefunden – Adresse unter „Mehr“ eintragen'); tab = 'more'; render(); } return; }
-  if ((b = g('[data-aadd]'))) { ACC.push({n: 'Neues Konto', v: 0}); accSave(); render(); return; }
-  if ((b = g('[data-adel]'))) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '?'; return; } ACC.splice(+b.dataset.adel, 1); accSave(); render(); return; }
+  if ((b = g('[data-aadd]'))) { ACC.push({n: 'Neues Konto', h: [], r: [[T0, 0]]}); accOpen = ACC.length - 1; accSave(); render(); return; }
+  if ((b = g('[data-adel]'))) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Wirklich löschen?'; return; } ACC.splice(+b.dataset.adel, 1); accOpen = -1; accSave(); CURVE = null; render(); return; }
+  if ((b = g('[data-hadd]'))) { const i = +b.dataset.hadd, d = $('hd' + i).value || T0, v = parseFloat(String($('hv' + i).value).replace(',', '.')); if (!isFinite(v)) { toast('Bitte Betrag eintragen'); return; } if (d > T0) { toast('Datum liegt in der Zukunft'); return; }
+    const a = ACC[i]; a.h = (a.h || []).filter(e => e[0] !== d); a.h.push([d, v]); accOpen = i; accSave(); await buildCurve(); render(); toast('Kontostand gespeichert'); return; }
+  if ((b = g('[data-hdel]'))) { const [i, d] = b.dataset.hdel.split(':'); ACC[+i].h = ACC[+i].h.filter(e => e[0] !== d); accOpen = +i; accSave(); await buildCurve(); render(); return; }
+  if ((b = g('[data-radd]'))) { const i = +b.dataset.radd, d = $('rd' + i).value || T0, v = parseFloat(String($('rv' + i).value).replace(',', '.')); if (!isFinite(v)) { toast('Bitte Zinssatz eintragen'); return; }
+    const a = ACC[i]; a.r = (a.r || []).filter(e => e[0] !== d); a.r.push([d, v]); a.ok = T0; accOpen = i; accSave(); await buildCurve(); render(); toast('Zinssatz gespeichert'); return; }
+  if ((b = g('[data-rdel]'))) { const [i, d] = b.dataset.rdel.split(':'); ACC[+i].r = ACC[+i].r.filter(e => e[0] !== d); accOpen = +i; accSave(); await buildCurve(); render(); return; }
+  if ((b = g('[data-rok]'))) { ACC[+b.dataset.rok].ok = T0; accOpen = +b.dataset.rok; accSave(); render(); toast('Bestätigt'); return; }
   if ((b = g('[data-bk]'))) { if (b.dataset.bk === 'load') { $('fBk').click(); return; }
     const o = {app: 'Mein Vermögen', at: new Date().toISOString(), data: {}}; ['hub_acc', 'hub_hist', 'hub_paths', 'ak_pos', 'ak_imp', 'ak_favs', 'pos', 'ksig'].forEach(k => { const v = LS(k); if (v != null) o.data[k] = v; });
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], {type: 'application/json'})); a.download = `vermoegen-sicherung-${today()}.json`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('Sicherung gespeichert'); } });
 document.addEventListener('input', e => { const t = e.target;
   if (t.dataset.an != null) { ACC[+t.dataset.an].n = t.value; accSave(); }
-  if (t.dataset.av != null) { ACC[+t.dataset.av].v = +t.value || 0; ACC[+t.dataset.av].d = today(); accSave(); }
+
   if (t.dataset.path) { let v = t.value.trim(); if (v && !v.startsWith('/')) v = '/' + v; if (v && !v.endsWith('/')) v += '/'; if (v) PATHS[t.dataset.path] = v; else delete PATHS[t.dataset.path]; LS('hub_paths', JSON.stringify(PATHS)); } });
 document.addEventListener('change', e => { if (e.target.id !== 'fBk' || !e.target.files[0]) return; const fr = new FileReader();
   fr.onload = () => { try { const o = JSON.parse(fr.result); Object.entries(o.data || {}).forEach(([k, v]) => LS(k, v)); ACC = J('hub_acc', ACC); PATHS = J('hub_paths', {}); toast('Wiederhergestellt'); render(); } catch (x) { toast('Datei nicht erkannt'); } }; fr.readAsText(e.target.files[0]); e.target.value = ''; });
-(async () => { render(); [AK, KR] = await Promise.all([loadAk(), loadKr()]);
+(async () => { render(); [AK, KR] = await Promise.all([loadAk(), loadKr()]); await buildCurve(); try { ['ak', 'kr'].forEach(k => { const a = document.querySelector(`#appbar a[data-app=${k}]`); if (a && PATHS[k]) a.href = PATHS[k]; }); } catch (e) {}
   $('st').textContent = AK || KR ? 'Stand ' + new Date().toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) + ' Uhr' : 'Dashboards nicht gefunden'; render(); })();
-</script></body></html>
+</script><!--APPBAR-->
+<style>
+.appbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:space-around;background:var(--ab-bg,rgba(255,255,255,.96));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--ab-line,rgba(16,24,40,.08));padding:6px 8px calc(6px + env(safe-area-inset-bottom));font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.appbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:650;color:var(--ab-mut,#6b7280);text-decoration:none;padding:3px 0;border-radius:12px}
+.appbar a svg{width:21px;height:21px}.appbar a.on{color:var(--ab-acc,#0f9d8a)}
+.appbar a.on::after{content:'';width:18px;height:3px;border-radius:3px;background:var(--ab-acc,#0f9d8a);margin-top:1px}
+</style>
+<nav class="appbar" id="appbar">
+ <a data-app="hub" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg>Vermögen</a>
+ <a data-app="ak" href="/Aktien-Dashboard/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Aktien</a>
+ <a data-app="kr" href="/Krypto-Dashboard/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4zm0 4h4.5a2 2 0 0 1 0 4H9.5zM9.5 6.5v11M12 6.5V8M12 16v1.5"/></svg>Krypto</a>
+</nav>
+<script>
+(function(){ try {
+  const me = document.documentElement.dataset.app || 'hub', P = JSON.parse(localStorage.getItem('hub_paths') || '{}');
+  if (me !== 'hub') { const here = location.pathname.replace(/[^/]*$/, ''); if (P[me] !== here) { P[me] = here; localStorage.setItem('hub_paths', JSON.stringify(P)); } }
+  document.querySelectorAll('#appbar a').forEach(a => { const k = a.dataset.app; if (k === me) a.classList.add('on'); if (P[k]) a.href = P[k]; if (k === 'hub') a.href = '/'; });
+} catch (e) {} })();
+</script>
+<!--/APPBAR-->
+</body></html>
