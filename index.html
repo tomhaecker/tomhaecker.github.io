@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 4 – 04.12.2026 22:52 -->
+<!-- Finanzen – Startseite – Version 5 – 04.12.2026 23:37 -->
 <html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Finanzen</title><meta name="theme-color" content="#0b0c0f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -38,7 +38,7 @@ nav button{border:0;background:none;display:flex;flex-direction:column;align-ite
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:50;background:var(--txt);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600}
 .empty{padding:6px 0}
 :root{--ab-bg:color-mix(in srgb,var(--card) 96%,transparent);--ab-line:var(--line);--ab-mut:var(--mut);--ab-acc:var(--acc)}
-nav#nav{bottom:0;padding:11px 6px calc(6px + env(safe-area-inset-bottom));touch-action:pan-y;background:color-mix(in srgb,var(--bg) 94%,transparent)}nav#nav button{font-size:10.5px}nav#nav button svg{width:19px;height:19px}
+nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-action:pan-y;background:color-mix(in srgb,var(--bg) 94%,transparent)}nav#nav button{font-size:10.5px}nav#nav button svg{width:19px;height:19px}
 .wrap{padding-bottom:120px}
 .brand .bi{width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center}.brand .bi svg{width:21px;height:21px}
 .ac{border-bottom:1px solid var(--line);padding:12px 0}.ac:last-child{border-bottom:0}.ac summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.ac summary::-webkit-details-marker{display:none}
@@ -47,7 +47,7 @@ nav#nav{bottom:0;padding:11px 6px calc(6px + env(safe-area-inset-bottom));touch-
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 4 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 5 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -102,7 +102,7 @@ function krVal(e, pxUsd, fx){ const px = e.cc === 'EUR' ? pxUsd / fx : pxUsd, le
   return {v: (cost + dir * qty * (px - e.p)) * toE, c: cost * toE}; }
 function cryptoPos(){ const P = J('pos', {}), out = []; if (!KR) return out;
   for (const [sym, L] of Object.entries(P)) { const m = KR.coins.find(x => x.s === sym); if (!m || !L || !L.length) continue; let v = 0, c = 0;
-    for (const e of L) { const r = krVal(e, m.p, KR.fx || 1); v += r.v; c += r.c; }
+    for (const e of L) { if (!(e.p > 0)) continue; const r = krVal(e, m.p, KR.fx || 1); v += r.v; c += r.c; }
     out.push({sym, f: m.f, nm: sym, sub: L.map(e => (e.pv ? e.pv + ' ' : '') + (e.ty === 'fut' ? 'Futures' : e.ty === 'etp' ? 'ETP' : 'Coins')).filter((x, i, a) => a.indexOf(x) === i).join(' · '), v, c, L}); }
   return out.sort((a, b) => b.v - a.v); }
 // ---------- Vermögenskurve rückwirkend: Kaufdaten × historische Kurse + Kontostände mit Zinsen
@@ -117,14 +117,14 @@ async function buildCurve(){ const S = stockPos(), K = cryptoPos(), dates = [];
     for (const t of x.L) { const d0 = t.d ? dnum(t.d) - start : 0; for (let d = Math.max(0, d0); d < N; d++) if (px[d] > 0) parts[0][d] += t.n * px[d]; } } catch (e) {} }));
   const fxs = KR && KR.fxs ? fill(KR.fxs.map(x => x[0]), KR.fxs.map(x => x[1])) : null;
   await Promise.all(K.map(async x => { try { const j = await (await fetch(kr + 'data/' + x.f + '.json')).json(), c = (j.tf && j.tf['1d'] && j.tf['1d'].c) || []; const px = fill(c.map(k => Math.floor(k[0] / 86400)), c.map(k => k[4]));
-    for (const t of x.L) { const d0 = t.d ? dnum(t.d) - start : 0; for (let d = Math.max(0, d0); d < N; d++) if (px[d] > 0) parts[1][d] += krVal(t, px[d], (fxs && fxs[d]) || KR.fx || 1).v; } } catch (e) {} }));
+    for (const t of x.L) { if (!(t.p > 0)) continue; const d0 = t.d ? dnum(t.d) - start : 0; for (let d = Math.max(0, d0); d < N; d++) if (px[d] > 0) parts[1][d] += krVal(t, px[d], (fxs && fxs[d]) || KR.fx || 1).v; } } catch (e) {} }));
   ACC.forEach(a => { for (let d = 0; d < N; d++) parts[2][d] += accAt(a, start + d); });
   for (let d = 0; d < N; d++) tot[d] = parts[0][d] + parts[1][d] + parts[2][d];
   CURVE = {start, tot, parts, undated: S.some(x => x.L.some(t => !t.d)) || K.some(x => x.L.some(t => !t.d))}; }
 // ---------- Seiten
 let tab = 'home', chart = null;
 const ICS = {s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg>', k: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M10 8v8m2-8v8m-3-6h4a1.5 1.5 0 0 1 0 3H9m0 0h4.5a1.5 1.5 0 0 1 0 3H9"/></svg>', b: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M12 10v8M19 10v8M3 21h18"/></svg>'};
-const COL = ['#60a5fa', '#8b7cff', '#34d399'];
+const COL = ['#60a5fa', '#f7931a', '#34d399'];
 function rowHtml(ic, nm, sub, v, c){ const g = c ? v - c : null; return `<div class="row"><span class="ic">${ic}</span><div class="nm"><b>${esc(nm)}</b><small>${esc(sub || '')}</small></div><div class="rt"><b>${eur(v)}</b>${g != null ? `<small class="${cls(g)}">${eur(g)} ${pc(c ? g / c * 100 : null)}</small>` : ''}</div></div>`; }
 function homeHtml(){ const S = stockPos(), K = cryptoPos(), A = ACC.map(a => ({a, v: accNow(a)})).filter(x => x.v), sS = S.reduce((a, x) => a + x.v, 0), sK = K.reduce((a, x) => a + x.v, 0), sA = A.reduce((a, x) => a + x.v, 0), tot = sS + sK + sA, w = v => tot > 0 ? Math.max(0, v / tot * 100) : 0;
   let ch = null, ch30 = null; if (CURVE) { const n = CURVE.tot.length; ch = n > 1 ? tot - CURVE.tot[n - 2] : null; ch30 = n > 30 ? tot - CURVE.tot[n - 31] : null; }
@@ -167,9 +167,9 @@ function moreHtml(){ return `<h2>Dashboards</h2><div class="card"><p class="note
     <h2>Handy ↔ PC abgleichen</h2><div class="card">${syncHtml()}</div>
     <h2>Sichern</h2><div class="card"><p class="note" style="margin-top:0">Speichert alles – Konten, Verlauf, Aktien- und Krypto-Positionen – als eine Datei, z. B. für Google Drive oder ein neues Handy.</p>
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
-    <p class="note" style="text-align:center">Finanzen · Version 4</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 5</p>`; }
 function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab)); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
-  $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : moreHtml(); if (tab === 'home') drawChart(); }
+  $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main')); if (tab === 'home') drawChart(); }
 function drawChart(){ const L = window.LightweightCharts, el = $('hc'); if (!L || !el) return; if (!CURVE) { el.style.height = '0'; return; }
   const cs = getComputedStyle(document.documentElement), acc = cs.getPropertyValue('--acc').trim();
   chart = L.createChart(el, {autoSize: true, layout: {background: {type: 'solid', color: 'transparent'}, textColor: cs.getPropertyValue('--mut').trim(), fontSize: 11}, grid: {vertLines: {visible: false}, horzLines: {color: cs.getPropertyValue('--line').trim()}},
@@ -208,21 +208,41 @@ document.addEventListener('change', e => { if (e.target.id !== 'fBk' || !e.targe
   $('st').textContent = AK || KR ? 'Stand ' + new Date().toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) + ' Uhr' : 'Dashboards nicht gefunden'; render(); })();
 </script><!--APPBAR-->
 <style>
-.navdots{position:absolute;top:3px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:2;pointer-events:auto}
-.navdots a{display:block;width:5px;height:5px;border-radius:5px;background:var(--ab-mut,#8b919c);opacity:.4;transition:width .2s}
-.navdots a.on{width:14px;background:var(--ab-acc,#34d399);opacity:1}
+/* Bereichs-Wechsler oben rechts – auf allen drei Seiten an derselben Stelle */
+.appsw{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:90;display:flex;gap:4px;padding:4px;border-radius:15px;background:rgba(18,20,26,.88);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.appsw a{width:36px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--c);opacity:.6;transition:opacity .15s,background .15s}
+.appsw a svg{width:19px;height:19px}.appsw a:hover{opacity:1}
+.appsw a.on{opacity:1;background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent)}
 .navswipe{transition:transform .15s ease,opacity .15s ease}
+/* Banking-Ansicht am PC (Finanzen und Aktien): Menü links, Inhalt breit in Spalten */
+@media (min-width:1000px){
+  html[data-app=hub] nav#nav,html[data-app=ak] nav#nav{top:0!important;bottom:0!important;right:auto!important;width:232px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;padding:88px 14px 20px!important;border-top:0!important;border-right:1px solid var(--line);background:var(--card)!important}
+  html[data-app=hub] nav#nav button,html[data-app=ak] nav#nav button{flex:none!important;flex-direction:row;justify-content:flex-start;gap:12px;font-size:14px!important;padding:11px 14px!important;border-radius:12px;width:100%}
+  html[data-app=hub] nav#nav button svg,html[data-app=ak] nav#nav button svg{width:20px;height:20px}
+  html[data-app=hub] nav#nav button.on,html[data-app=ak] nav#nav button.on{background:var(--acc2);color:var(--acc)}
+  html[data-app=hub] header,html[data-app=ak] header{position:fixed!important;top:0;left:0;width:232px;z-index:12;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html[data-app=hub] header .hrow,html[data-app=ak] header .hrow{max-width:none!important;margin:0!important;padding:20px 18px!important}
+  html[data-app=hub] body>.wrap,html[data-app=ak] body>.wrap{max-width:1320px!important;margin:0 0 0 232px!important;padding:56px 40px 60px!important}
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}
+  .dblk{min-width:0}.dblk.wide{grid-column:1/-1}.dblk>h2:first-child{margin-top:20px}
+  html[data-app=ak] .ov{left:232px!important}
+  html[data-app=hub] .chart,html[data-app=ak] .chart{min-height:300px}
+}
 </style>
+<div class="appsw" id="appsw" role="navigation" aria-label="Bereich wechseln">
+ <a data-app="hub" href="/" title="Finanzen" style="--c:#34d399"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></a>
+ <a data-app="ak" href="/Aktien-Dashboard/" title="Aktien" style="--c:#60a5fa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></a>
+ <a data-app="kr" href="/Krypto-Dashboard/" title="Krypto" style="--c:#f7931a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4zm0 4h4.5a2 2 0 0 1 0 4H9.5zM9.5 6.5v11M12 6.5V8M12 16v1.5"/></svg></a>
+</div>
 <script>
-/* Wechsel Finanzen · Aktien · Krypto: über die Menüleiste wischen (im Kreis), Punkte zeigen den Bereich */
+/* Wechsel Finanzen · Aktien · Krypto: Symbole oben rechts, oder über die Menüleiste wischen (im Kreis) */
 (function(){ try {
-  const ORD = ['hub', 'ak', 'kr'], NM = {hub: 'Finanzen', ak: 'Aktien', kr: 'Krypto'};
+  const ORD = ['hub', 'ak', 'kr'];
   const me = document.documentElement.dataset.app || 'hub', P = JSON.parse(localStorage.getItem('hub_paths') || '{}');
   if (me !== 'hub') { const here = location.pathname.replace(/[^/]*$/, ''); if (P[me] !== here) { P[me] = here; localStorage.setItem('hub_paths', JSON.stringify(P)); } }
   const href = k => k === 'hub' ? '/' : (P[k] || (k === 'ak' ? '/Aktien-Dashboard/' : '/Krypto-Dashboard/'));
+  document.querySelectorAll('#appsw a').forEach(a => { const k = a.dataset.app; a.href = href(k); if (k === me) a.classList.add('on'); });
   const nav = document.querySelector(document.documentElement.dataset.nav || '#nav'); if (!nav) return;
-  const dots = document.createElement('div'); dots.className = 'navdots';
-  dots.innerHTML = ORD.map(k => `<a href="${href(k)}" data-app="${k}" title="${NM[k]}" aria-label="${NM[k]}"${k === me ? ' class="on"' : ''}></a>`).join(''); nav.appendChild(dots);
   const go = d => { const k = ORD[(ORD.indexOf(me) + d + 3) % 3]; nav.style.transform = `translateX(${-d * 30}%)`; nav.style.opacity = '0'; setTimeout(() => { location.href = href(k); }, 140); };
   let x0 = null, y0 = 0, dx = 0, sw = false;
   nav.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; sw = false; nav.classList.remove('navswipe'); }, {passive: true});
@@ -231,6 +251,13 @@ document.addEventListener('change', e => { if (e.target.id !== 'fBk' || !e.targe
   nav.addEventListener('click', e => { if (sw) { e.preventDefault(); e.stopPropagation(); sw = false; } }, true);
   addEventListener('pageshow', () => { nav.style.transform = ''; nav.style.opacity = ''; });
 } catch (e) {} })();
+/* Banking-Ansicht am PC: Abschnitte (Überschrift + Karten) nebeneinander */
+window.deskGroup = function(el){ try { if (!el || !matchMedia('(min-width:1000px)').matches || el.classList.contains('dgrid')) return; const kids = [...el.children]; if (kids.length < 2) return;
+  const groups = []; let g = null; kids.forEach(k => { if (k.tagName === 'H2' || !g) { g = []; groups.push(g); } g.push(k); });
+  if (groups.length < 2) return; el.classList.add('dgrid');
+  groups.forEach((g, i) => { const s = document.createElement('section'); s.className = 'dblk'; const big = g.some(x => x.matches && (x.matches('.chart,table,.tw') || x.querySelector('.chart,table,.tw,[id$="c"]')));
+    if ((i === 0 && g[0].tagName !== 'H2') || big || g.length > 3) s.classList.add('wide'); el.insertBefore(s, g[0]); g.forEach(x => s.appendChild(x)); }); } catch (e) {} };
+(function(){ const mq = matchMedia('(min-width:1000px)'); let was = mq.matches; mq.addEventListener && mq.addEventListener('change', () => { if (mq.matches !== was) location.reload(); }); })();
 /* Abgleich Handy ↔ PC: verschlüsselt (AES-GCM, Schlüssel aus deinem Passwort) in einem geheimen GitHub-Gist */
 (function(){
   const SK = ['ak_pos', 'ak_imp', 'ak_tx', 'ak_favs', 'pos', 'ksig', 'hub_acc', 'hub_hist'], FN = 'vermoegen-sync.json', API = 'https://api.github.com', LS = localStorage;
@@ -243,7 +270,7 @@ document.addEventListener('change', e => { if (e.target.id !== 'fBk' || !e.targe
   async function key(pw, salt){ if (KEY && KS === pw + '|' + salt) return KEY; const m = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
     KEY = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: ub(salt), iterations: 250000, hash: 'SHA-256'}, m, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']); KS = pw + '|' + salt; return KEY; }
   async function enc(pw, salt, obj){ const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await key(pw, salt), new TextEncoder().encode(JSON.stringify(obj)));
-    return JSON.stringify({v: 1, app: 'Finanzen (verschlüsselt)', salt, iv: b64(iv), ct: b64(ct)}); }
+    return JSON.stringify({v: 1, app: 'Mein Vermögen (verschlüsselt)', salt, iv: b64(iv), ct: b64(ct)}); }
   async function dec(pw, txt){ const o = JSON.parse(txt), pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: ub(o.iv)}, await key(pw, o.salt), ub(o.ct)); return {salt: o.salt, data: JSON.parse(new TextDecoder().decode(pt))}; }
   async function gh(c, path, opt){ const r = await fetch(API + path, Object.assign({cache: 'no-store'}, opt || {}, {headers: {Authorization: 'Bearer ' + c.t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'}}));
     if (r.status === 401) throw new Error('GitHub-Schlüssel ungültig oder abgelaufen'); if (r.status === 404) { const e = new Error('nicht gefunden'); e.nf = 1; throw e; }
@@ -268,7 +295,7 @@ document.addEventListener('change', e => { if (e.target.id !== 'fBk' || !e.targe
       const push = !R || SK.some(k => (M[k] == null ? null : M[k]) !== (R[k] == null ? null : R[k]));
       if (push) { const content = await enc(c.p, salt, {at: new Date().toISOString(), data: M});
         if (c.id) await gh(c, '/gists/' + c.id, {method: 'PATCH', body: JSON.stringify({files: {[FN]: {content}}})});
-        else { const n = await gh(c, '/gists', {method: 'POST', body: JSON.stringify({description: 'Finanzen – verschlüsselter Abgleich (nur mit deinem Passwort lesbar)', public: false, files: {[FN]: {content}}})}); c.id = n.id; } }
+        else { const n = await gh(c, '/gists', {method: 'POST', body: JSON.stringify({description: 'Mein Vermögen – verschlüsselter Abgleich (nur mit deinem Passwort lesbar)', public: false, files: {[FN]: {content}}})}); c.id = n.id; } }
       const nb = {}; SK.forEach(k => nb[k] = h(M[k])); LS.setItem('sync_base', JSON.stringify(nb)); LS.setItem('sync_cfg', JSON.stringify(c));
       st(applied.length ? 'Neuer Stand vom anderen Gerät übernommen' : push ? 'Änderungen gespeichert' : 'Alles aktuell', true);
       if (applied.length && !o.noReload) { const t = +sessionStorage.getItem('sync_rl') || 0; if (Date.now() - t > 15000) { sessionStorage.setItem('sync_rl', Date.now()); location.reload(); } }
