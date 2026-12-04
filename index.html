@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 6 – 05.12.2026 00:24 -->
+<!-- Finanzen – Startseite – Version 7 – 05.12.2026 00:46 -->
 <html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Finanzen</title><meta name="theme-color" content="#0b0c0f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -61,7 +61,7 @@ nav#nav .bookb{color:var(--txt)}.bplus{width:34px;height:34px;border-radius:12px
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 6 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 7 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -218,7 +218,7 @@ function moreHtml(){ return `<h2>Notreserve</h2><div class="card"><p class="note
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 6</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 7</p>`; }
 function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'acc' && b.dataset.tab === 'home'))); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
   $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main')); if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
 function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return null; const cs = getComputedStyle(document.documentElement);
@@ -226,8 +226,13 @@ function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return 
     rightPriceScale: {borderVisible: false}, timeScale: {borderVisible: false, fixLeftEdge: true, fixRightEdge: true}, handleScroll: false, handleScale: false, crosshair: {mode: 0, vertLine: {labelVisible: false}},
     localization: {locale: 'de-DE', priceFormatter: v => Math.round(v).toLocaleString('de-DE') + ' €'}}); }
 function drawChart(){ const el = $('hc'); if (!el) return; if (!CURVE) { el.style.height = '0'; el.style.minHeight = '0'; return; } chart = mkChart(el); if (!chart) return; const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
-  const s = chart.addAreaSeries({lineColor: acc, topColor: acc + '33', bottomColor: acc + '00', lineWidth: 2, priceLineVisible: false});
-  s.setData(Array.from(CURVE.tot, (v, d) => ({time: dstr(CURVE.start + d), value: Math.round(v)}))); chart.timeScale().fitContent(); }
+  const s = chart.addAreaSeries({lineColor: acc, topColor: acc + '33', bottomColor: acc + '00', lineWidth: 2, priceLineVisible: false, title: 'Gesamt'});
+  const pts = a => Array.from(a, (v, d) => ({time: dstr(CURVE.start + d), value: Math.round(v)}));
+  s.setData(pts(CURVE.tot));
+  if (CURVE.parts[0].some(v => v > 0)) chart.addLineSeries({color: COL[0], lineWidth: 1.6, priceLineVisible: false, title: 'Aktien'}).setData(pts(CURVE.parts[0]));
+  if (CURVE.parts[1].some(v => v > 0)) chart.addLineSeries({color: COL[1], lineWidth: 1.6, priceLineVisible: false, title: 'Krypto'}).setData(pts(CURVE.parts[1]));
+  const kA = CURVE.parts[2][CURVE.parts[2].length - 1]; if (kA > 0) s.createPriceLine({price: Math.round(kA), color: COL[2], lineVisible: false, axisLabelVisible: true, title: 'Konten'});
+  chart.timeScale().fitContent(); }
 function drawAcc(){ const el = $('ac'), a = ACC[accSel]; if (!el || !a) return; const pts = []; const end = dnum(T0); accWalk(a, end, (d, v) => pts.push({time: dstr(d), value: Math.round(v * 100) / 100}));
   if (pts.length < 2) { el.style.height = '0'; el.style.minHeight = '0'; return; } chart = mkChart(el); if (!chart) return; const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
   chart.addAreaSeries({lineColor: acc, topColor: acc + '33', bottomColor: acc + '00', lineWidth: 2, priceLineVisible: false}).setData(pts.length > 1500 ? pts.slice(-1500) : pts); chart.timeScale().fitContent(); }
@@ -261,7 +266,7 @@ document.addEventListener('click', async e => { const g = s => e.target.closest(
   if ((b = g('[data-rdel]'))) { const [i, d] = b.dataset.rdel.split(':'); ACC[+i].r = ACC[+i].r.filter(e => e[0] !== d); accSave(); await buildCurve(); render(); return; }
   if ((b = g('[data-rok]'))) { ACC[+b.dataset.rok].ok = T0; accSave(); render(); toast('Bestätigt'); return; }
   if ((b = g('[data-bk]'))) { if (b.dataset.bk === 'load') { $('fBk').click(); return; }
-    const o = {app: 'Mein Vermögen', at: new Date().toISOString(), data: {}}; ['hub_acc', 'hub_set', 'hub_hist', 'hub_paths', 'ak_pos', 'ak_imp', 'ak_tx', 'ak_favs', 'pos', 'ksig'].forEach(k => { const v = LS(k); if (v != null) o.data[k] = v; });
+    const o = {app: 'Mein Vermögen', at: new Date().toISOString(), data: {}}; ['hub_acc', 'hub_set', 'hub_hist', 'hub_paths', 'ak_pos', 'ak_imp', 'ak_tx', 'ak_favs', 'pos', 'ksig', 'kimp'].forEach(k => { const v = LS(k); if (v != null) o.data[k] = v; });
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], {type: 'application/json'})); a.download = `vermoegen-sicherung-${today()}.json`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('Sicherung gespeichert'); } });
 document.addEventListener('input', e => { const t = e.target;
   if (t.dataset.an != null) { ACC[+t.dataset.an].n = t.value; accSave(); }
@@ -318,7 +323,7 @@ document.addEventListener('change', e => { if (e.target.id !== 'fBk' || !e.targe
   addEventListener('pageshow', () => { nav.style.transform = ''; nav.style.opacity = ''; });
 } catch (e) {} })();
 /* Banking-Ansicht am PC: Abschnitte (Überschrift + Karten) nebeneinander */
-window.deskGroup = function(el){ try { if (!el || !matchMedia('(min-width:1000px)').matches || el.classList.contains('dgrid')) return; const kids = [...el.children]; if (kids.length < 2) return;
+window.deskGroup = function(el){ try { if (!el) return; el.classList.remove('dgrid'); if (!matchMedia('(min-width:1000px)').matches) return; const kids = [...el.children].filter(k => !k.classList.contains('dblk')); if (kids.length < 2) return;
   const groups = []; let g = null; kids.forEach(k => { if (k.tagName === 'H2' || !g) { g = []; groups.push(g); } g.push(k); });
   if (groups.length < 2) return; el.classList.add('dgrid');
   groups.forEach((g, i) => { const s = document.createElement('section'); s.className = 'dblk'; const big = g.some(x => x.matches && (x.matches('.chart,table,.tw') || x.querySelector('.chart,table,.tw,[id$="c"]')));
@@ -326,7 +331,7 @@ window.deskGroup = function(el){ try { if (!el || !matchMedia('(min-width:1000px
 (function(){ const mq = matchMedia('(min-width:1000px)'); let was = mq.matches; mq.addEventListener && mq.addEventListener('change', () => { if (mq.matches !== was) location.reload(); }); })();
 /* Abgleich Handy ↔ PC: verschlüsselt (AES-GCM, Schlüssel aus deinem Passwort) in einem geheimen GitHub-Gist */
 (function(){
-  const SK = ['ak_pos', 'ak_imp', 'ak_tx', 'ak_favs', 'pos', 'ksig', 'hub_acc', 'hub_set', 'hub_hist'], FN = 'vermoegen-sync.json', API = 'https://api.github.com', LS = localStorage;
+  const SK = ['ak_pos', 'ak_imp', 'ak_tx', 'ak_favs', 'pos', 'ksig', 'kimp', 'hub_acc', 'hub_set', 'hub_hist'], FN = 'vermoegen-sync.json', API = 'https://api.github.com', LS = localStorage;
   const h = s => { s = s == null ? '∅' : s; let x = 5381, y = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); x = Math.imul(x, 33) ^ c; y = Math.imul(y, 31) ^ c; } return (x >>> 0).toString(36) + (y >>> 0).toString(36) + s.length; };
   const cfg = () => { try { return JSON.parse(LS.getItem('sync_cfg') || 'null'); } catch (e) { return null; } };
   const st = (m, ok) => { LS.setItem('sync_st', JSON.stringify({m, ok, at: Date.now()})); dispatchEvent(new CustomEvent('hubsync', {detail: {m, ok}})); };
