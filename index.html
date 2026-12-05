@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 8 – 05.12.2026 01:22 -->
+<!-- Finanzen – Startseite – Version 9 – 05.12.2026 02:07 -->
 <html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Finanzen</title><meta name="theme-color" content="#0b0c0f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -40,7 +40,7 @@ nav button{border:0;background:none;display:flex;flex-direction:column;align-ite
 :root{--ab-bg:color-mix(in srgb,var(--card) 96%,transparent);--ab-line:var(--line);--ab-mut:var(--mut);--ab-acc:var(--acc)}
 nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-action:pan-y;background:color-mix(in srgb,var(--bg) 94%,transparent)}nav#nav button{font-size:10.5px}nav#nav button svg{width:19px;height:19px}
 .wrap{padding-bottom:120px}
-.b3{display:grid;grid-template-columns:1fr;gap:0}.bx{border-top:3px solid var(--bc)!important}.bxh{display:flex;justify-content:space-between;align-items:center;gap:8px}.bxh b{display:flex;align-items:center;gap:10px;font-size:16px}.bxh span{display:flex;gap:6px}
+.xsp{display:inline-block;width:14px}.b3{display:grid;grid-template-columns:1fr;gap:0}.bx{border-top:3px solid var(--bc)!important}.bxh{display:flex;justify-content:space-between;align-items:center;gap:8px}.bxh b{display:flex;align-items:center;gap:10px;font-size:16px}.bxh span{display:flex;gap:6px}
 .bxh .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}.bxh .ic svg{width:17px;height:17px}.bxv{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px;font-variant-numeric:tabular-nums}.bxg{font-weight:700;font-size:14px;margin-bottom:4px}
 .perf{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px}.perf span{display:flex;flex-direction:column;font-size:14px}.perf small{font-size:11.5px}
 .ctlr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.pseg{display:flex;gap:2px;background:var(--card2);border-radius:10px;padding:3px}.pseg button{border:0;background:none;color:var(--mut);font-weight:650;font-size:12.5px;padding:5px 10px;border-radius:8px;cursor:pointer}.pseg button.on{background:var(--card);color:var(--txt)}
@@ -69,7 +69,7 @@ nav#nav .bookb{color:var(--txt)}.bplus{width:34px;height:34px;border-radius:12px
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 8 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 9 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -116,11 +116,20 @@ const dnum = s => Math.floor(Date.parse(s + 'T12:00:00Z') / 864e5), dstr = n => 
 const rateAt = (a, d) => { let r = 0; for (const [x, v] of (a.r || []).slice().sort((p, q) => p[0].localeCompare(q[0]))) { if (dnum(x) <= d) r = v; } return r; };
 // Zins als Jahreszins (mit Zinseszins): pro Tag (1 + p)^(1/365) – so rechnen Tagesgeld-Anbieter wie Bondora
 const DF = {}, dayF = r => DF[r] || (DF[r] = Math.pow(1 + r / 100, 1 / 365));
-function accWalk(a, upto, cb){ const E = [...(a.h || []).map(e => [dnum(e[0]), 1, +e[1]]), ...(a.tx || []).map(e => [dnum(e[0]), 0, +e[1]])].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-  if (!E.length || E[0][0] > upto) return 0; const R = (a.r || []).map(x => [dnum(x[0]), +x[1]]).sort((p, q) => p[0] - q[0]);
-  let v = 0, k = 0, ri = -1, rate = 0;
-  for (let d = E[0][0]; d <= upto; d++) { while (ri + 1 < R.length && R[ri + 1][0] <= d) { ri++; rate = R[ri][1]; } if (d > E[0][0] && v > 0) v *= dayF(rate);
-    while (k < E.length && E[k][0] === d) { if (E[k][1]) v = E[k][2]; else v += E[k][2]; k++; } if (cb) cb(d, v); }
+const IPD = a => a.ip || {f: /bondora|go ?& ?grow/i.test(a.n || '') ? 'd' : 'm', s: '2026-01-01'};
+const IPN = {d: 'täglich', m: 'monatlich', q: 'vierteljährlich', y: 'jährlich'};
+function isCred(ip, d){ if (ip.f === 'd') return true; const x = new Date(d * 864e5), s0 = new Date(dnum(ip.s || '2026-01-01') * 864e5), y = x.getUTCFullYear(), m = x.getUTCMonth();
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); if (x.getUTCDate() !== Math.min(s0.getUTCDate(), last)) return false;
+  const md = (y - s0.getUTCFullYear()) * 12 + m - s0.getUTCMonth(); return ip.f === 'm' ? true : ip.f === 'q' ? ((md % 3) + 3) % 3 === 0 : ((md % 12) + 12) % 12 === 0; }
+function nextCred(a){ const ip = IPD(a); for (let d = dnum(T0) + 1; d < dnum(T0) + 400; d++) if (isCred(ip, d)) return d; return null; }
+// Kontostand Tag für Tag: Zinsen laufen täglich auf und werden im eingestellten Takt gutgeschrieben; ein eingetragener Kontostand setzt den Stand (Abgleich)
+function accWalk(a, upto, cb, EV){ const E = [...(a.h || []).map(e => [dnum(e[0]), 1, +e[1]]), ...(a.tx || []).map(e => [dnum(e[0]), 0, +e[1]])].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  if (!E.length || E[0][0] > upto) return 0; const R = (a.r || []).map(x => [dnum(x[0]), +x[1]]).sort((p, q) => p[0] - q[0]), ip = IPD(a);
+  let v = 0, pend = 0, dep = 0, k = 0, ri = -1, rate = 0, any = false;
+  for (let d = E[0][0]; d <= upto; d++) { while (ri + 1 < R.length && R[ri + 1][0] <= d) { ri++; rate = R[ri][1]; }
+    if (d > E[0][0]) { if (v > 0) pend += v * (dayF(rate) - 1); if (pend > 0 && isCred(ip, d)) { v += pend; if (EV) EV.push({d, k: 'z', v: pend}); pend = 0; } }
+    while (k < E.length && E[k][0] === d) { const [, h, x] = E[k]; if (h) { if (any && EV && Math.abs(x - v) >= 0.005) EV.push({d, k: 'adj', v: x - v}); if (!any) dep += x; v = x; } else { v += x; dep += x; } any = true; k++; }
+    if (cb) cb(d, v, dep); }
   return v; }
 const accAt = (a, d) => accWalk(a, d), accNow = a => accAt(a, dnum(T0));
 const lastEv = a => [...(a.h || []), ...(a.tx || [])].map(e => e[0]).sort().slice(-1)[0];
@@ -147,22 +156,23 @@ let CURVE = null;
 async function buildCurve(){ const S = stockPos(), K = cryptoPos(), dates = [];
   const TXA = J('ak_tx', {}) || {}, PA = J('ak_pos', {}) || {}, SEV = {}; let undS = false;
   const spF = (r, d) => { let f = 1; if (!r || !r.sp || !d) return f; const k = dnum(d); for (const [day, x] of r.sp) if (day > k) f *= x; return f; };
-  if (AK) { for (const [id, L] of Object.entries(TXA)) { const r = AK.rows.find(x => x.id === id); if (!r) continue; for (const x of L || []) { const f = spF(r, x[0]); (SEV[id] = SEV[id] || []).push([dnum(x[0]), x[1] * f]); } }
-    for (const [id, L] of Object.entries(PA)) { const r = AK.rows.find(x => x.id === id); if (!r) continue; for (const t of L || []) { if (t.ref && TXA[id]) continue; if (!t.d) { undS = true; (SEV[id] = SEV[id] || []).push([-1e9, t.n]); continue; } (SEV[id] = SEV[id] || []).push([dnum(t.d), t.n * spF(r, t.d)]); } } }
+  if (AK) { for (const [id, L] of Object.entries(TXA)) { const r = AK.rows.find(x => x.id === id); if (!r) continue; for (const x of L || []) { const f = spF(r, x[0]); (SEV[id] = SEV[id] || []).push([dnum(x[0]), x[1] * f, x[2] / f]); } }
+    for (const [id, L] of Object.entries(PA)) { const r = AK.rows.find(x => x.id === id); if (!r) continue; for (const t of L || []) { if (t.ref && TXA[id]) continue; if (!t.d) { undS = true; (SEV[id] = SEV[id] || []).push([-1e9, t.n, t.p]); continue; } const f = spF(r, t.d); (SEV[id] = SEV[id] || []).push([dnum(t.d), t.n * f, t.p / f]); } } }
   Object.values(SEV).forEach(L => { L.sort((a, b) => a[0] - b[0]); L.forEach(e => e[0] > 0 && dates.push(e[0])); });
   K.forEach(x => x.L.forEach(t => t.d && dates.push(dnum(t.d)))); ACC.forEach(a => [...(a.h || []), ...(a.tx || [])].forEach(e => dates.push(dnum(e[0]))));
   const end = dnum(T0); let start = dates.length ? Math.min(...dates) : end; start = Math.max(start, end - 12 * 366); if (end - start < 2) { CURVE = null; return; }
-  const N = end - start + 1, tot = new Float64Array(N), parts = [new Float64Array(N), new Float64Array(N), new Float64Array(N)];
+  const N = end - start + 1, tot = new Float64Array(N), parts = [new Float64Array(N), new Float64Array(N), new Float64Array(N)], inv = [new Float64Array(N), new Float64Array(N), new Float64Array(N)], cash0 = new Float64Array(N), FL = [];
   const fill = (ts, vs) => { const o = new Float64Array(N); let j = 0, last = NaN; for (let d = 0; d < N; d++) { const day = start + d; while (j < ts.length && ts[j] <= day) { last = vs[j]; j++; } o[d] = last; } return o; };
   const ak = PATHS.ak, kr = PATHS.kr;
   await Promise.all(Object.entries(SEV).map(async ([id, L]) => { try { const j = await (await fetch(ak + 'data/' + id + '.json')).json(); const px = fill(j.t, j.c); let q = 0, k = 0;
-    for (let d = 0; d < N; d++) { while (k < L.length && L[k][0] <= start + d) { const n = L[k][1]; q = Math.max(0, q + (n < 0 ? -Math.min(q, -n) : n)); k++; } if (px[d] > 0) parts[0][d] += q * px[d]; } } catch (e) {} }));
+    for (let d = 0; d < N; d++) { while (k < L.length && L[k][0] <= start + d) { const n = L[k][1], n2 = n < 0 ? -Math.min(q, -n) : n; q = Math.max(0, q + n2); FL.push([Math.max(0, L[k][0] - start), n2 * (L[k][2] || 0)]); k++; } if (px[d] > 0) parts[0][d] += q * px[d]; } } catch (e) {} }));
+  { FL.sort((a, b) => a[0] - b[0] || a[1] - b[1]); let f = 0, cs = 0, ni = 0; for (let d = 0; d < N; d++) { while (f < FL.length && FL[f][0] === d) { const m = FL[f][1]; if (m < 0) cs += -m; else { const u = Math.min(cs, m); cs -= u; ni += m - u; } f++; } cash0[d] = cs; inv[0][d] = ni; } }
   const fxs = KR && KR.fxs ? fill(KR.fxs.map(x => x[0]), KR.fxs.map(x => x[1])) : null;
   await Promise.all(K.map(async x => { try { const j = await (await fetch(kr + 'data/' + x.f + '.json')).json(), c = (j.tf && j.tf['1d'] && j.tf['1d'].c) || []; const px = fill(c.map(k => Math.floor(k[0] / 86400)), c.map(k => k[4]));
-    for (const t of x.L) { if (!(t.p > 0)) continue; const d0 = t.d ? dnum(t.d) - start : 0; for (let d = Math.max(0, d0); d < N; d++) if (px[d] > 0) parts[1][d] += krVal(t, px[d], (fxs && fxs[d]) || KR.fx || 1).v; } } catch (e) {} }));
-  ACC.forEach(a => accWalk(a, end, (d, v) => { if (d >= start) parts[2][d - start] += v; }));
+    for (const t of x.L) { if (!(t.p > 0)) continue; const d0 = t.d ? dnum(t.d) - start : 0; for (let d = Math.max(0, d0); d < N; d++) { const kv = krVal(t, px[d] > 0 ? px[d] : (t.cc === 'EUR' ? t.p * ((fxs && fxs[d]) || KR.fx || 1) : t.p), (fxs && fxs[d]) || KR.fx || 1); if (px[d] > 0) parts[1][d] += kv.v; inv[1][d] += kv.c; } } } catch (e) {} }));
+  ACC.forEach(a => accWalk(a, end, (d, v, dep) => { if (d >= start) { parts[2][d - start] += v; inv[2][d - start] += dep; } }));
   for (let d = 0; d < N; d++) tot[d] = parts[0][d] + parts[1][d] + parts[2][d];
-  CURVE = {start, tot, parts, undated: undS || K.some(x => x.L.some(t => !t.d))}; }
+  CURVE = {start, tot, parts, inv, cash0, undated: undS || K.some(x => x.L.some(t => !t.d))}; }
 // ---------- Seiten
 let tab = 'home', chart = null, accSel = -1, bookTy = 'in';
 const ICS = {s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
@@ -182,7 +192,7 @@ function homeHtml(){ const {S, K, sS, cS, sK, cK, sA, tot} = sums(), res = Math.
   const old = ACC.map((a, i) => [a, i]).filter(([a]) => rateAt(a, dnum(T0)) > 0 && (Date.now() - Date.parse((a.ok || T0) + 'T12:00:00Z')) / 864e5 > 90);
   return `<div class="card"><small class="mut">Gesamtvermögen</small><div class="big">${eur(tot)}</div>
       <div style="font-size:14px">${ch != null ? `<b class="${cls(ch)}">${(ch >= 0 ? '+' : '−') + eur(Math.abs(ch))}</b> <span class="mut">seit gestern</span>` : ''}${ch30 != null ? ` · <b class="${cls(ch30)}">${pc(ch30 / (tot - ch30) * 100)}</b> <span class="mut">30 Tage</span>` : ''}${!CURVE ? '<span class="mut">Die Kurve erscheint, sobald Käufe mit Datum oder Kontostände eingetragen sind.</span>' : ''}</div>
-      ${CURVE ? `<div class="perf" id="hperf"></div><div class="ctlr"><div class="pseg" id="hper">${[['1M', 31], ['6M', 183], ['1J', 366], ['5J', 1827], ['Alles', 0]].map(([l, d]) => `<button data-per="${d}">${l}</button>`).join('')}</div><button class="ruler" id="hrul" title="Messen">📏 Messen</button></div>` : ''}
+      ${CURVE ? `<div class="perf" id="hperf"></div><div class="ctlr"><span style="display:flex;gap:6px;flex-wrap:wrap"><div class="pseg" id="hmode"><button data-hm="eur" class="${HM() === 'eur' ? 'on' : ''}">€</button><button data-hm="pct" class="${HM() === 'pct' ? 'on' : ''}">%</button></div><div class="pseg" id="hper">${[['1M', 31], ['6M', 183], ['1J', 366], ['5J', 1827], ['Alles', 0]].map(([l, d]) => `<button data-per="${d}">${l}</button>`).join('')}</div></span><button class="ruler" id="hrul" title="Messen">📏 Messen</button></div>` : ''}
       <div class="chart" id="hc"></div><div class="mhint">${CURVE ? (matchMedia('(pointer:fine)').matches ? 'Ziehen = verschieben · Mausrad = zoomen · mit „Messen“: klicken und ziehen' : 'Wischen = verschieben · zwei Finger = zoomen · mit „Messen“: zwei Punkte antippen') : ''}</div>
       <div class="alloc"><i style="width:${w(sS)}%;background:${COL[0]}"></i><i style="width:${w(sK)}%;background:${COL[1]}"></i><i style="width:${w(free)}%;background:${COL[2]}"></i><i style="width:${w(resIn)}%;background:${COL[3]}"></i></div>
       <div class="leg"><span><i style="background:${COL[0]}"></i>Aktien & ETFs ${eur(sS)}</span><span><i style="background:${COL[1]}"></i>Krypto ${eur(sK)}</span><span><i style="background:${COL[2]}"></i>Konten ${eur(free)}</span>${res ? `<span><i style="background:${COL[3]}"></i>Notreserve ${eur(resIn)}</span>` : ''}</div>
@@ -211,16 +221,24 @@ function bookForm(i, fixed){ const ty = bookTy;
     <div class="btnrow"><button class="chip on" data-bsave="${fixed ? i : ''}">Speichern</button></div>`; }
 function bookHtml(){ return `<h2>Buchung</h2><div class="card">${bookForm(accSel >= 0 ? accSel : 0, false)}</div>`; }
 function accHtml(){ const i = accSel, a = ACC[i]; if (!a) { tab = 'home'; return homeHtml(); } const v = accNow(a), r = rateAt(a, dnum(T0)), R = (a.r || []).slice().sort((p, q) => q[0].localeCompare(p[0])), age = (Date.now() - Date.parse((a.ok || T0) + 'T12:00:00Z')) / 864e5;
-  const ev = [...(a.h || []).map(e => ({d: e[0], k: 'h', v: +e[1]})), ...(a.tx || []).map((e, x) => ({d: e[0], k: 'x', v: +e[1], n: e[2], id: e[3], x}))].sort((p, q) => q.d.localeCompare(p.d) || (p.k === 'h' ? -1 : 1));
+  const ev = [...(a.h || []).map(e => ({d: e[0], k: 'h', v: +e[1]})), ...(a.tx || []).map((e, x) => ({d: e[0], k: 'x', v: +e[1], n: e[2], id: e[3], x}))];
+  const CE = []; accWalk(a, dnum(T0), null, CE); CE.forEach(c => ev.push({d: dstr(c.d), k: c.k, v: c.v}));
+  ev.sort((p, q) => q.d.localeCompare(p.d) || ({adj: 0, h: 1, x: 2, z: 3}[p.k] - {adj: 0, h: 1, x: 2, z: 3}[q.k]));
+  const ip = IPD(a), nc = nextCred(a);
+  const evRow = e => `<div class="hl"><span>${new Date(e.d).toLocaleDateString('de-DE')} · ${e.k === 'h' ? 'Kontostand' : e.k === 'z' ? 'Zinsen' : e.k === 'adj' ? 'Abgleich' : esc(e.n || (e.v >= 0 ? 'Einzahlung' : 'Auszahlung'))}</span><span><b class="${e.k === 'h' ? '' : cls(e.v)}">${e.k === 'h' ? eur2(e.v) : sg(e.v)}</b> ${e.k === 'h' || e.k === 'x' ? `<button data-edel="${i}:${e.k}:${e.k === 'h' ? e.d : e.x}">×</button>` : '<span class="xsp"></span>'}</span></div>`;
   return `<div class="btnrow" style="margin-top:14px"><button class="chip sm" data-tab="home">‹ Übersicht</button></div>
     <div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(a, 44)}<div style="min-width:0;flex:1"><input class="inp nmi" data-an="${i}" value="${esc(a.n)}" aria-label="Name"></div></div>
       <div class="big" style="margin-top:10px">${eur2(v)}</div><div class="note" style="margin:0">${r ? `${r.toLocaleString('de-DE')} % Zinsen pro Jahr` : 'ohne Zinsen'}${lastEv(a) ? ` · letzte Eintragung ${new Date(lastEv(a)).toLocaleDateString('de-DE')}` : ''}</div>
       <div class="chart" id="ac" style="height:160px"></div></div>
     <h2>Buchung</h2><div class="card">${bookForm(i, true)}</div>
     <h2>Zinssatz</h2><div class="card"><div class="g2"><label>gültig ab<input class="inp" type="date" id="rd" value="${T0}"></label><label>Zins pro Jahr<span class="suf"><input class="inp" type="number" inputmode="decimal" step="any" id="rv"><em>%</em></span></label><button class="chip on" data-radd="${i}">+</button></div>
+      <div class="g2" style="grid-template-columns:1fr 1fr;margin-top:10px"><label>Gutschrift<select class="inp" data-ipf="${i}">${Object.entries(IPN).map(([k, l]) => `<option value="${k}"${ip.f === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label>${ip.f === 'd' ? 'ab' : 'erste Gutschrift am'}<input class="inp" type="date" data-ips="${i}" value="${ip.s || '2026-01-01'}"></label></div>
+      ${r > 0 && nc ? `<p class="note" style="margin:6px 0 10px">Nächste Gutschrift: <b>${new Date(nc * 864e5).toLocaleDateString('de-DE')}</b>${ip.f === 'd' ? ' (jeden Tag)' : ''}.</p>` : ''}
       ${R.map(e => `<div class="hl"><span>ab ${new Date(e[0]).toLocaleDateString('de-DE')}</span><span><b>${(+e[1]).toLocaleString('de-DE')} %</b> <button data-rdel="${i}:${e[0]}">×</button></span></div>`).join('')}
       ${r > 0 ? `<div class="btnrow"><button class="chip" data-rok="${i}">✓ Zinssatz ist noch aktuell</button></div><p class="note">Bestätigt ${new Date(a.ok || T0).toLocaleDateString('de-DE')}${age > 90 ? ' – <span class="warn">bitte prüfen</span>' : ''}. Gerechnet als Jahreszins mit Zinseszins, wie bei Tagesgeld-Anbietern.</p>` : ''}</div>
-    <h2>Verlauf</h2><div class="card">${ev.map(e => `<div class="hl"><span>${new Date(e.d).toLocaleDateString('de-DE')} · ${e.k === 'h' ? 'Kontostand' : esc(e.n || (e.v >= 0 ? 'Einzahlung' : 'Auszahlung'))}</span><span><b class="${e.k === 'h' ? '' : cls(e.v)}">${e.k === 'h' ? eur2(e.v) : sg(e.v)}</b> <button data-edel="${i}:${e.k}:${e.k === 'h' ? e.d : e.x}">×</button></span></div>`).join('') || '<p class="note">Noch keine Einträge.</p>'}</div>
+    <h2>Verlauf</h2><div class="card">${ev.slice(0, 15).map(evRow).join('') || '<p class="note">Noch keine Einträge.</p>'}${ev.length > 15 ? `<details><summary class="note" style="cursor:pointer">${ev.length - 15} ältere Einträge anzeigen</summary>${ev.slice(15).map(evRow).join('')}</details>` : ''}
+      <p class="note">„Zinsen“ rechnet die Seite selbst aus. „Abgleich“ zeigt, wie weit sie von deinem eingetragenen Kontostand entfernt war.</p></div>
     <h2>Einstellungen</h2><div class="card"><label class="note">Logo von Website (z. B. meinebank.de)<input class="inp" data-adom="${i}" value="${esc(a.dom || '')}" placeholder="${esc(domOf(a) || 'automatisch')}"></label>
       <div class="btnrow"><button class="chip" data-adel="${i}">Konto löschen</button></div></div>`; }
 function syncHtml(){ const S = window.HubSync; if (!S) return '<p class="note">Nicht verfügbar.</p>'; const x = S.status();
@@ -240,7 +258,7 @@ function moreHtml(){ return `<h2>Notreserve</h2><div class="card"><p class="note
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 8</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 9</p>`; }
 function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'acc' && b.dataset.tab === 'home'))); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
   $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main')); if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
 function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return null; const cs = getComputedStyle(document.documentElement);
@@ -248,29 +266,37 @@ function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return 
     rightPriceScale: {borderVisible: false}, timeScale: {borderVisible: false, fixLeftEdge: true, fixRightEdge: true}, handleScroll: false, handleScale: false, crosshair: {mode: 0, vertLine: {labelVisible: false}},
     localization: {locale: 'de-DE', priceFormatter: v => Math.round(v).toLocaleString('de-DE') + ' €'}}); }
 let hPer = +(LS('hub_per') || 0), hRul = false;
+const HM = () => INC ? 'pct' : (LS('hub_hm') || 'eur');
+document.addEventListener('click', e => { const b = e.target.closest('[data-hm]'); if (!b) return; if (INC && b.dataset.hm === 'eur') { toast('Im Inkognito-Modus nur Prozent'); return; } LS('hub_hm', b.dataset.hm); render(); });
 function drawChart(){ const el = $('hc'); if (!el) return; if (!CURVE) { el.style.height = '0'; el.style.minHeight = '0'; return; } chart = mkChart(el); if (!chart) return; const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
   chart.applyOptions({handleScroll: true, handleScale: true, rightPriceScale: {visible: !INC, borderVisible: false}});
-  const t0 = CURVE.start, T = i => (t0 + i) * 86400, pts = a => Array.from(a, (v, d) => ({time: T(d), value: Math.round(v)}));
-  const s = chart.addAreaSeries({lineColor: acc, topColor: acc + '33', bottomColor: acc + '00', lineWidth: 2, priceLineVisible: false, lastValueVisible: !INC, title: INC ? '' : 'Gesamt'});
-  s.setData(pts(CURVE.tot));
-  if (CURVE.parts[0].some(v => v > 0)) chart.addLineSeries({color: COL[0], lineWidth: 1.6, priceLineVisible: false, lastValueVisible: !INC, title: INC ? '' : 'Aktien'}).setData(pts(CURVE.parts[0]));
-  if (CURVE.parts[1].some(v => v > 0)) chart.addLineSeries({color: COL[1], lineWidth: 1.6, priceLineVisible: false, lastValueVisible: !INC, title: INC ? '' : 'Krypto'}).setData(pts(CURVE.parts[1]));
-  const kA = CURVE.parts[2][CURVE.parts[2].length - 1]; if (kA > 0 && !INC) s.createPriceLine({price: Math.round(kA), color: COL[2], lineVisible: false, axisLabelVisible: true, title: 'Konten'});
-  const n = CURVE.tot.length, ts = chart.timeScale(), V = CURVE.tot;
-  const fmtP = (a, b) => { const d = V[b] - V[a]; return `<b class="${cls(d)}">${INC ? '' : sg(d) + ' · '}${pc(V[a] ? d / V[a] * 100 : 0)}</b>`; };
+  const t0 = CURVE.start, T = i => (t0 + i) * 86400, PCT = HM() === 'pct', P = CURVE.parts, I = CURVE.inv, n0 = CURVE.tot.length;
+  const pr = (val, inv) => Float64Array.from({length: n0}, (_, d) => inv[d] > 0 ? (val[d] / inv[d] - 1) * 100 : NaN);
+  const Vt = PCT ? pr(Float64Array.from({length: n0}, (_, d) => P[0][d] + CURVE.cash0[d] + P[1][d] + P[2][d]), Float64Array.from({length: n0}, (_, d) => I[0][d] + I[1][d] + I[2][d])) : CURVE.tot;
+  const pts = a => { const o = []; for (let d = 0; d < a.length; d++) if (isFinite(a[d])) o.push({time: T(d), value: PCT ? Math.round(a[d] * 10) / 10 : Math.round(a[d])}); return o; };
+  if (PCT) chart.applyOptions({rightPriceScale: {visible: true, borderVisible: false}, localization: {locale: 'de-DE', priceFormatter: v => v.toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' %'}});
+  const s = chart.addAreaSeries({lineColor: acc, topColor: acc + '33', bottomColor: acc + '00', lineWidth: 2, priceLineVisible: false, lastValueVisible: !INC || PCT, title: INC && !PCT ? '' : 'Gesamt'});
+  s.setData(pts(Vt));
+  const A0 = PCT ? pr(Float64Array.from({length: n0}, (_, d) => P[0][d] + CURVE.cash0[d]), I[0]) : P[0], K0 = PCT ? pr(P[1], I[1]) : P[1];
+  if (P[0].some(v => v > 0)) chart.addLineSeries({color: COL[0], lineWidth: 1.6, priceLineVisible: false, lastValueVisible: !INC || PCT, title: INC && !PCT ? '' : 'Aktien'}).setData(pts(A0));
+  if (P[1].some(v => v > 0)) chart.addLineSeries({color: COL[1], lineWidth: 1.6, priceLineVisible: false, lastValueVisible: !INC || PCT, title: INC && !PCT ? '' : 'Krypto'}).setData(pts(K0));
+  const kA = P[2][P[2].length - 1]; if (kA > 0 && !INC && !PCT) s.createPriceLine({price: Math.round(kA), color: COL[2], lineVisible: false, axisLabelVisible: true, title: 'Konten'});
+  const n = CURVE.tot.length, ts = chart.timeScale(), V = Vt;
+  const fA = i => { let j = i; while (j < n - 1 && !isFinite(V[j])) j++; return j; };
+  const fmtP = (a, b) => { a = fA(a); const d = V[b] - V[a]; return PCT ? `<b class="${cls(V[b])}">${pc(V[b])}</b> ${a <= fA(0) ? '' : `<small class="mut">(${(d >= 0 ? '+' : '−') + Math.abs(d).toLocaleString('de-DE', {maximumFractionDigits: 1})} %-Pkt. im Zeitraum)</small>`}` : `<b class="${cls(d)}">${INC ? '' : sg(d) + ' · '}${pc(V[a] ? d / V[a] * 100 : 0)}</b>`; };
   const perf = () => { const r = ts.getVisibleLogicalRange(); let a = 0, b = n - 1; if (r) { a = Math.max(0, Math.min(n - 1, Math.ceil(r.from))); b = Math.max(0, Math.min(n - 1, Math.floor(r.to))); }
     const box = $('hperf'); if (box) box.innerHTML = `<span><small class="mut">Seit Beginn (${new Date(T(0) * 1000).toLocaleDateString('de-DE')})</small>${fmtP(0, n - 1)}</span><span><small class="mut">Im Zeitraum ${new Date(T(a) * 1000).toLocaleDateString('de-DE')} – ${new Date(T(b) * 1000).toLocaleDateString('de-DE')}</small>${fmtP(a, b)}</span>`; };
   const setPer = d => { hPer = d; LS('hub_per', String(d)); document.querySelectorAll('#hper button').forEach(b => b.classList.toggle('on', +b.dataset.per === d)); if (!d || d >= n) ts.fitContent(); else ts.setVisibleLogicalRange({from: n - 1 - d, to: n - 1}); perf(); };
   document.querySelectorAll('#hper button').forEach(b => b.onclick = () => setPer(+b.dataset.per)); setPer(hPer);
   ts.subscribeVisibleLogicalRangeChange(() => perf());
-  measure(el, chart, s, i => V[i], T, $('hrul')); }
+  measure(el, chart, s, i => V[i], T, $('hrul'), PCT); }
 // Messen: klicken und ziehen (Maus) oder zwei Punkte antippen – zeigt Anfang, Ende, Differenz in € und %
-function measure(el, ch, ser, val, T, btn){ if (!btn) return; el.style.position = 'relative';
+function measure(el, ch, ser, val, T, btn, PCT){ if (!btn) return; el.style.position = 'relative';
   const band = document.createElement('div'), lab = document.createElement('div'); band.className = 'mband'; lab.className = 'mlab'; el.append(band, lab); let A = null, B = null, down = false;
   const idx = x => { const t = ch.timeScale().coordinateToTime(x); if (t == null) return null; return Math.round(t / 86400) - Math.round(T(0) / 86400); };
   const show = () => { if (A == null || B == null) { band.style.display = lab.style.display = 'none'; return; } const a = Math.min(A, B), b = Math.max(A, B), xa = ch.timeScale().timeToCoordinate(T(a)), xb = ch.timeScale().timeToCoordinate(T(b)); if (xa == null || xb == null) return;
     band.style.display = lab.style.display = 'block'; band.style.left = xa + 'px'; band.style.width = Math.max(2, xb - xa) + 'px'; const va = val(a), vb = val(b), d = vb - va;
-    lab.innerHTML = `${INC ? '' : `${eur2(va)} → ${eur2(vb)} · `}<b class="${cls(d)}">${INC ? '' : sg(d) + ' · '}${pc(va ? d / va * 100 : 0)}</b> · ${b - a} Tage`; lab.style.left = Math.max(0, Math.min(el.clientWidth - lab.offsetWidth, (xa + xb) / 2 - lab.offsetWidth / 2)) + 'px'; };
+    lab.innerHTML = PCT ? `${pc(va)} → ${pc(vb)} · <b class="${cls(d)}">${(d >= 0 ? '+' : '−') + Math.abs(d).toLocaleString('de-DE', {maximumFractionDigits: 1})} %-Pkt.</b> · ${b - a} Tage` : `${INC ? '' : `${eur2(va)} → ${eur2(vb)} · `}<b class="${cls(d)}">${INC ? '' : sg(d) + ' · '}${pc(va ? d / va * 100 : 0)}</b> · ${b - a} Tage`; lab.style.left = Math.max(0, Math.min(el.clientWidth - lab.offsetWidth, (xa + xb) / 2 - lab.offsetWidth / 2)) + 'px'; };
   const pos = e => { const r = el.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return p.clientX - r.left; };
   btn.onclick = () => { hRul = !hRul; btn.classList.toggle('on', hRul); ch.applyOptions({handleScroll: !hRul, handleScale: !hRul}); if (!hRul) { A = B = null; show(); } };
   btn.classList.toggle('on', hRul); if (hRul) ch.applyOptions({handleScroll: false, handleScale: false});
@@ -316,6 +342,7 @@ document.addEventListener('click', async e => { const g = s => e.target.closest(
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], {type: 'application/json'})); a.download = `vermoegen-sicherung-${today()}.json`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('Sicherung gespeichert'); } });
 document.addEventListener('input', e => { const t = e.target;
   if (t.dataset.an != null) { ACC[+t.dataset.an].n = t.value; accSave(); }
+  if (t.dataset.ipf != null || t.dataset.ips != null) { const i = +(t.dataset.ipf ?? t.dataset.ips), a = ACC[i], ip = Object.assign({}, IPD(a)); if (t.dataset.ipf != null) ip.f = t.value; else if (t.value) ip.s = t.value; a.ip = ip; accSave(); if (t.tagName === 'SELECT') buildCurve().then(render); return; }
   if (t.dataset.adom != null) { const v = t.value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); if (v) ACC[+t.dataset.adom].dom = v; else delete ACC[+t.dataset.adom].dom; accSave(); }
 
   if (t.dataset.path) { let v = t.value.trim(); if (v && !v.startsWith('/')) v = '/' + v; if (v && !v.endsWith('/')) v += '/'; if (v) PATHS[t.dataset.path] = v; else delete PATHS[t.dataset.path]; LS('hub_paths', JSON.stringify(PATHS)); } });
