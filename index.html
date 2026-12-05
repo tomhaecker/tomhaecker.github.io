@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 7 – 05.12.2026 00:46 -->
+<!-- Finanzen – Startseite – Version 8 – 05.12.2026 01:22 -->
 <html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Finanzen</title><meta name="theme-color" content="#0b0c0f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -40,6 +40,14 @@ nav button{border:0;background:none;display:flex;flex-direction:column;align-ite
 :root{--ab-bg:color-mix(in srgb,var(--card) 96%,transparent);--ab-line:var(--line);--ab-mut:var(--mut);--ab-acc:var(--acc)}
 nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-action:pan-y;background:color-mix(in srgb,var(--bg) 94%,transparent)}nav#nav button{font-size:10.5px}nav#nav button svg{width:19px;height:19px}
 .wrap{padding-bottom:120px}
+.b3{display:grid;grid-template-columns:1fr;gap:0}.bx{border-top:3px solid var(--bc)!important}.bxh{display:flex;justify-content:space-between;align-items:center;gap:8px}.bxh b{display:flex;align-items:center;gap:10px;font-size:16px}.bxh span{display:flex;gap:6px}
+.bxh .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}.bxh .ic svg{width:17px;height:17px}.bxv{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px;font-variant-numeric:tabular-nums}.bxg{font-weight:700;font-size:14px;margin-bottom:4px}
+.perf{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px}.perf span{display:flex;flex-direction:column;font-size:14px}.perf small{font-size:11.5px}
+.ctlr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.pseg{display:flex;gap:2px;background:var(--card2);border-radius:10px;padding:3px}.pseg button{border:0;background:none;color:var(--mut);font-weight:650;font-size:12.5px;padding:5px 10px;border-radius:8px;cursor:pointer}.pseg button.on{background:var(--card);color:var(--txt)}
+.ruler{border:1px solid var(--line2);background:var(--card);border-radius:10px;padding:5px 10px;font-size:12.5px;font-weight:650;cursor:pointer;color:var(--mut)}.ruler.on{border-color:var(--acc);color:var(--acc)}
+.mhint{font-size:11px;color:var(--mut);text-align:center;margin-top:4px}.mband{position:absolute;top:0;bottom:24px;background:color-mix(in srgb,var(--acc) 14%,transparent);border-left:1px dashed var(--acc);border-right:1px dashed var(--acc);display:none;pointer-events:none;z-index:3}
+.mlab{position:absolute;top:6px;display:none;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:5px 9px;font-size:12px;white-space:nowrap;z-index:4;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+@media (min-width:1000px){.b3{grid-template-columns:1.25fr 1fr 1fr;gap:20px;align-items:start}.b3 .card{margin:0}}
 .lg{position:relative;flex:none;border-radius:11px;background:var(--card2);display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}.lg b{font-size:15px;color:var(--mut)}.lg img{position:absolute;inset:18%;width:64%;height:64%;object-fit:contain}
 .prow2{cursor:pointer}.prow2:hover{background:color-mix(in srgb,var(--card2) 60%,transparent)}
 .h2b{display:flex;justify-content:space-between;align-items:center}.h2b span:last-child{display:flex;gap:6px}.chip.sm{padding:5px 11px;font-size:12.5px}
@@ -48,7 +56,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .nmi{font-size:17px;font-weight:750;background:transparent;border-color:transparent;padding:6px 8px}.nmi:focus{background:var(--card2)}
 nav#nav .bookb{color:var(--txt)}.bplus{width:34px;height:34px;border-radius:12px;background:var(--acc);color:#05130c;display:grid;place-items:center;margin-top:-4px}.bplus svg{width:20px!important;height:20px!important}
 @media (min-width:1000px){
-  html[data-app=hub] nav#nav{position:fixed!important;top:calc(12px + env(safe-area-inset-top))!important;bottom:auto!important;left:auto!important;right:150px!important;width:auto!important;flex-direction:row!important;gap:6px!important;padding:4px!important;border:1px solid var(--line)!important;border-radius:15px;background:var(--card)!important}
+  html[data-app=hub] nav#nav{position:fixed!important;top:calc(12px + env(safe-area-inset-top))!important;bottom:auto!important;left:auto!important;right:196px!important;width:auto!important;flex-direction:row!important;gap:6px!important;padding:4px!important;border:1px solid var(--line)!important;border-radius:15px;background:var(--card)!important}
   html[data-app=hub] nav#nav button{flex-direction:row!important;width:auto!important;padding:8px 14px!important;font-size:13.5px!important;gap:8px!important}
   html[data-app=hub] nav#nav .bplus{width:22px;height:22px;border-radius:7px;margin:0}.bplus svg{width:15px!important;height:15px!important}
   html[data-app=hub] header{position:static!important;width:auto!important}html[data-app=hub] header .hrow{max-width:1320px!important;margin:0 auto!important;padding:20px 40px 0!important}
@@ -61,7 +69,7 @@ nav#nav .bookb{color:var(--txt)}.bplus{width:34px;height:34px;border-radius:12px
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 7 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 8 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -73,8 +81,9 @@ nav#nav .bookb{color:var(--txt)}.bplus{width:34px;height:34px;border-radius:12px
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 const J = (k, d) => { try { return JSON.parse(LS(k) || 'null') ?? d; } catch (e) { return d; } };
-const eur = v => v == null || !isFinite(v) ? '–' : Math.round(v).toLocaleString('de-DE') + ' €';
-const eur2 = v => v == null || !isFinite(v) ? '–' : v.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
+const INC = (() => { try { return sessionStorage.getItem('incog') === '1'; } catch (e) { return false; } })();
+const eur = v => v == null || !isFinite(v) ? '–' : INC ? '•••• €' : Math.round(v).toLocaleString('de-DE') + ' €';
+const eur2 = v => v == null || !isFinite(v) ? '–' : INC ? '•••• €' : v.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
 const pc = v => v == null || !isFinite(v) ? '' : (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' %';
 const cls = v => v == null ? '' : v >= 0 ? 'up' : 'dn';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -136,27 +145,36 @@ function cryptoPos(){ const P = J('pos', {}), out = []; if (!KR) return out;
 // ---------- Vermögenskurve rückwirkend: Kaufdaten × historische Kurse + Kontostände mit Zinsen
 let CURVE = null;
 async function buildCurve(){ const S = stockPos(), K = cryptoPos(), dates = [];
-  S.forEach(x => x.L.forEach(t => t.d && dates.push(dnum(t.d)))); K.forEach(x => x.L.forEach(t => t.d && dates.push(dnum(t.d)))); ACC.forEach(a => [...(a.h || []), ...(a.tx || [])].forEach(e => dates.push(dnum(e[0]))));
-  const end = dnum(T0); let start = dates.length ? Math.min(...dates) : end; start = Math.max(start, end - 5 * 366); if (end - start < 2) { CURVE = null; return; }
+  const TXA = J('ak_tx', {}) || {}, PA = J('ak_pos', {}) || {}, SEV = {}; let undS = false;
+  const spF = (r, d) => { let f = 1; if (!r || !r.sp || !d) return f; const k = dnum(d); for (const [day, x] of r.sp) if (day > k) f *= x; return f; };
+  if (AK) { for (const [id, L] of Object.entries(TXA)) { const r = AK.rows.find(x => x.id === id); if (!r) continue; for (const x of L || []) { const f = spF(r, x[0]); (SEV[id] = SEV[id] || []).push([dnum(x[0]), x[1] * f]); } }
+    for (const [id, L] of Object.entries(PA)) { const r = AK.rows.find(x => x.id === id); if (!r) continue; for (const t of L || []) { if (t.ref && TXA[id]) continue; if (!t.d) { undS = true; (SEV[id] = SEV[id] || []).push([-1e9, t.n]); continue; } (SEV[id] = SEV[id] || []).push([dnum(t.d), t.n * spF(r, t.d)]); } } }
+  Object.values(SEV).forEach(L => { L.sort((a, b) => a[0] - b[0]); L.forEach(e => e[0] > 0 && dates.push(e[0])); });
+  K.forEach(x => x.L.forEach(t => t.d && dates.push(dnum(t.d)))); ACC.forEach(a => [...(a.h || []), ...(a.tx || [])].forEach(e => dates.push(dnum(e[0]))));
+  const end = dnum(T0); let start = dates.length ? Math.min(...dates) : end; start = Math.max(start, end - 12 * 366); if (end - start < 2) { CURVE = null; return; }
   const N = end - start + 1, tot = new Float64Array(N), parts = [new Float64Array(N), new Float64Array(N), new Float64Array(N)];
   const fill = (ts, vs) => { const o = new Float64Array(N); let j = 0, last = NaN; for (let d = 0; d < N; d++) { const day = start + d; while (j < ts.length && ts[j] <= day) { last = vs[j]; j++; } o[d] = last; } return o; };
   const ak = PATHS.ak, kr = PATHS.kr;
-  await Promise.all(S.map(async x => { try { const j = await (await fetch(ak + 'data/' + x.id + '.json')).json(); const px = fill(j.t, j.c);
-    for (const t of x.L) { const d0 = t.d ? dnum(t.d) - start : 0; for (let d = Math.max(0, d0); d < N; d++) if (px[d] > 0) parts[0][d] += t.n * px[d]; } } catch (e) {} }));
+  await Promise.all(Object.entries(SEV).map(async ([id, L]) => { try { const j = await (await fetch(ak + 'data/' + id + '.json')).json(); const px = fill(j.t, j.c); let q = 0, k = 0;
+    for (let d = 0; d < N; d++) { while (k < L.length && L[k][0] <= start + d) { const n = L[k][1]; q = Math.max(0, q + (n < 0 ? -Math.min(q, -n) : n)); k++; } if (px[d] > 0) parts[0][d] += q * px[d]; } } catch (e) {} }));
   const fxs = KR && KR.fxs ? fill(KR.fxs.map(x => x[0]), KR.fxs.map(x => x[1])) : null;
   await Promise.all(K.map(async x => { try { const j = await (await fetch(kr + 'data/' + x.f + '.json')).json(), c = (j.tf && j.tf['1d'] && j.tf['1d'].c) || []; const px = fill(c.map(k => Math.floor(k[0] / 86400)), c.map(k => k[4]));
     for (const t of x.L) { if (!(t.p > 0)) continue; const d0 = t.d ? dnum(t.d) - start : 0; for (let d = Math.max(0, d0); d < N; d++) if (px[d] > 0) parts[1][d] += krVal(t, px[d], (fxs && fxs[d]) || KR.fx || 1).v; } } catch (e) {} }));
   ACC.forEach(a => accWalk(a, end, (d, v) => { if (d >= start) parts[2][d - start] += v; }));
   for (let d = 0; d < N; d++) tot[d] = parts[0][d] + parts[1][d] + parts[2][d];
-  CURVE = {start, tot, parts, undated: S.some(x => x.L.some(t => !t.d)) || K.some(x => x.L.some(t => !t.d))}; }
+  CURVE = {start, tot, parts, undated: undS || K.some(x => x.L.some(t => !t.d))}; }
 // ---------- Seiten
 let tab = 'home', chart = null, accSel = -1, bookTy = 'in';
 const ICS = {s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
   k: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4zm0 4h4.5a2 2 0 0 1 0 4H9.5zM9.5 6.5v11M12 6.5V8M12 16v1.5"/></svg>'};
 const COL = ['#60a5fa', '#f7931a', '#34d399', '#ef4444'];
-const sg = v => (v >= 0 ? '+' : '−') + eur2(Math.abs(v)).replace(' €', '') + ' €';
+const sg = v => INC ? '•••• €' : (v >= 0 ? '+' : '−') + eur2(Math.abs(v)).replace(' €', '') + ' €';
 function sums(){ const S = stockPos(), K = cryptoPos(), sS = S.reduce((a, x) => a + x.v, 0), cS = S.reduce((a, x) => a + x.c, 0), sK = K.reduce((a, x) => a + x.v, 0), cK = K.reduce((a, x) => a + x.c, 0), sA = ACC.reduce((a, x) => a + accNow(x), 0);
   return {S, K, sS, cS, sK, cK, sA, tot: sS + sK + sA}; }
+function invBox(ic, col, nm, n, v, c, go){ const g = v - c;
+  return `<div class="card bx prow2" style="--bc:${col}" data-go="${go}"><div class="bxh"><b><span class="ic" style="background:${col}22;color:${col}">${ic}</span>${nm}</b><span class="mut">›</span></div>
+    <div class="bxv">${eur(v)}</div><div class="bxg ${cls(g)}">${n ? sg(g) + ' · ' + pc(c ? g / c * 100 : 0) : '–'}</div>
+    <small class="mut">${n} Position${n === 1 ? '' : 'en'} · eingesetzt ${eur(c)}</small></div>`; }
 function invRow(ic, col, nm, n, v, c, go){ const g = v - c; return `<div class="row prow2" data-go="${go}"><span class="ic" style="background:${col}22;color:${col}">${ic}</span><div class="nm"><b>${nm}</b><small>${n} Position${n === 1 ? '' : 'en'} · eingesetzt ${eur(c)}</small></div>
     <div class="rt"><b>${eur(v)}</b><small class="${cls(g)}">${n ? sg(g) + ' · ' + pc(c ? g / c * 100 : 0) : '–'}</small></div></div>`; }
 function homeHtml(){ const {S, K, sS, cS, sK, cK, sA, tot} = sums(), res = Math.max(0, +SET.res || 0), resIn = Math.min(res, Math.max(0, sA)), free = Math.max(0, sA - resIn), w = v => tot > 0 ? Math.max(0, v / tot * 100) : 0;
@@ -164,17 +182,21 @@ function homeHtml(){ const {S, K, sS, cS, sK, cK, sA, tot} = sums(), res = Math.
   const old = ACC.map((a, i) => [a, i]).filter(([a]) => rateAt(a, dnum(T0)) > 0 && (Date.now() - Date.parse((a.ok || T0) + 'T12:00:00Z')) / 864e5 > 90);
   return `<div class="card"><small class="mut">Gesamtvermögen</small><div class="big">${eur(tot)}</div>
       <div style="font-size:14px">${ch != null ? `<b class="${cls(ch)}">${(ch >= 0 ? '+' : '−') + eur(Math.abs(ch))}</b> <span class="mut">seit gestern</span>` : ''}${ch30 != null ? ` · <b class="${cls(ch30)}">${pc(ch30 / (tot - ch30) * 100)}</b> <span class="mut">30 Tage</span>` : ''}${!CURVE ? '<span class="mut">Die Kurve erscheint, sobald Käufe mit Datum oder Kontostände eingetragen sind.</span>' : ''}</div>
-      <div class="chart" id="hc"></div>
+      ${CURVE ? `<div class="perf" id="hperf"></div><div class="ctlr"><div class="pseg" id="hper">${[['1M', 31], ['6M', 183], ['1J', 366], ['5J', 1827], ['Alles', 0]].map(([l, d]) => `<button data-per="${d}">${l}</button>`).join('')}</div><button class="ruler" id="hrul" title="Messen">📏 Messen</button></div>` : ''}
+      <div class="chart" id="hc"></div><div class="mhint">${CURVE ? (matchMedia('(pointer:fine)').matches ? 'Ziehen = verschieben · Mausrad = zoomen · mit „Messen“: klicken und ziehen' : 'Wischen = verschieben · zwei Finger = zoomen · mit „Messen“: zwei Punkte antippen') : ''}</div>
       <div class="alloc"><i style="width:${w(sS)}%;background:${COL[0]}"></i><i style="width:${w(sK)}%;background:${COL[1]}"></i><i style="width:${w(free)}%;background:${COL[2]}"></i><i style="width:${w(resIn)}%;background:${COL[3]}"></i></div>
       <div class="leg"><span><i style="background:${COL[0]}"></i>Aktien & ETFs ${eur(sS)}</span><span><i style="background:${COL[1]}"></i>Krypto ${eur(sK)}</span><span><i style="background:${COL[2]}"></i>Konten ${eur(free)}</span>${res ? `<span><i style="background:${COL[3]}"></i>Notreserve ${eur(resIn)}</span>` : ''}</div>
       ${res && sA < res ? `<p class="note"><span class="warn">Notreserve nicht gedeckt:</span> auf den Konten liegen ${eur(sA)}, geplant sind ${eur(res)}.</p>` : ''}
       ${CURVE && CURVE.undated ? '<p class="note">Käufe ohne Datum zählen in der Kurve ab ihrem Anfang – trag das Kaufdatum nach, dann stimmt der Verlauf.</p>' : ''}</div>
     ${old.length ? `<div class="card note"><span class="warn">Zinssatz prüfen:</span> ${old.map(([a, i]) => `<a href="#" data-acc="${i}">${esc(a.n)}</a>`).join(', ')} – seit über 3 Monaten nicht bestätigt.</div>` : ''}
-    <h2>Anlagen</h2><div class="card" style="padding:4px 16px">${invRow(ICS.s, COL[0], 'Aktien & ETFs', S.length, sS, cS, 'ak')}${invRow(ICS.k, COL[1], 'Krypto', K.length, sK, cK, 'kr')}</div>
-    <h2 class="h2b"><span>Konten</span><span><button class="chip sm" data-tab="book">+ Buchung</button><button class="chip sm" data-aadd="1">+ Konto</button></span></h2>
-    <div class="card" style="padding:4px 16px">${ACC.map((a, i) => { const v = accNow(a), r = rateAt(a, dnum(T0)), le = lastEv(a);
-      return `<div class="row prow2" data-acc="${i}">${logo(a)}<div class="nm"><b>${esc(a.n)}</b><small>${r ? r.toLocaleString('de-DE') + ' % Zinsen' : 'ohne Zinsen'}${le ? ' · Stand ' + new Date(le).toLocaleDateString('de-DE') : ' · noch leer'}</small></div><div class="rt"><b>${eur2(v)}</b></div></div>`; }).join('')}
-      <div class="row" style="grid-template-columns:1fr auto"><b>Summe Konten</b><b>${eur2(sA)}</b></div></div>
+    <div class="b3">
+      <div class="card bx" style="--bc:${COL[2]}"><div class="bxh"><b>Konten</b><span><button class="chip sm" data-tab="book">+ Buchung</button><button class="chip sm" data-aadd="1">+ Konto</button></span></div>
+        <div class="bxv">${eur2(sA)}</div>${res ? `<small class="mut">davon Notreserve ${eur(Math.min(res, Math.max(0, sA)))}</small>` : ''}
+        ${ACC.map((a, i) => { const v = accNow(a), r = rateAt(a, dnum(T0)), le = lastEv(a);
+          return `<div class="row prow2" data-acc="${i}">${logo(a)}<div class="nm"><b>${esc(a.n)}</b><small>${r ? r.toLocaleString('de-DE') + ' % Zinsen' : 'ohne Zinsen'}${le ? ' · Stand ' + new Date(le).toLocaleDateString('de-DE') : ' · noch leer'}</small></div><div class="rt"><b>${eur2(v)}</b></div></div>`; }).join('')}</div>
+      ${invBox(ICS.s, COL[0], 'Aktien & ETFs', S.length, sS, cS, 'ak')}
+      ${invBox(ICS.k, COL[1], 'Krypto', K.length, sK, cK, 'kr')}
+    </div>
     <p class="note">Alles wird nur auf deinen Geräten berechnet und gespeichert. Kurse: Aktien ${AK ? new Date(AK.updated).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'}) : '–'}, Krypto ${KR ? new Date(KR.updated).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'}) : '–'}. Logos: Website-Symbole der Anbieter.</p>`; }
 const accOpts = (sel, skip) => ACC.map((a, i) => i === skip ? '' : `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(a.n)}</option>`).join('');
 const TYN = {in: 'Einzahlung', out: 'Auszahlung', tr: 'Überweisung', bal: 'Kontostand'};
@@ -218,21 +240,45 @@ function moreHtml(){ return `<h2>Notreserve</h2><div class="card"><p class="note
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 7</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 8</p>`; }
 function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'acc' && b.dataset.tab === 'home'))); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
   $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main')); if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
 function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return null; const cs = getComputedStyle(document.documentElement);
   return L.createChart(el, {autoSize: true, layout: {background: {type: 'solid', color: 'transparent'}, textColor: cs.getPropertyValue('--mut').trim(), fontSize: 11}, grid: {vertLines: {visible: false}, horzLines: {color: cs.getPropertyValue('--line').trim()}},
     rightPriceScale: {borderVisible: false}, timeScale: {borderVisible: false, fixLeftEdge: true, fixRightEdge: true}, handleScroll: false, handleScale: false, crosshair: {mode: 0, vertLine: {labelVisible: false}},
     localization: {locale: 'de-DE', priceFormatter: v => Math.round(v).toLocaleString('de-DE') + ' €'}}); }
+let hPer = +(LS('hub_per') || 0), hRul = false;
 function drawChart(){ const el = $('hc'); if (!el) return; if (!CURVE) { el.style.height = '0'; el.style.minHeight = '0'; return; } chart = mkChart(el); if (!chart) return; const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
-  const s = chart.addAreaSeries({lineColor: acc, topColor: acc + '33', bottomColor: acc + '00', lineWidth: 2, priceLineVisible: false, title: 'Gesamt'});
-  const pts = a => Array.from(a, (v, d) => ({time: dstr(CURVE.start + d), value: Math.round(v)}));
+  chart.applyOptions({handleScroll: true, handleScale: true, rightPriceScale: {visible: !INC, borderVisible: false}});
+  const t0 = CURVE.start, T = i => (t0 + i) * 86400, pts = a => Array.from(a, (v, d) => ({time: T(d), value: Math.round(v)}));
+  const s = chart.addAreaSeries({lineColor: acc, topColor: acc + '33', bottomColor: acc + '00', lineWidth: 2, priceLineVisible: false, lastValueVisible: !INC, title: INC ? '' : 'Gesamt'});
   s.setData(pts(CURVE.tot));
-  if (CURVE.parts[0].some(v => v > 0)) chart.addLineSeries({color: COL[0], lineWidth: 1.6, priceLineVisible: false, title: 'Aktien'}).setData(pts(CURVE.parts[0]));
-  if (CURVE.parts[1].some(v => v > 0)) chart.addLineSeries({color: COL[1], lineWidth: 1.6, priceLineVisible: false, title: 'Krypto'}).setData(pts(CURVE.parts[1]));
-  const kA = CURVE.parts[2][CURVE.parts[2].length - 1]; if (kA > 0) s.createPriceLine({price: Math.round(kA), color: COL[2], lineVisible: false, axisLabelVisible: true, title: 'Konten'});
-  chart.timeScale().fitContent(); }
+  if (CURVE.parts[0].some(v => v > 0)) chart.addLineSeries({color: COL[0], lineWidth: 1.6, priceLineVisible: false, lastValueVisible: !INC, title: INC ? '' : 'Aktien'}).setData(pts(CURVE.parts[0]));
+  if (CURVE.parts[1].some(v => v > 0)) chart.addLineSeries({color: COL[1], lineWidth: 1.6, priceLineVisible: false, lastValueVisible: !INC, title: INC ? '' : 'Krypto'}).setData(pts(CURVE.parts[1]));
+  const kA = CURVE.parts[2][CURVE.parts[2].length - 1]; if (kA > 0 && !INC) s.createPriceLine({price: Math.round(kA), color: COL[2], lineVisible: false, axisLabelVisible: true, title: 'Konten'});
+  const n = CURVE.tot.length, ts = chart.timeScale(), V = CURVE.tot;
+  const fmtP = (a, b) => { const d = V[b] - V[a]; return `<b class="${cls(d)}">${INC ? '' : sg(d) + ' · '}${pc(V[a] ? d / V[a] * 100 : 0)}</b>`; };
+  const perf = () => { const r = ts.getVisibleLogicalRange(); let a = 0, b = n - 1; if (r) { a = Math.max(0, Math.min(n - 1, Math.ceil(r.from))); b = Math.max(0, Math.min(n - 1, Math.floor(r.to))); }
+    const box = $('hperf'); if (box) box.innerHTML = `<span><small class="mut">Seit Beginn (${new Date(T(0) * 1000).toLocaleDateString('de-DE')})</small>${fmtP(0, n - 1)}</span><span><small class="mut">Im Zeitraum ${new Date(T(a) * 1000).toLocaleDateString('de-DE')} – ${new Date(T(b) * 1000).toLocaleDateString('de-DE')}</small>${fmtP(a, b)}</span>`; };
+  const setPer = d => { hPer = d; LS('hub_per', String(d)); document.querySelectorAll('#hper button').forEach(b => b.classList.toggle('on', +b.dataset.per === d)); if (!d || d >= n) ts.fitContent(); else ts.setVisibleLogicalRange({from: n - 1 - d, to: n - 1}); perf(); };
+  document.querySelectorAll('#hper button').forEach(b => b.onclick = () => setPer(+b.dataset.per)); setPer(hPer);
+  ts.subscribeVisibleLogicalRangeChange(() => perf());
+  measure(el, chart, s, i => V[i], T, $('hrul')); }
+// Messen: klicken und ziehen (Maus) oder zwei Punkte antippen – zeigt Anfang, Ende, Differenz in € und %
+function measure(el, ch, ser, val, T, btn){ if (!btn) return; el.style.position = 'relative';
+  const band = document.createElement('div'), lab = document.createElement('div'); band.className = 'mband'; lab.className = 'mlab'; el.append(band, lab); let A = null, B = null, down = false;
+  const idx = x => { const t = ch.timeScale().coordinateToTime(x); if (t == null) return null; return Math.round(t / 86400) - Math.round(T(0) / 86400); };
+  const show = () => { if (A == null || B == null) { band.style.display = lab.style.display = 'none'; return; } const a = Math.min(A, B), b = Math.max(A, B), xa = ch.timeScale().timeToCoordinate(T(a)), xb = ch.timeScale().timeToCoordinate(T(b)); if (xa == null || xb == null) return;
+    band.style.display = lab.style.display = 'block'; band.style.left = xa + 'px'; band.style.width = Math.max(2, xb - xa) + 'px'; const va = val(a), vb = val(b), d = vb - va;
+    lab.innerHTML = `${INC ? '' : `${eur2(va)} → ${eur2(vb)} · `}<b class="${cls(d)}">${INC ? '' : sg(d) + ' · '}${pc(va ? d / va * 100 : 0)}</b> · ${b - a} Tage`; lab.style.left = Math.max(0, Math.min(el.clientWidth - lab.offsetWidth, (xa + xb) / 2 - lab.offsetWidth / 2)) + 'px'; };
+  const pos = e => { const r = el.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return p.clientX - r.left; };
+  btn.onclick = () => { hRul = !hRul; btn.classList.toggle('on', hRul); ch.applyOptions({handleScroll: !hRul, handleScale: !hRul}); if (!hRul) { A = B = null; show(); } };
+  btn.classList.toggle('on', hRul); if (hRul) ch.applyOptions({handleScroll: false, handleScale: false});
+  el.addEventListener('mousedown', e => { if (!hRul) return; const i = idx(pos(e)); if (i == null) return; if (A != null && B == null) { B = i; show(); return; } A = i; B = null; down = true; show(); });
+  el.addEventListener('mousemove', e => { if (!hRul || !down) return; const i = idx(pos(e)); if (i != null && i !== A) { B = i; show(); } });
+  addEventListener('mouseup', () => { down = false; });
+  el.addEventListener('touchstart', e => { if (!hRul) return; const i = idx(pos(e)); if (i == null) return; if (A != null && B == null) B = i; else { A = i; B = null; } show(); }, {passive: true});
+  ch.timeScale().subscribeVisibleLogicalRangeChange(() => show()); }
 function drawAcc(){ const el = $('ac'), a = ACC[accSel]; if (!el || !a) return; const pts = []; const end = dnum(T0); accWalk(a, end, (d, v) => pts.push({time: dstr(d), value: Math.round(v * 100) / 100}));
   if (pts.length < 2) { el.style.height = '0'; el.style.minHeight = '0'; return; } chart = mkChart(el); if (!chart) return; const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
   chart.addAreaSeries({lineColor: acc, topColor: acc + '33', bottomColor: acc + '00', lineWidth: 2, priceLineVisible: false}).setData(pts.length > 1500 ? pts.slice(-1500) : pts); chart.timeScale().fitContent(); }
@@ -283,6 +329,8 @@ document.addEventListener('change', e => { if (e.target.id !== 'fBk' || !e.targe
 .appsw{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:90;display:flex;gap:4px;padding:4px;border-radius:15px;background:rgba(18,20,26,.88);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .appsw a{width:36px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--c);opacity:.6;transition:opacity .15s,background .15s}
 .appsw a svg{width:19px;height:19px}.appsw a:hover{opacity:1}
+.appsw .incg{width:36px;height:34px;border-radius:11px;display:grid;place-items:center;border:0;background:none;color:#9aa3af;cursor:pointer;margin-right:2px;border-right:1px solid rgba(255,255,255,.08);border-radius:11px 0 0 11px}.appsw .incg svg{width:19px;height:19px}
+.appsw .incg.on{color:#fbbf24;background:rgba(251,191,36,.14)}html.incog .appsw .incg svg path{stroke-dasharray:2 3}
 .appsw a.on{opacity:1;background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent)}
 .navswipe{transition:transform .15s ease,opacity .15s ease}
 /* Banking-Ansicht am PC (Finanzen und Aktien): Menü links, Inhalt breit in Spalten */
@@ -301,6 +349,7 @@ document.addEventListener('change', e => { if (e.target.id !== 'fBk' || !e.targe
 }
 </style>
 <div class="appsw" id="appsw" role="navigation" aria-label="Bereich wechseln">
+ <button type="button" class="incg" id="incg" title="Inkognito: nur Prozente zeigen" aria-label="Inkognito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
  <a data-app="hub" href="/" title="Finanzen" style="--c:#34d399"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></a>
  <a data-app="ak" href="/Aktien-Dashboard/" title="Aktien" style="--c:#60a5fa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></a>
  <a data-app="kr" href="/Krypto-Dashboard/" title="Krypto" style="--c:#f7931a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4zm0 4h4.5a2 2 0 0 1 0 4H9.5zM9.5 6.5v11M12 6.5V8M12 16v1.5"/></svg></a>
@@ -313,6 +362,9 @@ document.addEventListener('change', e => { if (e.target.id !== 'fBk' || !e.targe
   if (me !== 'hub') { const here = location.pathname.replace(/[^/]*$/, ''); if (P[me] !== here) { P[me] = here; localStorage.setItem('hub_paths', JSON.stringify(P)); } }
   const href = k => k === 'hub' ? '/' : (P[k] || (k === 'ak' ? '/Aktien-Dashboard/' : '/Krypto-Dashboard/'));
   document.querySelectorAll('#appsw a').forEach(a => { const k = a.dataset.app; a.href = href(k); if (k === me) a.classList.add('on'); });
+  const ib = document.getElementById('incg'), inc = (() => { try { return sessionStorage.getItem('incog') === '1'; } catch (e) { return false; } })();
+  if (inc) { ib.classList.add('on'); document.documentElement.classList.add('incog'); ib.title = 'Inkognito an – tippen zum Ausschalten'; }
+  ib.onclick = () => { try { sessionStorage.setItem('incog', inc ? '0' : '1'); } catch (e) {} location.reload(); };
   const nav = document.querySelector(document.documentElement.dataset.nav || '#nav'); if (!nav) return;
   const go = d => { const k = ORD[(ORD.indexOf(me) + d + 3) % 3]; nav.style.transform = `translateX(${-d * 30}%)`; nav.style.opacity = '0'; setTimeout(() => { location.href = href(k); }, 140); };
   let x0 = null, y0 = 0, dx = 0, sw = false;
