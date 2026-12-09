@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 16 – 09.12.2026 -->
+<!-- Finanzen – Startseite – Version 17 – 09.12.2026 -->
 <html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
@@ -74,7 +74,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 16 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 17 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -183,7 +183,7 @@ async function buildCurve(){ const S = stockPos(), K = cryptoPos(), dates = [];
 let tab = 'home', chart = null, accSel = -1, bookTy = 'in';
 const ICS = {s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
   k: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4zm0 4h4.5a2 2 0 0 1 0 4H9.5zM9.5 6.5v11M12 6.5V8M12 16v1.5"/></svg>'};
-const COL = ['#60a5fa', '#f7931a', '#34d399', '#ef4444'], GES = '#d6c8a8';   // v16: Gesamtkurve sandbeige – Mischung aus allen vier Farben, aufgehellt
+const COL = ['#60a5fa', '#f7931a', '#34d399', '#ef4444'], GES = '#a855f7';   // v17: Gesamtkurve kräftig lila (Amethyst) – sticht am stärksten heraus
 const sg = v => INC ? '•••• €' : (v >= 0 ? '+' : '−') + eur2(Math.abs(v)).replace(' €', '') + ' €';
 function sums(){ const S = stockPos(), K = cryptoPos(), sS = S.reduce((a, x) => a + x.v, 0), cS = S.reduce((a, x) => a + x.c, 0), sK = K.reduce((a, x) => a + x.v, 0), cK = K.reduce((a, x) => a + x.c, 0), sA = ACC.reduce((a, x) => a + accNow(x), 0);
   return {S, K, sS, cS, sK, cK, sA, tot: sS + sK + sA}; }
@@ -289,7 +289,7 @@ function moreHtml(){ return `<h2>Notreserve</h2><div class="card"><p class="note
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 16</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 17</p>`; }
 function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'acc' && b.dataset.tab === 'home'))); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
   $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main')); if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
 function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return null; const cs = getComputedStyle(document.documentElement);
@@ -468,7 +468,7 @@ html,body{overflow-x:hidden;max-width:100%}html{touch-action:pan-x pan-y;-webkit
   html:is([data-app=ak],[data-app=hub]) nav#nav button.on{background:var(--acc2);color:var(--acc)}
   html:is([data-app=ak],[data-app=hub]) header{position:fixed!important;top:0;left:0;width:232px;z-index:12;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   html:is([data-app=ak],[data-app=hub]) header .hrow{max-width:none!important;margin:0!important;padding:20px 18px!important}
-  html:is([data-app=ak],[data-app=hub]) body>.wrap{max-width:1320px!important;margin:0 0 0 232px!important;padding:56px 40px 60px!important}
+  html:is([data-app=ak],[data-app=hub]) body>.wrap{max-width:none!important;margin:0 0 0 232px!important;padding:56px 40px 60px!important}
   .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}
   .dblk{min-width:0}.dblk.wide{grid-column:1/-1}.dblk>h2:first-child{margin-top:20px}
   html:is([data-app=ak],[data-app=hub]) .ov{left:232px!important}
