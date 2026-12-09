@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 17 – 09.12.2026 -->
+<!-- Finanzen – Startseite – Version 18 – 09.12.2026 -->
 <html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
@@ -65,7 +65,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card2);border-radius:12px;padding:4px}.seg4 button{border:0;background:none;border-radius:9px;padding:8px 2px;font-weight:650;font-size:12.5px;cursor:pointer;color:var(--mut)}.seg4 button.on{background:var(--acc);color:#05130c}
 .bf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.bf label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}.bf .wide{grid-column:1/-1}
 .nmi{font-size:17px;font-weight:750;background:transparent;border-color:transparent;padding:6px 8px}.nmi:focus{background:var(--card2)}
-.pstrip{position:absolute;top:0;right:0;width:58px;bottom:26px;z-index:5;cursor:ns-resize;touch-action:none;border-left:1px dashed transparent}.pstrip:hover{background:color-mix(in srgb,var(--card2) 50%,transparent);border-left-color:var(--line2)}.pstrip.on{border-left-color:var(--acc)}.bxl{display:block;font-size:11.5px;margin-top:6px}nav#nav .bookb{color:var(--txt)}.bplus{width:34px;height:34px;border-radius:12px;background:var(--acc);color:#05130c;display:grid;place-items:center;margin-top:-4px}.bplus svg{width:20px!important;height:20px!important}
+.impk{margin-top:10px;padding-top:10px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:6px;align-items:flex-start}.impk small{font-size:12px}.pstrip{position:absolute;top:0;right:0;width:58px;bottom:26px;z-index:5;cursor:ns-resize;touch-action:none;border-left:1px dashed transparent}.pstrip:hover{background:color-mix(in srgb,var(--card2) 50%,transparent);border-left-color:var(--line2)}.pstrip.on{border-left-color:var(--acc)}.bxl{display:block;font-size:11.5px;margin-top:6px}nav#nav .bookb{color:var(--txt)}.bplus{width:34px;height:34px;border-radius:12px;background:var(--acc);color:#05130c;display:grid;place-items:center;margin-top:-4px}.bplus svg{width:20px!important;height:20px!important}
 }
 .brand .bi{width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center}.brand .bi svg{width:21px;height:21px}
 .ac{border-bottom:1px solid var(--line);padding:12px 0}.ac:last-child{border-bottom:0}.ac summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.ac summary::-webkit-details-marker{display:none}
@@ -74,7 +74,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 17 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 18 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -137,7 +137,8 @@ function accWalk(a, upto, cb, EV){ const E = [...(a.h || []).map(e => [dnum(e[0]
     if (cb) cb(d, v, dep); }
   return v; }
 const accAt = (a, d) => accWalk(a, d), accNow = a => accAt(a, dnum(T0));
-const accInt = a => { const E = []; accWalk(a, dnum(T0), null, E); return E.reduce((s, e) => s + (e.k === 'z' ? e.v : 0), 0); };   // gutgeschriebene Zinsen seit Beginn
+const accInt = a => { if (a.zr) return a.zr.reduce((s, x) => s + x[1], 0) + (() => { const E = []; accWalk(a, dnum(T0), null, E); const l = a.zr.length ? dnum(a.zr[a.zr.length - 1][0]) : 0; return E.reduce((s, e) => s + (e.k === 'z' && e.d > l ? e.v : 0), 0); })();
+  const E = []; accWalk(a, dnum(T0), null, E); return E.reduce((s, e) => s + (e.k === 'z' ? e.v : 0), 0); };   // gutgeschriebene Zinsen seit Beginn (v18: bei Trade Republic die echten Zinsbuchungen aus der Datei)   // gutgeschriebene Zinsen seit Beginn
 const lastEv = a => [...(a.h || []), ...(a.tx || [])].map(e => e[0]).sort().slice(-1)[0];
 // echte Logos: das Website-Symbol des Anbieters (geladen über Google, falls nicht da: Anfangsbuchstabe)
 const DOM = [[/trade ?republic/i, 'traderepublic.com'], [/scalable/i, 'scalable.capital'], [/sparda/i, 'sparda.de'], [/bondora|go ?& ?grow/i, 'bondora.com'], [/bitvavo/i, 'bitvavo.com'], [/bitget/i, 'bitget.com'],
@@ -195,6 +196,30 @@ function akReal(){ if (!AK) return 0; const TXA = J('ak_tx', {}) || {}; let real
     const E = (L || []).slice().sort((a, b) => String(a[0]).localeCompare(String(b[0])) || b[1] - a[1]), lots = [];
     E.forEach(x => { const f = sp(x[0]), u = x[1] * f, pu = x[2] / f; if (u > 0) lots.push({u, pu}); else { let need = -u, c = 0; while (need > 1e-9 && lots.length) { const l = lots[0], q = Math.min(l.u, need); c += q * l.pu; l.u -= q; need -= q; if (l.u <= 1e-9) lots.shift(); } real += -x[1] * x[2] - c; } }); }
   return real; }
+// v18: Trade-Republic-Transaktionsexport → Konto „Trade Republic“: Kontostand (Summe aller Buchungen), echte Zinsen (INTEREST_PAYMENT) und Saveback (BENEFITS_SAVEBACK).
+// Gespeichert werden nur Datum, Betrag und Art – keine Gegenpartei, IBAN, Verwendungszweck oder Kartendetails.
+function csvR(t){ const R = []; let row = [], f = '', q = false; t = t.replace(/^\ufeff/, ''); for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+  else if (ch === '"') q = true; else if (ch === ',' || ch === ';') { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; }
+  if (f !== '' || row.length) { row.push(f); R.push(row); } return R.filter(r => r.some(x => x.trim() !== '')); }
+const nm2 = x => { x = String(x || '').trim(); if (!x) return 0; if (/,\d{1,2}$/.test(x) && x.indexOf('.') < 0) x = x.replace(',', '.'); const v = parseFloat(x.replace(/[^\d.\-eE]/g, '')); return isFinite(v) ? v : 0; };
+let TRP = null;
+function trParse(txt){ const R = csvR(txt); if (R.length < 2) return {err: 'Datei leer'}; const H = R[0].map(h => h.trim().toLowerCase()), ix = n => H.indexOf(n);
+  const c = {d: ix('date'), ty: ix('type'), cat: ix('category'), amt: ix('amount'), fee: ix('fee'), tax: ix('tax'), cur: ix('currency')};
+  if (c.d < 0 || c.amt < 0 || ix('transaction_id') < 0) return {err: 'Das ist kein Trade-Republic-Transaktionsexport (Spalten: ' + H.slice(0, 8).join(', ') + ' …)'};
+  let bal = 0, last = '', n = 0; const zr = [], sb = [], types = {};
+  R.slice(1).forEach(r => { const d = String(r[c.d] || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return; const ty = String(r[c.ty] || '').toUpperCase().trim(), a = nm2(r[c.amt]), fe = c.fee >= 0 ? nm2(r[c.fee]) : 0, tx = c.tax >= 0 ? nm2(r[c.tax]) : 0;
+    types[ty] = (types[ty] || 0) + 1; n++; bal += a + fe + tx; if (d > last) last = d;
+    if (/INTEREST/.test(ty)) zr.push([d, a + tx]); if (/SAVEBACK/.test(ty)) sb.push([d, Math.abs(a)]); });
+  return {bal: Math.round(bal * 100) / 100, last, n, zr: zr.sort(), sb: sb.sort(), types}; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-trimp]'); if (!b) return; const k = b.dataset.trimp;
+  if (k === 'pick') { $('trF').click(); return; } if (k === 'no') { TRP = null; $('trBox').innerHTML = ''; return; }
+  if (k === 'ok' && TRP) { let a = ACC.find(x => /trade republic/i.test(x.n)); if (!a) { a = {n: 'Trade Republic', h: [], r: [[T0, 2.5]], tx: [], ok: T0}; ACC.push(a); }
+    a.h = (a.h || []).filter(x => !x[2]).concat([[TRP.last, TRP.bal, 'tr']]); a.zr = TRP.zr; a.sb = TRP.sb; accSave(); TRP = null; toast('Trade Republic übernommen'); render(); } });
+document.addEventListener('change', e => { if (e.target.id !== 'trF' || !e.target.files[0]) return; const fr = new FileReader(); fr.onload = () => { const res = trParse(String(fr.result)), box = $('trBox');
+    if (res.err) { box.innerHTML = `<p class="note">${esc(res.err)}</p>`; return; } TRP = res; const zi = res.zr.reduce((s, x) => s + x[1], 0), sv = res.sb.reduce((s, x) => s + x[1], 0);
+    box.innerHTML = `<p class="note"><b>Trade Republic erkannt</b> – ${res.n} Buchungen bis ${new Date(res.last).toLocaleDateString('de-DE')}.<br>Kontostand laut Datei: <b>${eur2(res.bal)}</b><br>Zinsen: <b class="up">${eur2(zi)}</b> (${res.zr.length} Gutschriften) · Saveback: <b class="up">${eur2(sv)}</b> (${res.sb.length}×)<br><small>Weicht der Kontostand von der App ab (z. B. weil alte Buchungen in der Datei fehlen), korrigierst du ihn danach einfach von Hand.</small></p>
+      <div class="btnrow"><button class="chip on" data-trimp="ok">Übernehmen</button><button class="chip" data-trimp="no">Abbrechen</button></div>`; };
+  fr.readAsText(e.target.files[0]); e.target.value = ''; });
 function provRows(kind){ const G = {};
   if (kind === 'kr') { cryptoPos().forEach(p => { const m = KR.coins.find(x => x.s === p.sym); p.L.forEach(e => { if (!(e.p > 0) || !m) return; const k = e.pv || 'ohne Anbieter', r = krVal(e, m.p, KR.fx || 1); G[k] = G[k] || {v: 0, c: 0, r: 0}; G[k].v += r.v; G[k].c += r.c; }); });
     const R = bgReal(); if (R) { G.Bitget = G.Bitget || {v: 0, c: 0, r: 0}; G.Bitget.r = R; } }
@@ -226,7 +251,8 @@ function homeHtml(){ const {S, K, sS, cS, sK, cK, sA, tot} = sums(), res = Math.
       <div class="card bx" style="--bc:${COL[2]}"><div class="bxh"><b>Konten</b><span><button class="chip sm" data-tab="book">+ Buchung</button><button class="chip sm" data-aadd="1">+ Konto</button></span></div>
         <small class="mut bxl">Kontostand</small><div class="bxv">${eur2(sA)}</div>${(() => { const zi = ACC.reduce((s, a) => s + accInt(a), 0); return zi > 0.005 ? `<small class="mut bxl">Zinsen seit Beginn</small><div class="bxg up">+${INC ? '••••' : eur2(zi).replace(' €', '')} €</div>` : ''; })()}${res ? `<small class="mut">davon Notreserve ${eur(Math.min(res, Math.max(0, sA)))}</small>` : ''}
         ${ACC.map((a, i) => { const v = accNow(a), r = rateAt(a, dnum(T0)), le = lastEv(a);
-          return `<div class="row prow2" data-acc="${i}">${logo(a)}<div class="nm"><b>${esc(a.n)}</b><small>${r ? r.toLocaleString('de-DE') + ' % Zinsen' : 'ohne Zinsen'}${le ? ' · Stand ' + new Date(le).toLocaleDateString('de-DE') : ' · noch leer'}${(() => { const z = accInt(a); return z > 0.005 ? ` · <span class="up">+${INC ? '••••' : eur2(z).replace(' €', '')} € Zinsen</span>` : ''; })()}</small></div><div class="rt"><b>${eur2(v)}</b></div></div>`; }).join('')}</div>
+          return `<div class="row prow2" data-acc="${i}">${logo(a)}<div class="nm"><b>${esc(a.n)}</b><small>${r ? r.toLocaleString('de-DE') + ' % Zinsen' : 'ohne Zinsen'}${le ? ' · Stand ' + new Date(le).toLocaleDateString('de-DE') : ' · noch leer'}${(() => { const z = accInt(a); return z > 0.005 ? ` · <span class="up">+${INC ? '••••' : eur2(z).replace(' €', '')} € Zinsen</span>` : ''; })()}${a.sb && a.sb.length ? (() => { const t = a.sb.reduce((s, x) => s + x[1], 0), y = a.sb.filter(x => x[0].startsWith(T0.slice(0, 4))).reduce((s, x) => s + x[1], 0); return `<br><span class="up">Saveback bisher ${INC ? '••••' : eur2(t)}</span> <span class="mut">(${T0.slice(0, 4)}: ${INC ? '••••' : eur2(y)})</span>`; })() : ''}</small></div><div class="rt"><b>${eur2(v)}</b></div></div>`; }).join('')}
+        <div class="impk"><button class="bookb" data-trimp="pick">Datei einlesen</button><small class="mut">Trade Republic: Kontostand, Zinsen und Saveback (Profil → Kontoauszüge → Transaktionsexport)</small><input type="file" id="trF" accept=".csv,text/csv,text/plain" hidden><div id="trBox"></div></div></div>
       ${invBox(ICS.s, COL[0], 'Aktien & ETFs', S.length, sS, cS, 'ak')}
       ${invBox(ICS.k, COL[1], 'Krypto', K.length, sK, cK, 'kr')}
     </div>
@@ -289,7 +315,7 @@ function moreHtml(){ return `<h2>Notreserve</h2><div class="card"><p class="note
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 17</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 18</p>`; }
 function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'acc' && b.dataset.tab === 'home'))); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
   $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main')); if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
 function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return null; const cs = getComputedStyle(document.documentElement);
