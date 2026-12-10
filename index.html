@@ -1,12 +1,80 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 19 – 10.12.2026 -->
+<!-- Finanzen – Startseite – Version 20 – 11.12.2026 -->
 <html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
 P.getItem=function(k){if(this===LS&&isV(k))return unl?g.call(SS,'d:'+k):null;return g.call(this,k)};
 P.setItem=function(k,v){if(this===LS&&isV(k)){if(!unl)return;s.call(SS,'d:'+k,String(v));s.call(SS,'vdirty','1');if(window.__vseal)window.__vseal();return}return s.call(this,k,v)};
-P.removeItem=function(k){if(this===LS&&isV(k)){if(!unl)return;r.call(SS,'d:'+k);s.call(SS,'vdirty','1');if(window.__vseal)window.__vseal();return}return r.call(this,k)};}catch(e){}})();</script><style>html.locked body>*:not(#lockov){visibility:hidden!important}</style><meta name="theme-color" content="#0b0c0f">
+P.removeItem=function(k){if(this===LS&&isV(k)){if(!unl)return;r.call(SS,'d:'+k);s.call(SS,'vdirty','1');if(window.__vseal)window.__vseal();return}return r.call(this,k)};}catch(e){}})();</script><!--GLOSS--><script>
+/* v29/v102/v20: kleines „i“ hinter Fachbegriffen – Maus drüber (PC) oder antippen (Handy) zeigt eine kurze Erklärung.
+   Gilt in allen drei Apps gleich. Erklärt werden nur echte Fachbegriffe, nichts Alltägliches. */
+(function(){
+  const G = {
+    'KGV': 'Kurs-Gewinn-Verhältnis: Aktienkurs geteilt durch den Gewinn je Aktie. Sagt, wie viele Jahresgewinne du für die Aktie bezahlst – niedriger heißt günstiger.',
+    'KUV': 'Kurs-Umsatz-Verhältnis: Börsenwert geteilt durch den Jahresumsatz. Nützlich bei Firmen mit wenig oder gar keinem Gewinn.',
+    'PEG': 'KGV geteilt durch das erwartete Gewinnwachstum in Prozent. Um 1 gilt als fair, darunter bekommst du das Wachstum günstig.',
+    'KGV-Lage': 'Wo das heutige KGV in der eigenen Spanne der letzten Jahre liegt: 0 % = so günstig wie lange nicht, 100 % = so teuer wie lange nicht.',
+    'Note': 'Qualitäts-Note von 0 bis 100 aus Gewinn, Margen, Schulden und Wachstum der Firma. Ab etwa 70 gilt sie als solide.',
+    'Hürden': 'Drei Prüfungen vor einem Kauf: Qualität, Bewertung und Trend. 3/3 heißt, alle sind bestanden.',
+    'Marge': 'Wie viel vom Umsatz am Ende als Gewinn übrig bleibt, in Prozent.',
+    'Operative Marge': 'Gewinn aus dem Kerngeschäft (vor Zinsen und Steuern) im Verhältnis zum Umsatz.',
+    'FCF-Marge': 'Free Cashflow im Verhältnis zum Umsatz: Geld, das nach allen Ausgaben und Investitionen wirklich übrig bleibt.',
+    'Zinsdeckung': 'Wie oft der operative Gewinn die Zinskosten der Schulden deckt. Unter 3 wird es eng.',
+    'Dividendenrendite': 'Jährliche Ausschüttung im Verhältnis zum aktuellen Kurs, in Prozent.',
+    'Kaufzone': 'Kursbereich, in dem die Aktie gemessen an ihrem üblichen KGV und ihren geglätteten Gewinnen günstig ist.',
+    'Verkaufszone': 'Kursbereich, in dem die Aktie deutlich teurer ist als üblich.',
+    '200-Tage-Linie': 'Durchschnittskurs der letzten 200 Tage. Liegt der Kurs darüber, gilt das als Aufwärtstrend.',
+    '10-Monats-Linie': 'Durchschnitt der Monats-Schlusskurse der letzten 10 Monate. Fällt der Kurs darunter, rät die Crash-Schutz-Regel zum Verkaufen.',
+    'Score': 'Zahl von 0 bis 100, die mehrere Trend- und Bewertungssignale bündelt. Die Farbe zeigt, ob sie eher für Kaufen oder Verkaufen spricht.',
+    'RP': 'Realized Price: der durchschnittliche Einstandspreis aller Bitcoin im Netzwerk. Ein Kurs nahe oder unter dem RP war bisher günstig.',
+    'Hebel': 'Mit Hebel bewegt sich dein Einsatz um ein Vielfaches des Kurses – Gewinne genauso wie Verluste.',
+    'Long': 'Long: du gewinnst, wenn der Kurs steigt.',
+    'Short': 'Short: du gewinnst, wenn der Kurs fällt.',
+    'Futures': 'Verträge auf den Kurs eines Coins, meist mit Hebel. Du besitzt den Coin dabei nicht selbst.',
+    'Liquidation': 'Zwangsschließung einer Hebel-Position, wenn der Verlust deine hinterlegte Sicherheit aufbraucht.',
+    'Spot': 'Du kaufst den Coin direkt und besitzt ihn – ohne Hebel.',
+    'ETP': 'Börsengehandeltes Produkt, das den Kurs eines Coins abbildet. Du handelst es wie eine Aktie, z. B. bei Scalable.',
+    'Saveback': 'Trade Republic legt automatisch einen Teil deiner Kartenzahlungen (meist 1 %) in einen Sparplan an.',
+    'Realisiert': 'Gewinn oder Verlust aus Positionen, die du schon verkauft hast.',
+    'Drawdown': 'Größter Rückgang vom Höchststand bis zum folgenden Tiefpunkt, in Prozent.',
+    'Vorsprung': 'Wie viel besser (oder schlechter) die Strategie lief als einfaches Kaufen und Halten.',
+    'Tranchen': 'Strategie, die in mehreren Teilkäufen investiert statt alles auf einmal.',
+    'Trendfolge': 'Strategie: investiert, solange der Kurs im Aufwärtstrend ist, und steigt im Abwärtstrend aus.'
+  };
+  const A = {'qualitäts-note': 'Note', 'kauf-hürden': 'Hürden', 'nettomarge': 'Marge', 'netto-marge': 'Marge', 'op. marge': 'Operative Marge', 'operative marge': 'Operative Marge', 'fcf-m': 'FCF-Marge', 'fcf marge': 'FCF-Marge', 'free cashflow': 'FCF-Marge',
+    'div.-rendite': 'Dividendenrendite', '200t': '200-Tage-Linie', '200 tage': '200-Tage-Linie', '200-tage': '200-Tage-Linie', '10-monats-linie': '10-Monats-Linie', 'hauptscore': 'Score', 'realized price': 'RP',
+    'liquidationspreis': 'Liquidation', 'max. drawdown': 'Drawdown', 'max drawdown': 'Drawdown', 'realisiert': 'Realisiert', 'teuer ab': 'Verkaufszone', 'kaufzone bis': 'Kaufzone'};
+  const M = {}; Object.keys(G).forEach(k => M[k.toLowerCase()] = k); Object.entries(A).forEach(([a, k]) => M[a] = k);
+  const norm = t => t.replace(/[▲▼↑↓]/g, '').replace(/[:·]+\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const css = document.createElement('style');
+  css.textContent = `.ii{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;border-radius:50%;border:1px solid currentColor;font:italic 700 10px/1 Georgia,serif;opacity:.5;cursor:help;vertical-align:1px;font-style:italic;text-transform:none;letter-spacing:0}
+.ii::before{content:'i'}.ii:hover,.ii.on{opacity:1}
+.iipop{position:fixed;z-index:200;max-width:290px;padding:10px 12px;border-radius:12px;background:#1f2430;color:#e8ebf1;border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.45);font:500 13px/1.45 system-ui,-apple-system,sans-serif;text-align:left;white-space:normal;pointer-events:none}
+.iipop b{display:block;margin-bottom:3px;font-size:13.5px}`;
+  document.head.appendChild(css);
+  const SKIP = 'button,a,input,select,textarea,svg,canvas,option,script,style,.iipop,.toast,.tv-lightweight-charts';
+  let pend = 0;
+  function scan(){ pend = 0; const els = document.body.querySelectorAll('th,td,b,span,small,label,dt,dd,h2,h3,h4,div,p,summary');
+    for (const el of els) { const n = el.childElementCount; if (n > 1) continue; if (n === 1 && !el.firstElementChild.classList.contains('ii')) continue;
+      const t = el.textContent; if (!t || t.length > 28) continue; const k = M[norm(t)]; if (!k) continue; if (el.closest(SKIP)) continue;
+      if (el.querySelector('.ii')) continue; const i = document.createElement('i'); i.className = 'ii'; i.dataset.ii = k; i.setAttribute('aria-label', 'Erklärung: ' + k); el.appendChild(i); } }
+  const kick = () => { if (!pend) pend = setTimeout(scan, 250); };
+  new MutationObserver(kick).observe(document.documentElement, {childList: true, subtree: true});
+  document.addEventListener('DOMContentLoaded', kick); kick();
+  let pop = null, sticky = false;
+  const hide = () => { if (pop) pop.remove(); pop = null; sticky = false; document.querySelectorAll('.ii.on').forEach(x => x.classList.remove('on')); };
+  const show = i => { hide(); const k = i.dataset.ii; pop = document.createElement('div'); pop.className = 'iipop'; pop.innerHTML = '<b></b><span></span>'; pop.firstChild.textContent = k; pop.lastChild.textContent = G[k] || '';
+    document.body.appendChild(pop); i.classList.add('on'); const r = i.getBoundingClientRect(), W = innerWidth, w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(W - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; pop.style.top = (r.bottom + 8 + h > innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px'; };
+  // Klick/Tipp auf das „i“: Erklärung anzeigen, ohne dass z. B. die Tabelle sortiert oder eine Zeile geöffnet wird
+  ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest && e.target.closest('.ii')) e.stopPropagation(); }, true));
+  document.addEventListener('click', e => { const i = e.target.closest && e.target.closest('.ii'); if (i) { e.preventDefault(); e.stopPropagation(); if (sticky && i.classList.contains('on')) { hide(); return; } show(i); sticky = true; return; } if (pop) hide(); }, true);
+  document.addEventListener('mouseover', e => { if (sticky) return; const i = e.target.closest && e.target.closest('.ii'); if (i) show(i); });
+  document.addEventListener('mouseout', e => { if (sticky) return; const i = e.target.closest && e.target.closest('.ii'); if (i && pop) hide(); });
+  addEventListener('scroll', () => { if (pop) hide(); }, true);
+})();
+</script><!--/GLOSS--><style>html.locked body>*:not(#lockov){visibility:hidden!important}</style><meta name="theme-color" content="#0b0c0f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root,html[data-theme=light]{--bg:#f6f7f9;--card:#fff;--card2:#f0f2f5;--line:rgba(16,24,40,.07);--line2:rgba(16,24,40,.13);--txt:#0d1117;--mut:#6b7280;--up:#0e9f6e;--dn:#e5484d;--acc:#0f9d8a;--acc2:#e6f6f3;--shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05)}
@@ -25,7 +93,7 @@ h2{font-size:18px;font-weight:800;margin:24px 2px 10px}
 .mut{color:var(--mut)}.up{color:var(--up)}.dn{color:var(--dn)}
 .big{font-size:36px;font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 .chart{height:200px;margin:10px -6px 0;position:relative}
-.alloc{display:flex;height:10px;border-radius:9px;overflow:hidden;margin:14px 0 8px;background:var(--card2)}.alloc i{display:block;height:100%}
+.alloc{display:flex;height:22px;border-radius:9px;overflow:hidden;margin:14px 0 8px;background:var(--card2)}.alloc i{display:flex;align-items:center;justify-content:center;height:100%;font:700 11.5px/1 system-ui,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);white-space:nowrap;overflow:hidden}
 .leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mut)}.leg span i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .row{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
 .row .ic{width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:flex;align-items:center;justify-content:center}.row .ic svg{width:19px;height:19px}
@@ -40,6 +108,7 @@ h2{font-size:18px;font-weight:800;margin:24px 2px 10px}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
 nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:650;color:var(--mut);padding:4px 10px;cursor:pointer}nav button svg{width:22px;height:22px}nav button.on{color:var(--acc)}
+.toast.terr{display:flex;align-items:flex-start;gap:12px;max-width:min(560px,calc(100vw - 24px));width:max-content;background:#3a1219;color:#fde2e6;border:1px solid #f43f5e;text-align:left;font-weight:600;line-height:1.4;z-index:300}.toast.terr button{border:0;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0 2px;margin:-2px -4px 0 0}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:50;background:var(--txt);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600}
 .empty{padding:6px 0}
 :root{--ab-bg:color-mix(in srgb,var(--card) 96%,transparent);--ab-line:var(--line);--ab-mut:var(--mut);--ab-acc:var(--acc)}
@@ -76,7 +145,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 19 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 20 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -94,7 +163,10 @@ const eur2 = v => v == null || !isFinite(v) ? '–' : INC ? '•••• €' :
 const pc = v => v == null || !isFinite(v) ? '' : (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' %';
 const cls = v => v == null ? '' : v >= 0 ? 'up' : 'dn';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-function toast(m){ const x = document.createElement('div'); x.className = 'toast'; x.textContent = m; document.body.append(x); setTimeout(() => x.remove(), 2200); }
+function toast(m){ const x = document.createElement('div'); x.className = 'toast'; const err = /nicht|fehl|kein|ungültig|abgebrochen|error|falsch|abgelehnt|⚠|bitte/i.test(m);
+  // v29/v20: Fehlermeldungen bleiben stehen, bis du sie mit dem Kreuz schließt; normale Hinweise verschwinden nach gut 2 Sekunden
+  if (err) { x.classList.add('terr'); x.innerHTML = '<span></span><button aria-label="Schließen">×</button>'; x.firstChild.textContent = m; x.lastChild.onclick = () => x.remove(); document.querySelectorAll('.toast.terr').forEach(o => o.remove()); }
+  else { x.textContent = m; setTimeout(() => x.remove(), 2200); } document.body.append(x); }
 document.documentElement.dataset.theme = 'dark';
 // ---------- Wo liegen die beiden Dashboards? (gleiche Adresse, eigene Unterordner – wird automatisch gesucht)
 const CAND = {ak: ['/Aktien-Dashboard/', '/aktien-dashboard/', '/Aktien/', '/aktien/'], kr: ['/Krypto-Dashboard/', '/krypto-dashboard/', '/Crypto-Dashboard/', '/crypto-dashboard/', '/Krypto/', '/krypto/', '/Krypto-Score/', '/Krypto-Score-Dashboard/']};
@@ -244,13 +316,15 @@ function invRow(ic, col, nm, n, v, c, go){ const g = v - c; return `<div class="
 function homeHtml(){ const {S, K, sS, cS, sK, cK, sA, tot} = sums(), res = Math.max(0, +SET.res || 0), resIn = Math.min(res, Math.max(0, sA)), free = Math.max(0, sA - resIn), w = v => tot > 0 ? Math.max(0, v / tot * 100) : 0;
   let ch = null, ch30 = null; if (CURVE) { const n = CURVE.tot.length; ch = n > 1 ? tot - CURVE.tot[n - 2] : null; ch30 = n > 30 ? tot - CURVE.tot[n - 31] : null; }
   const old = ACC.map((a, i) => [a, i]).filter(([a]) => rateAt(a, dnum(T0)) > 0 && (Date.now() - Date.parse((a.ok || T0) + 'T12:00:00Z')) / 864e5 > 90);
+  // v20: Anteil am Gesamtwert direkt im Balken; schmale Abschnitte zeigen ihn in der Legende
+  const pq = q => `${Math.round(q).toLocaleString('de-DE')} %`, lq = v => { const q = w(v); return q > 0 && q < 9 ? ` <small class="mut">· ${pq(q)}</small>` : ''; };
   return `<div class="card"><small class="mut">Gesamtvermögen</small><div class="big">${eur(tot)}</div>
       <div style="font-size:14px" id="hchg">${CURVE ? perChg(hPer) : '<span class="mut">Die Kurve erscheint, sobald Käufe mit Datum oder Kontostände eingetragen sind.</span>'}</div>
       ${CURVE ? `<div class="perf" id="hperf"></div><div class="ctlr"><span style="display:flex;gap:6px;flex-wrap:wrap"><div class="pseg" id="hmode"><button data-hm="eur" class="${HM() === 'eur' ? 'on' : ''}">€</button><button data-hm="pct" class="${HM() === 'pct' ? 'on' : ''}">%</button></div><div class="pseg" id="hper">${[['1T', 1], ['1W', 7], ['1M', 31], ['6M', 183], ['1J', 366], ['5J', 1827], ['Max', 0]].map(([l, d]) => `<button data-per="${d}">${l}</button>`).join('')}</div></span></div>` : ''}
       <div class="chart" id="hc"></div>${CURVE ? `<div class="tstrip" id="hcs">◂ hier ziehen = verschieben ▸</div><div class="mhint">${matchMedia('(pointer:fine)').matches ? 'Klicken = Wert · mit gedrückter Maus ziehen = messen · Leisten unten und rechts: ziehen und Mausrad' : 'Ein Finger im Chart = Werte · zwei Finger = messen'}</div>` : ''}
-      <div class="alloc"><i style="width:${w(sS)}%;background:${COL[0]}"></i><i style="width:${w(sK)}%;background:${COL[1]}"></i><i style="width:${w(free)}%;background:${COL[2]}"></i><i style="width:${w(resIn)}%;background:${COL[3]}"></i></div>
+      <div class="alloc">${[[sS, 0], [sK, 1], [free, 2], [resIn, 3]].map(([v, c]) => { const q = w(v); return `<i style="width:${q}%;background:${COL[c]}">${q >= 9 ? pq(q) : ""}</i>`; }).join("")}</div>
       <div class="leg">${(() => { const v = VIS(), acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#34d399', it = (k, c, t) => `<span><button class="vdot${v[k] ? ' on' : ''}" data-vis="${k}" style="--c:${c}" aria-label="Linie ${t} ein/aus"></button>${t}</span>`;
-        return (CURVE ? it('g', GES, 'Gesamt') : '') + it('a', COL[0], `Aktien & ETFs ${eur(sS)}`) + it('k', COL[1], `Krypto ${eur(sK)}`) + it('c', COL[2], `Verfügbares Kapital ${eur(free)}`) + (res ? it('r', COL[3], `Notreserve ${eur(resIn)}`) : ''); })()}</div>
+        return (CURVE ? it('g', GES, 'Gesamt') : '') + it('a', COL[0], `Aktien & ETFs ${eur(sS)}${lq(sS)}`) + it('k', COL[1], `Krypto ${eur(sK)}${lq(sK)}`) + it('c', COL[2], `Verfügbares Kapital ${eur(free)}${lq(free)}`) + (res ? it('r', COL[3], `Notreserve ${eur(resIn)}${lq(resIn)}`) : ''); })()}</div>
       ${res && sA < res ? `<p class="note"><span class="warn">Notreserve nicht gedeckt:</span> auf den Konten liegen ${eur(sA)}, geplant sind ${eur(res)}.</p>` : ''}
       ${CURVE && CURVE.undated ? '<p class="note">Käufe ohne Datum zählen in der Kurve ab ihrem Anfang – trag das Kaufdatum nach, dann stimmt der Verlauf.</p>' : ''}</div>
     ${old.length ? `<div class="card note"><span class="warn">Zinssatz prüfen:</span> ${old.map(([a, i]) => `<a href="#" data-acc="${i}">${esc(a.n)}</a>`).join(', ')} – seit über 3 Monaten nicht bestätigt.</div>` : ''}
@@ -323,7 +397,7 @@ function moreHtml(){ return `<h2>Notreserve</h2><div class="card"><p class="note
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 19</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 20</p>`; }
 function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'acc' && b.dataset.tab === 'home'))); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
   $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main')); if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
 function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return null; const cs = getComputedStyle(document.documentElement);
@@ -351,10 +425,13 @@ function drawChart(){ const el = $('hc'); if (!el) return; if (!CURVE) { el.styl
   const SD = k => { const v = (SET.st || {})[k]; return v ? Math.max(0, dnum(v) - t0) : 0; };
   const cutS = (k, a) => { const s0 = SD(k); if (!s0) return a; const o = Float64Array.from(a); let b0 = null; for (let d = 0; d < o.length; d++) { if (d < s0) { o[d] = NaN; continue; } if (b0 == null && isFinite(o[d])) b0 = o[d]; }
     if (PCT && b0 != null) for (let d = s0; d < o.length; d++) if (isFinite(o[d])) o[d] = k === 'c' ? o[d] - b0 : ((1 + o[d] / 100) / (1 + b0 / 100) - 1) * 100; return o; };
-  const SER = [], add = (k, nm, col, arr, main) => { if (!vis[k] || !arr) return; arr = cutS(k, arr); if (!arr.some(v => isFinite(v) && (v !== 0 || (PCT && k === 'c')))) return;
-    const o = {color: col, lineWidth: main ? 2 : 1.6, priceLineVisible: false, lastValueVisible: !INC || PCT, title: '', crosshairMarkerVisible: false};
+  const STN = [], SER = [], add = (k, nm, col, arr, main) => { if (!vis[k] || !arr) return; arr = cutS(k, arr); const nF = arr.reduce((a, v) => a + (isFinite(v) ? 1 : 0), 0); if (!nF || (!PCT && !arr.some(v => isFinite(v) && v !== 0))) return;
+    // v20: eine Kurve, die erst heute startet, ist trotzdem zu sehen – als Punkt mit Schild (z. B. 0 %), ab morgen als Linie
+    if (nF < 3) STN.push(nm + ' startet am ' + new Date((t0 + SD(k)) * 864e5).toLocaleDateString('de-DE'));
+    const o = {color: col, lineWidth: main ? 2 : 1.6, priceLineVisible: false, lastValueVisible: !INC || PCT, title: '', crosshairMarkerVisible: false, pointMarkersVisible: nF < 3};
     const sr = main ? chart.addAreaSeries(Object.assign(o, {lineColor: col, topColor: col + '33', bottomColor: col + '00'})) : chart.addLineSeries(o); sr.setData(pts(arr)); SER.push({nm, col, s: sr, v: arr}); };
   add('g', 'Gesamt', GES, Vt, 1); add('a', 'Aktien & ETFs', COL[0], A0); add('k', 'Krypto', COL[1], K0); add('c', 'Verfügbares Kapital', COL[2], PCT ? Float64Array.from({length: n0}, (_, d) => I[2][d] > 0 ? (P[2][d] - I[2][d]) / I[2][d] * 100 : NaN) : P[2]);
+  try { let hn = $('hstn'); const al = document.querySelector('.alloc'); if (!hn && al) { hn = document.createElement('p'); hn.id = 'hstn'; hn.className = 'note'; al.before(hn); } if (hn) { hn.textContent = STN.length ? STN.join(' · ') + ' – ab dem nächsten Tag wächst die Linie Tag für Tag.' : ''; hn.hidden = !STN.length; } } catch (e) {}
   const res = +SET.res || 0; if (vis.r && res > 0 && !PCT && SD('r') > 0) { const lr = chart.addLineSeries({color: COL[3], lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: !INC, crosshairMarkerVisible: false}); lr.setData(pts(Float64Array.from({length: n0}, (_, d) => d >= SD('r') ? res : NaN))); }
   else if (vis.r && res > 0 && !PCT && SER[0]) SER[0].s.createPriceLine({price: res, color: COL[3], lineWidth: 1, lineStyle: 2, axisLabelVisible: !INC, title: ''});
   const n = CURVE.tot.length, ts = chart.timeScale(), V = Vt;
@@ -374,9 +451,9 @@ function pStrip(el, ch, SER){ const st = document.createElement('div'); st.class
   const cur = () => { if (R) return R; const H = el.clientHeight - 26, a = main.coordinateToPrice(4), b = main.coordinateToPrice(H - 4); return a != null && b != null ? {lo: Math.min(a, b), hi: Math.max(a, b)} : null; };
   const set = r => { R = r; S().forEach(x => x.applyOptions({autoscaleInfoProvider: () => ({priceRange: {minValue: R.lo, maxValue: R.hi}})})); st.classList.add('on'); };
   const reset = () => { R = null; S().forEach(x => x.applyOptions({autoscaleInfoProvider: o => o()})); st.classList.remove('on'); };
-  const H = () => Math.max(50, el.clientHeight - 26), pan = (r, dy) => { const sh = dy / H() * (r.hi - r.lo); set({lo: r.lo + sh, hi: r.hi + sh}); }, zoom = (r, f) => { const m = (r.lo + r.hi) / 2, h = (r.hi - r.lo) / 2 * f; set({lo: m - h, hi: m + h}); };
+  const H = () => Math.max(50, el.clientHeight - 26), pan = (r, dy) => { const sh = dy / H() * (r.hi - r.lo); set({lo: r.lo + sh, hi: r.hi + sh}); }, zoom = (r, f, y) => { let m = y == null ? null : main.coordinateToPrice(y); if (m == null || !isFinite(m) || m < r.lo || m > r.hi) m = (r.lo + r.hi) / 2; set({lo: m - (m - r.lo) * f, hi: m + (r.hi - m) * f}); };   // v29: der Preis unter der Maus bleibt stehen
   let g = null; st.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); const r = cur(); if (r) g = {y: e.clientY, r}; }); addEventListener('mousemove', e => { if (g) pan(g.r, e.clientY - g.y); }); addEventListener('mouseup', () => { g = null; });
-  st.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); const r = cur(); if (r) zoom(r, e.deltaY > 0 ? 1.12 : 0.89); }, {passive: false}); st.addEventListener('dblclick', e => { e.stopPropagation(); reset(); });
+  st.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); const r = cur(); if (r) zoom(r, e.deltaY > 0 ? 1.12 : 0.89, e.clientY - el.getBoundingClientRect().top); }, {passive: false}); st.addEventListener('dblclick', e => { e.stopPropagation(); reset(); });
   let tg = null, last = 0; st.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); const r = cur(); if (!r) return; const now = Date.now(); if (e.touches.length === 1 && now - last < 300) { reset(); tg = null; return; } last = now; tg = {r, y: e.touches[0].clientY, d: e.touches.length > 1 ? Math.abs(e.touches[0].clientY - e.touches[1].clientY) : null}; }, {passive: false});
   st.addEventListener('touchmove', e => { if (!tg) return; e.preventDefault(); e.stopPropagation(); if (e.touches.length > 1 && tg.d) zoom(tg.r, tg.d / (Math.abs(e.touches[0].clientY - e.touches[1].clientY) || 1)); else pan(tg.r, e.touches[0].clientY - tg.y); }, {passive: false});
   st.addEventListener('touchend', e => { e.stopPropagation(); if (!e.touches.length) tg = null; }); }
@@ -399,7 +476,7 @@ function measureKit(el, ch, SER, T, PCT, n){ el.style.position = 'relative'; con
   const strip = $('hcs'); if (strip) { let sx = null, r0 = null; const down = x => { sx = x; r0 = ts.getVisibleLogicalRange(); }, move = x => { if (sx == null || !r0) return; const bw = el.clientWidth / Math.max(1, r0.to - r0.from), d = (sx - x) / bw; ts.setVisibleLogicalRange({from: r0.from + d, to: r0.to + d}); };
     strip.addEventListener('touchstart', e => { down(e.touches[0].clientX); e.preventDefault(); }, {passive: false}); strip.addEventListener('touchmove', e => { move(e.touches[0].clientX); e.preventDefault(); }, {passive: false}); strip.addEventListener('touchend', () => { sx = null; });
     strip.addEventListener('mousedown', e => { down(e.clientX); const mm = ev => move(ev.clientX), mu = () => { sx = null; removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); }; addEventListener('mousemove', mm); addEventListener('mouseup', mu); });
-    strip.addEventListener('wheel', e => { e.preventDefault(); const r = ts.getVisibleLogicalRange(); if (!r) return; const span = r.to - r.from, ns = Math.max(5, span * (e.deltaY > 0 ? 1.15 : 0.87)), mid = (r.from + r.to) / 2; ts.setVisibleLogicalRange({from: mid - ns / 2, to: mid + ns / 2}); }, {passive: false});
+    strip.addEventListener('wheel', e => { e.preventDefault(); const r = ts.getVisibleLogicalRange(); if (!r) return; const span = r.to - r.from, k = Math.max(5, span * (e.deltaY > 0 ? 1.15 : 0.87)) / span; let a = ts.coordinateToLogical(e.clientX - el.getBoundingClientRect().left); if (a == null || !isFinite(a)) a = (r.from + r.to) / 2; ts.setVisibleLogicalRange({from: a - (a - r.from) * k, to: a + (r.to - a) * k}); }, {passive: false});
     strip.addEventListener('dblclick', () => ts.fitContent()); }
   pStrip(el, ch, SER);
   el.addEventListener('touchstart', e => { if (e.touches.length >= 2) { two = true; tap = null; scrub = null; A = idx(rx(e.touches[0])); B = idx(rx(e.touches[1])); draw(); e.preventDefault(); }
