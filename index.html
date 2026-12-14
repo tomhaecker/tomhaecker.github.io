@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 24 – 14.12.2026 -->
+<!-- Finanzen – Startseite – Version 25 – 14.12.2026 -->
 <html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
@@ -193,6 +193,83 @@ P.removeItem=function(k){if(this===LS&&isV(k)){if(!unl)return;r.call(SS,'d:'+k);
   document.addEventListener('mouseout', e => { if (sticky) return; const i = e.target.closest && e.target.closest('.ii'); if (i && pop) hide(); });
   addEventListener('scroll', () => { if (pop) hide(); }, true);
 })();
+</script>
+<script>
+/* v34/v107/v25: Charts in allen drei Apps gleich – Leiste oben (Zeitraum · Intervall · Ansicht), darunter eine feste Infozeile.
+   In der Infozeile stehen Wert und Messergebnis, damit nichts den Chart verdeckt. */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = `.cinf{height:56px;overflow:hidden;padding:4px 2px 2px;font-size:12.5px;line-height:17px;font-variant-numeric:tabular-nums;color:var(--txt,#e6e9ef)}
+.cinf .cih{display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}.cinf .cih b{font-weight:750}.cinf .cih small{color:var(--mut,#8b919c);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.cinf .cis{display:flex;flex-wrap:wrap;column-gap:12px;margin-top:2px}.cinf .cis span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.cinf .cis i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}.cinf .cis small{color:var(--mut,#8b919c)}
+.cinf .up{color:var(--up,#22c55e)}.cinf .dn{color:var(--dn,#ef4444)}
+.gband{position:absolute;top:0;bottom:26px;z-index:2;pointer-events:none;display:none;border-left:1px dashed #8b919c;border-right:1px dashed #8b919c}
+.cbar{display:flex;align-items:center;gap:6px;padding:6px 0;z-index:8;flex-wrap:nowrap}.cbar .seg.seg,.cbar .pseg.pseg{flex-wrap:nowrap;display:inline-flex}.cbar .seg.seg button,.cbar .pseg.pseg button{padding:5px 7px;font-size:12.5px;min-width:0;white-space:nowrap}
+.cbar .cbr{margin-left:auto;display:flex;gap:6px;align-items:center}
+.cbar.stk{position:sticky;background:var(--bg,#0b0e14);margin:0 -16px;padding:6px 16px}
+.vwrap{position:relative;display:inline-block}
+.vbtn{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:var(--txt,#e6e9ef);font-weight:650;font-size:12.5px;padding:6px 9px;border-radius:11px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.vbtn[aria-expanded=true]{background:color-mix(in srgb,var(--acc,#60a5fa) 24%,transparent)}
+.vpan{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:240px;max-width:86vw;background:var(--card2,#1c1f26);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.5);text-align:left}
+.vpan .vrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 8px;font-size:13.5px;border-radius:9px;color:var(--txt,#e6e9ef)}
+.vpan .vrow+.vrow{border-top:1px solid rgba(255,255,255,.06)}.vpan .vrow.tg{cursor:pointer}.vpan .vrow small{display:block;color:var(--mut,#8b919c);font-size:11.5px}
+.vsw{width:36px;height:21px;border-radius:11px;background:rgba(255,255,255,.16);position:relative;flex:none;display:inline-block}.vsw::after{content:'';position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .15s}
+.vsw.on{background:var(--acc,#60a5fa)}.vsw.on::after{left:17px}
+.vpan .vopt{display:block;width:100%;text-align:left;border:0;background:none;color:var(--txt,#e6e9ef);padding:9px 10px;border-radius:9px;font-size:13.5px;cursor:pointer;font-family:inherit}.vpan .vopt.on{background:color-mix(in srgb,var(--acc,#60a5fa) 22%,transparent);font-weight:700}`;
+  document.head.appendChild(css);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const FINE = () => matchMedia('(pointer:fine)').matches;
+  // Text auf der Zeitleiste unter dem Chart – überall gleich und kurz
+  window.STRIPTXT = () => FINE() ? '◂ ziehen = verschieben · Mausrad = zoomen ▸' : '◂ ziehen = verschieben · zwei Finger = zoomen ▸';
+  // Leiste über dem Chart: links Zeitraum, rechts Intervall und Ansicht
+  window.cbarHtml = (left, right, stk) => `<div class="cbar${stk ? ' stk' : ''}">${left || ''}<span class="cbr">${right || ''}</span></div>`;
+  // Klappfenster („Ansicht ▾“, „Tag ▾“) – bleibt offen, wenn darin umgeschaltet wird
+  window.vwBtn = (key, label, inner) => { const o = window.__VWO === key; return `<span class="vwrap"><button class="vbtn" data-vw="${key}" aria-expanded="${o}">${label} ▾</button><div class="vpan"${o ? '' : ' hidden'}>${inner}</div></span>`; };
+  window.vwTog = (attr, on, label, sub) => `<div class="vrow tg" ${attr}><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><i class="vsw${on ? ' on' : ''}"></i></div>`;
+  window.vwRow = (label, html) => `<div class="vrow"><span>${label}</span>${html}</div>`;
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-vw]');
+    if (b) { const p = b.parentNode.querySelector('.vpan'), op = p.hidden; document.querySelectorAll('.vpan').forEach(x => x.hidden = true); document.querySelectorAll('[data-vw]').forEach(x => x.setAttribute('aria-expanded', 'false')); p.hidden = !op; b.setAttribute('aria-expanded', String(op)); window.__VWO = op ? b.dataset.vw : null; return; }
+    if (!(e.target.closest && e.target.closest('.vpan'))) { document.querySelectorAll('.vpan').forEach(x => x.hidden = true); document.querySelectorAll('[data-vw]').forEach(x => x.setAttribute('aria-expanded', 'false')); window.__VWO = null; } }, true);
+  // Infozeile und Messen. S = [{nm, col, d: [[Tag, Wert], …]}], die erste Linie ist die Hauptlinie
+  window.gMeasure = function(el, ch, o){ if (!el || !ch || !o || !o.S) return null; const S = o.S.filter(x => x && x.d && x.d.length), M = S[0]; if (!M) return null;
+    el.style.position = 'relative'; el.style.touchAction = 'pan-y';
+    let inf = el.previousElementSibling; if (!inf || !inf.classList.contains('cinf')) { inf = document.createElement('div'); inf.className = 'cinf'; el.before(inf); }
+    el.querySelectorAll(':scope > .mk, :scope > .gband').forEach(x => x.remove());
+    const mk = document.createElement('div'); mk.className = 'mk'; const band = document.createElement('div'); band.className = 'gband'; el.append(mk, band);
+    const ts = ch.timeScale(), nf = (v, d) => v.toLocaleString('de-DE', {maximumFractionDigits: d}), cs = getComputedStyle(document.documentElement), UP = cs.getPropertyValue('--up').trim() || '#22c55e', DN = cs.getPropertyValue('--dn').trim() || '#ef4444';
+    const fv = o.fv || (v => o.pct ? nf(v, 1) + ' %' : nf(v, Math.abs(v) >= 1000 ? 0 : 2) + ' €');
+    const at = (d, q) => { if (!d.length || q < d[0][0]) return null; let lo = 0, hi = d.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (d[m][0] <= q) lo = m; else hi = m - 1; } return d[lo]; };
+    const dayX = x => { const t = ts.coordinateToTime(x); if (t == null) return null; return Math.round((typeof t === 'number' ? t : Date.UTC(t.year, t.month - 1, t.day) / 1000) / 86400); };
+    const pick = x => { const d = dayX(x); return d == null ? null : (at(M.d, d) || M.d[0]); };
+    const ds = d => new Date(d * 864e5).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit', year: 'numeric'});
+    const HINT = FINE() ? 'Klicken: Wert · ziehen: messen' : '1 Finger Wert · 2 Finger messen';
+    const chip = (s, h) => `<span><i style="background:${s.col}"></i>${s.nm ? esc(s.nm) + ' ' : ''}${h}</span>`, hideV = o.priv && !o.pct;
+    const chg = (a, b) => { if (o.pct) { const d = b - a; return `<b class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : '−'}${nf(Math.abs(d), 1)} %-Pkt.</b>`; } const p = a ? (b / a - 1) * 100 : 0;
+      return `<b class="${p >= 0 ? 'up' : 'dn'}">${p >= 0 ? '+' : '−'}${nf(Math.abs(p), 1)} %</b>${hideV ? '' : ` <small>${b - a >= 0 ? '+' : '−'}${fv(Math.abs(b - a))}</small>`}`; };
+    const draw = qs => { const W = el.clientWidth - ((ch.priceScale('right').width && ch.priceScale('right').width()) || 0), H = el.clientHeight - ((ts.height && ts.height()) || 26), MC = M.col;
+      mk.innerHTML = qs.map(q => { const x = ts.timeToCoordinate(q[0] * 86400), y = o.main ? o.main.priceToCoordinate(q[1]) : null; if (x == null) return '';
+        return `<i class="mkv" style="left:${x}px;height:${H}px"></i>` + (y == null ? '' : `<i class="mkh" style="left:${x}px;top:${y}px;width:${Math.max(0, W - x)}px;border-color:${MC}"></i><i class="mkd" style="left:${x}px;top:${y}px;background:${MC}"></i>`); }).join(''); };
+    let state = 0, cur = null;
+    const idle = () => { state = 0; cur = null; const l = M.d[M.d.length - 1]; inf.innerHTML = `<div class="cih"><span>${hideV ? '' : `<b>${fv(l[1])}</b> `}<small>${ds(l[0])}</small></span><small>${HINT}</small></div><div class="cis"></div>`; mk.innerHTML = ''; band.style.display = 'none'; };
+    const one = a => { if (!a) return; state = 1; cur = a[0]; inf.innerHTML = `<div class="cih"><b>${ds(a[0])}</b><small>${HINT}</small></div><div class="cis">${S.map(s => { const v = at(s.d, a[0]); return v ? chip(s, hideV ? '' : `<b>${fv(v[1])}</b>`) : ''; }).join('')}</div>`; draw([a]); band.style.display = 'none'; };
+    const two = (a, b) => { if (!a || !b || a[0] === b[0]) return; if (a[0] > b[0]) [a, b] = [b, a]; state = 2;
+      inf.innerHTML = `<div class="cih"><b>${ds(a[0])} → ${ds(b[0])}</b><small>${b[0] - a[0]} Tage</small></div><div class="cis">${S.map(s => { const va = at(s.d, a[0]), vb = at(s.d, b[0]); return va && vb ? chip(s, chg(va[1], vb[1])) : ''; }).join('')}</div>`; draw([a, b]);
+      const x1 = ts.timeToCoordinate(a[0] * 86400), x2 = ts.timeToCoordinate(b[0] * 86400), up = b[1] >= a[1]; if (x1 != null && x2 != null) { band.style.left = Math.min(x1, x2) + 'px'; band.style.width = Math.abs(x2 - x1) + 'px'; band.style.background = `color-mix(in srgb,${up ? UP : DN} 12%,transparent)`; band.style.display = 'block'; } };
+    const rx = cx => cx - el.getBoundingClientRect().left; let tw = false, tap = null, scrub = null;
+    el.addEventListener('touchstart', e => { if (e.target.closest('.pstrip')) return; if (e.touches.length >= 2) { tw = true; tap = null; scrub = null; two(pick(rx(e.touches[0].clientX)), pick(rx(e.touches[1].clientX))); e.preventDefault(); }
+      else { tap = {x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now()}; scrub = null; } }, {passive: false});
+    el.addEventListener('touchmove', e => { if (tw && e.touches.length >= 2) { two(pick(rx(e.touches[0].clientX)), pick(rx(e.touches[1].clientX))); e.preventDefault(); return; }
+      if (tap && e.touches.length === 1) { const dx = e.touches[0].clientX - tap.x, dy = e.touches[0].clientY - tap.y; if (scrub == null && Math.hypot(dx, dy) > 6) scrub = Math.abs(dx) >= Math.abs(dy);   // waagerecht = Wert mitziehen, senkrecht = Seite scrollen
+        if (scrub) { one(pick(rx(e.touches[0].clientX))); e.preventDefault(); } } }, {passive: false});
+    el.addEventListener('touchend', e => { if (tw) { if (!e.touches.length) tw = false; return; } if (scrub) { scrub = null; tap = null; return; }
+      if (tap && Date.now() - tap.t < 400 && e.changedTouches[0]) { const a = pick(rx(e.changedTouches[0].clientX)); if (a && state === 1 && cur === a[0]) idle(); else one(a); } tap = null; });
+    let md = null, mv = false; el.addEventListener('mousedown', e => { if (e.target.closest('.pstrip') || e.button) return; md = e.clientX; mv = false; e.preventDefault(); });
+    el.addEventListener('mousemove', e => { if (md != null) { if (Math.abs(e.clientX - md) > 6) { mv = true; two(pick(rx(md)), pick(rx(e.clientX))); } } else if (state !== 2) one(pick(rx(e.clientX))); });
+    addEventListener('mouseup', e => { if (md == null) return; const x = md; md = null; if (!mv) { const a = pick(rx(x)); if (state === 2) one(a); else one(a); } });
+    el.addEventListener('mouseleave', () => { if (md == null && state === 1) idle(); });
+    try { ts.subscribeVisibleLogicalRangeChange(() => { if (state === 0) return; mk.innerHTML = ''; band.style.display = 'none'; }); } catch (e) {}
+    idle(); return {idle}; };
+})();
 </script><!--/GLOSS--><style>html.locked body>*:not(#lockov){visibility:hidden!important}</style><meta name="theme-color" content="#0b0c0f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -266,7 +343,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 24 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 25 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -450,8 +527,8 @@ function homeHtml(){ const {S, K, sS, cS, sK, cK, sA, tot} = sums(), res = Math.
   const pq = q => `${Math.round(q).toLocaleString('de-DE')} %`, lq = v => { const q = w(v); return q > 0 && q < 9 ? ` <small class="mut">· ${pq(q)}</small>` : ''; };
   return `<div class="card"><small class="mut">Gesamtvermögen</small><div class="big">${eur(tot)}</div>
       <div style="font-size:14px" id="hchg">${CURVE ? perChg(hPer) : '<span class="mut">Die Kurve erscheint, sobald Käufe mit Datum oder Kontostände eingetragen sind.</span>'}</div>
-      ${CURVE ? `<div class="perf" id="hperf"></div><div class="ctlr"><span style="display:flex;gap:6px;flex-wrap:wrap"><div class="pseg" id="hmode"><button data-hm="eur" class="${HM() === 'eur' ? 'on' : ''}">€</button><button data-hm="pct" class="${HM() === 'pct' ? 'on' : ''}">%</button></div><div class="pseg" id="hper">${[['1T', 1], ['1W', 7], ['1M', 31], ['6M', 183], ['1J', 366], ['5J', 1827], ['Max', 0]].map(([l, d]) => `<button data-per="${d}">${l}</button>`).join('')}</div></span></div>` : ''}
-      <div class="chart" id="hc"></div>${CURVE ? `<div class="tstrip" id="hcs">◂ hier ziehen = verschieben ▸</div><div class="mhint">${matchMedia('(pointer:fine)').matches ? 'Klicken = Wert · mit gedrückter Maus ziehen = messen · Leisten unten und rechts: ziehen und Mausrad' : 'Ein Finger im Chart = Werte · zwei Finger = messen'}</div>` : ''}
+      ${CURVE ? `<div class="perf" id="hperf"></div>${cbarHtml(`<div class="pseg" id="hper">${[['1W', 7], ['1M', 31], ['6M', 183], ['1J', 366], ['5J', 1827], ['Max', 0]].map(([l, d]) => `<button data-per="${d}">${l}</button>`).join('')}</div>`, `<div class="pseg" id="hmode"><button data-hm="eur" class="${HM() === 'eur' ? 'on' : ''}">€</button><button data-hm="pct" class="${HM() === 'pct' ? 'on' : ''}">%</button></div>`)}` : ''}
+      <div class="chart" id="hc"></div>${CURVE ? `<div class="tstrip" id="hcs">${STRIPTXT()}</div>` : ''}
       <div class="alloc">${[[sS, 0], [sK, 1], [free, 2], [resIn, 3]].map(([v, c]) => { const q = w(v); return `<i style="width:${q}%;background:${COL[c]}">${q >= 9 ? pq(q) : ""}</i>`; }).join("")}</div>
       <div class="leg">${(() => { const v = VIS(), acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#34d399', it = (k, c, t) => `<span><button class="vdot${v[k] ? ' on' : ''}" data-vis="${k}" style="--c:${c}" aria-label="Linie ${t} ein/aus"></button>${t}</span>`;
         return (CURVE ? it('g', GES, 'Gesamt') : '') + it('a', COL[0], `Aktien & ETFs ${eur(sS)}${lq(sS)}`) + it('k', COL[1], `Krypto ${eur(sK)}${lq(sK)}`) + it('c', COL[2], `Verfügbares Kapital ${eur(free)}${lq(free)}`) + (res ? it('r', COL[3], `Notreserve ${eur(resIn)}${lq(resIn)}`) : ''); })()}</div>
@@ -532,14 +609,14 @@ function moreHtml(){ return `<h2>Notreserve</h2><div class="card"><p class="note
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 24</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 25</p>`; }
 function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'acc' && b.dataset.tab === 'home'))); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
   $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main')); if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
 function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return null; const cs = getComputedStyle(document.documentElement);
   return L.createChart(el, {autoSize: true, layout: {background: {type: 'solid', color: 'transparent'}, textColor: cs.getPropertyValue('--mut').trim(), fontSize: 11}, grid: {vertLines: {visible: false}, horzLines: {color: cs.getPropertyValue('--line').trim()}},
     rightPriceScale: {borderVisible: false}, timeScale: {borderVisible: false, fixLeftEdge: true, fixRightEdge: true}, handleScroll: false, handleScale: false, crosshair: {mode: 0, vertLine: {labelVisible: false}},
     localization: {locale: 'de-DE', priceFormatter: v => Math.round(v).toLocaleString('de-DE') + ' €'}}); }
-let hPer = +(LS('hub_per') || 0), hRul = false;
+let hPer = +(LS('hub_per') || 0), hRul = false; if (hPer === 1) hPer = 7;   // v25: 1T kommt mit den Stundenkursen zurück
 // Veränderung im gewählten Zeitraum: Kurse, Zinsen, Gewinne – Ein- und Auszahlungen herausgerechnet
 function perChg(d){ if (!CURVE) return ''; const n = CURVE.tot.length, b = n - 1, a = d && d < n ? n - 1 - d : 0, I = CURVE.inv, V = i => CURVE.tot[i] + CURVE.cash0[i], F = i => I[0][i] + I[1][i] + I[2][i];
   const flow = F(b) - F(a), g = V(b) - V(a) - flow, base = V(a) + Math.max(0, flow), lab = {1: '1 Tag', 7: '1 Woche', 31: '1 Monat', 183: '6 Monaten', 366: '1 Jahr', 1827: '5 Jahren'}[d] || 'seit Beginn';
@@ -592,42 +669,25 @@ function pStrip(el, ch, SER){ const st = document.createElement('div'); st.class
   let tg = null, last = 0; st.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); const r = cur(); if (!r) return; const now = Date.now(); if (e.touches.length === 1 && now - last < 300) { reset(); tg = null; return; } last = now; tg = {r, y: e.touches[0].clientY, d: e.touches.length > 1 ? Math.abs(e.touches[0].clientY - e.touches[1].clientY) : null}; }, {passive: false});
   st.addEventListener('touchmove', e => { if (!tg) return; e.preventDefault(); e.stopPropagation(); if (e.touches.length > 1 && tg.d) zoom(tg.r, tg.d / (Math.abs(e.touches[0].clientY - e.touches[1].clientY) || 1)); else pan(tg.r, e.touches[0].clientY - tg.y); }, {passive: false});
   st.addEventListener('touchend', e => { e.stopPropagation(); if (!e.touches.length) tg = null; }); }
-function measureKit(el, ch, SER, T, PCT, n){ el.style.position = 'relative'; const ov = document.createElement('div'); ov.className = 'mk'; el.appendChild(ov);
-  const ts = ch.timeScale(), M = SER[0], fv = (v, d) => PCT ? (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' %' : eur(v);
-  const idx = x => { const t = ts.coordinateToTime(x); if (t == null) return null; return Math.max(0, Math.min(n - 1, Math.round(t / 86400) - Math.round(T(0) / 86400))); };
-  const ok = (a, i) => isFinite(a[i]) ? i : null;
-  let A = null, B = null; const dt = i => new Date(T(i) * 1000).toLocaleDateString('de-DE');
-  const draw = () => { if (A == null) { ov.innerHTML = ''; return; } const W = el.clientWidth - (ch.priceScale('right').width() || 0), H = el.clientHeight - (ts.height ? ts.height() : 26);
-    const pt = i => { const x = ts.timeToCoordinate(T(i)), y = M.s.priceToCoordinate(PCT ? Math.round(M.v[i] * 10) / 10 : Math.round(M.v[i])); return x == null || y == null ? null : {x, y}; };
-    const P = [A, B].filter(i => i != null && ok(M.v, i) != null).map(pt).filter(Boolean); let h = '';
-    P.forEach(p => { h += `<i class="mkv" style="left:${p.x}px;height:${H}px"></i><i class="mkh" style="left:${p.x}px;top:${p.y}px;width:${Math.max(0, W - p.x)}px;border-color:${M.col}"></i><i class="mkd" style="left:${p.x}px;top:${p.y}px;background:${M.col}"></i>`; });
-    let lab = '';
-    if (B == null) lab = `<b>${dt(A)}</b>` + SER.map(S => isFinite(S.v[A]) ? `<div><i style="background:${S.col}"></i>${esc(S.nm)} <b>${INC && !PCT ? '••••' : fv(S.v[A])}</b></div>` : '').join('');
-    else { const a = Math.min(A, B), b = Math.max(A, B); lab = `<b>${dt(a)} → ${dt(b)}</b> <span class="mut">· ${b - a} Tage</span>` + SER.map(S => { const va = S.v[a], vb = S.v[b]; if (!isFinite(va) || !isFinite(vb)) return ''; const d = vb - va;
-        return `<div><i style="background:${S.col}"></i>${esc(S.nm)} ${PCT ? `<b class="${cls(d)}">${(d >= 0 ? '+' : '−') + Math.abs(d).toLocaleString('de-DE', {maximumFractionDigits: 1})} %-Pkt.</b>` : `<b class="${cls(d)}">${INC ? '' : sg(d) + ' · '}${pc(va ? d / va * 100 : 0)}</b>`}</div>`; }).join(''); }
-    const xs = P.map(p => p.x), mid = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0;
-    ov.innerHTML = h + `<div class="mkl">${lab}</div>`; const L = ov.querySelector('.mkl'); L.style.left = Math.max(0, Math.min(W - L.offsetWidth, mid - L.offsetWidth / 2)) + 'px'; };
-  const rx = p => p.clientX - el.getBoundingClientRect().left; let two = false, tap = null, scrub = null;
-  const strip = $('hcs'); if (strip) { let sx = null, r0 = null; const down = x => { sx = x; r0 = ts.getVisibleLogicalRange(); }, move = x => { if (sx == null || !r0) return; const bw = el.clientWidth / Math.max(1, r0.to - r0.from), d = (sx - x) / bw; ts.setVisibleLogicalRange({from: r0.from + d, to: r0.to + d}); };
-    strip.addEventListener('touchstart', e => { down(e.touches[0].clientX); e.preventDefault(); }, {passive: false}); strip.addEventListener('touchmove', e => { move(e.touches[0].clientX); e.preventDefault(); }, {passive: false}); strip.addEventListener('touchend', () => { sx = null; });
-    strip.addEventListener('mousedown', e => { down(e.clientX); const mm = ev => move(ev.clientX), mu = () => { sx = null; removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); }; addEventListener('mousemove', mm); addEventListener('mouseup', mu); });
-    strip.addEventListener('wheel', e => { e.preventDefault(); const r = ts.getVisibleLogicalRange(); if (!r) return; const span = r.to - r.from, k = Math.max(5, span * (e.deltaY > 0 ? 1.15 : 0.87)) / span; let a = ts.coordinateToLogical(e.clientX - el.getBoundingClientRect().left); if (a == null || !isFinite(a)) a = (r.from + r.to) / 2; ts.setVisibleLogicalRange({from: a - (a - r.from) * k, to: a + (r.to - a) * k}); }, {passive: false});
-    strip.addEventListener('dblclick', () => ts.fitContent()); }
+function hStrip(st, ch){   // v25: gleiche Zeitleiste wie bei Aktien und Krypto (wischen = verschieben, zwei Finger = zoomen)
+  if (!st || !ch) return; let g = null; const ts = ch.timeScale();
+  const W = () => st.getBoundingClientRect().width || 300;
+  st.addEventListener('touchstart', e => { e.preventDefault(); const r = ts.getVisibleLogicalRange(); if (!r) return; g = {r, x: e.touches[0].clientX, d: e.touches.length > 1 ? Math.abs(e.touches[0].clientX - e.touches[1].clientX) : null}; }, {passive: false});
+  st.addEventListener('touchmove', e => { if (!g) return; e.preventDefault(); const span = g.r.to - g.r.from;
+    if (e.touches.length > 1 && g.d) { const d = Math.abs(e.touches[0].clientX - e.touches[1].clientX) || 1, ns = Math.max(10, span * g.d / d), mid = (g.r.from + g.r.to) / 2; ts.setVisibleLogicalRange({from: mid - ns / 2, to: mid + ns / 2}); }
+    else { const sh = -(e.touches[0].clientX - g.x) / W() * span; ts.setVisibleLogicalRange({from: g.r.from + sh, to: g.r.to + sh}); } }, {passive: false});
+  st.addEventListener('touchend', e => { if (!e.touches.length) g = null; else { const r = ts.getVisibleLogicalRange(); g = {r, x: e.touches[0].clientX, d: null}; } });
+  st.addEventListener('dblclick', () => ts.fitContent());
+  let md = null; st.addEventListener('mousedown', e => { md = {x: e.clientX, r: ts.getVisibleLogicalRange()}; });
+  window.addEventListener('mousemove', e => { if (!md || !md.r) return; const span = md.r.to - md.r.from, sh = -(e.clientX - md.x) / W() * span; ts.setVisibleLogicalRange({from: md.r.from + sh, to: md.r.to + sh}); });
+  window.addEventListener('mouseup', () => { md = null; });
+  st.addEventListener('wheel', e => { e.preventDefault(); const r = ts.getVisibleLogicalRange(); if (!r) return; const span = r.to - r.from, k = Math.max(10, span * (e.deltaY > 0 ? 1.15 : 0.87)) / span; let a = ts.coordinateToLogical(e.clientX - st.getBoundingClientRect().left); if (a == null || !isFinite(a)) a = (r.from + r.to) / 2; ts.setVisibleLogicalRange({from: a - (a - r.from) * k, to: a + (r.to - a) * k}); }, {passive: false}); }
+function measureKit(el, ch, SER, T, PCT, n){ el.style.position = 'relative'; const ts = ch.timeScale();
+  hStrip($('hcs'), ch);
   pStrip(el, ch, SER);
-  el.addEventListener('touchstart', e => { if (e.touches.length >= 2) { two = true; tap = null; scrub = null; A = idx(rx(e.touches[0])); B = idx(rx(e.touches[1])); draw(); e.preventDefault(); }
-    else { tap = {x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now()}; scrub = null; } }, {passive: false});
-  el.addEventListener('touchmove', e => { if (two && e.touches.length >= 2) { A = idx(rx(e.touches[0])); B = idx(rx(e.touches[1])); draw(); e.preventDefault(); } else if (tap && e.touches.length === 1) { const dx = e.touches[0].clientX - tap.x, dy = e.touches[0].clientY - tap.y;
-      if (scrub == null && Math.hypot(dx, dy) > 6) scrub = Math.abs(dx) >= Math.abs(dy);   // waagerecht = Wertepunkt mitziehen, senkrecht = Seite scrollen
-      if (scrub) { A = idx(rx(e.touches[0])); B = null; draw(); e.preventDefault(); } } }, {passive: false});
-  el.addEventListener('touchend', e => { if (two && e.touches.length === 0) { two = false; return; }
-    if (scrub) { scrub = null; tap = null; return; }
-    if (tap && Date.now() - tap.t < 350 && e.changedTouches[0]) { const i = idx(rx(e.changedTouches[0])); if (A != null && B == null && i === A) A = null; else { A = i; B = null; } draw(); } tap = null; });
-  // PC: klicken = Werte, mit gedrückter Umschalt- oder Strg-Taste ziehen = messen
-  // v16: PC – klicken = Werte, mit gedrückter Maus ziehen = messen (wie in allen drei Apps)
-  let md = false; el.addEventListener('mousedown', e => { if (e.target.closest('.pstrip')) return; md = true; A = idx(rx(e)); B = null; draw(); e.preventDefault(); });
-  el.addEventListener('mousemove', e => { if (md) { const i = idx(rx(e)); if (i != null && i !== A) { B = i; draw(); } } });
-  addEventListener('mouseup', () => { if (md) md = false; });
-  ts.subscribeVisibleLogicalRangeChange(() => draw()); }
+  // v25: Messen und Infozeile aus dem gemeinsamen Baustein – gleich wie bei Aktien und Krypto, das Ergebnis steht über dem Chart
+  const d0 = Math.round(T(0) / 86400), S = SER.map(x => { const d = []; for (let i = 0; i < x.v.length; i++) if (isFinite(x.v[i])) d.push([d0 + i, PCT ? Math.round(x.v[i] * 10) / 10 : Math.round(x.v[i])]); return {nm: x.nm, col: x.col, d}; });
+  window.gMeasure(el, ch, {S, main: SER[0].s, pct: PCT, priv: INC && !PCT, fv: PCT ? v => (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' %' : v => eur(v)}); }
 function drawAcc(){ const el = $('ac'), a = ACC[accSel]; if (!el || !a) return; const pts = []; const end = dnum(T0); accWalk(a, end, (d, v) => pts.push({time: dstr(d), value: Math.round(v * 100) / 100}));
   if (pts.length < 2) { el.style.height = '0'; el.style.minHeight = '0'; return; } chart = mkChart(el); if (!chart) return; const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
   chart.addAreaSeries({lineColor: acc, topColor: acc + '33', bottomColor: acc + '00', lineWidth: 2, priceLineVisible: false}).setData(pts.length > 1500 ? pts.slice(-1500) : pts); chart.timeScale().fitContent(); }
