@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 27 – 14.12.2026 -->
+<!-- Finanzen – Startseite – Version 28 – 14.12.2026 -->
 <html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
@@ -205,6 +205,7 @@ P.removeItem=function(k){if(this===LS&&isV(k)){if(!unl)return;r.call(SS,'d:'+k);
 .cinf .cis{display:flex;flex-wrap:wrap;column-gap:12px;margin-top:2px}.cinf .cis span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.cinf .cis i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}.cinf .cis small{color:var(--mut,#8b919c)}
 .cinf .up{color:var(--up,#22c55e)}.cinf .dn{color:var(--dn,#ef4444)}
 .shotbtn.shotbtn{display:block;width:100%;margin:10px 0 6px;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;font-weight:750;font-size:15px;color:var(--txt,#e6e9ef);background:rgba(255,255,255,.05);cursor:pointer;font-family:inherit}
+.gml,.gmt{position:absolute;z-index:6;pointer-events:none;font:700 11px/1 Inter,system-ui,sans-serif;color:#fff;padding:3px 5px;border-radius:5px;white-space:nowrap;font-style:normal}.gml{transform:translateY(-50%)}.gmt{transform:translateX(-50%);background:#2a3140}
 a#tv-attr-logo,.tv-lightweight-charts a[href*="tradingview"]{display:none!important}
 .gband{position:absolute;top:0;bottom:26px;z-index:2;pointer-events:none;display:none;border-left:1px dashed #8b919c;border-right:1px dashed #8b919c}
 .cbar{display:flex;align-items:center;gap:6px;padding:6px 0;z-index:8;flex-wrap:nowrap}.cbar .seg.seg,.cbar .pseg.pseg{flex-wrap:nowrap;display:inline-flex}.cbar .seg.seg button,.cbar .pseg.pseg button{padding:5px 7px;font-size:12.5px;min-width:0;white-space:nowrap}
@@ -257,7 +258,8 @@ a#tv-attr-logo,.tv-lightweight-charts a[href*="tradingview"]{display:none!import
       return `<b class="${p >= 0 ? 'up' : 'dn'}">${p >= 0 ? '+' : '−'}${nf(Math.abs(p), 1)} %</b>${hideV ? '' : ` <small>${b - a >= 0 ? '+' : '−'}${fv(Math.abs(b - a))}</small>`}`; };
     const draw = qs => { const W = el.clientWidth - ((ch.priceScale('right').width && ch.priceScale('right').width()) || 0), H = el.clientHeight - ((ts.height && ts.height()) || 26), MC = M.col;
       mk.innerHTML = qs.map(q => { const x = ts.timeToCoordinate(q[0] * 86400), y = o.main && q[1] != null ? o.main.priceToCoordinate(q[1]) : null; if (x == null) return '';
-        return `<i class="mkv" style="left:${x}px;height:${H}px"></i>` + (y == null ? '' : `<i class="mkh" style="left:${x}px;top:${y}px;width:${Math.max(0, W - x)}px;border-color:${MC}"></i><i class="mkd" style="left:${x}px;top:${y}px;background:${MC}"></i>`); }).join(''); };
+        return `<i class="mkv" style="left:${x}px;height:${H}px"></i>` + (y == null ? '' : `<i class="mkh" style="left:${x}px;top:${y}px;width:${Math.max(0, W - x)}px;border-color:${MC}"></i><i class="mkd" style="left:${x}px;top:${y}px;background:${MC}"></i>${hideV ? '' : `<b class="gml" style="left:${W + 2}px;top:${y}px;background:${MC}">${fv(q[1])}</b>`}`)
+          + `<b class="gmt" style="left:${x}px;top:${H + 3}px">${ds(q[0])}</b>`; }).join(''); };   // v37: Preis an der Skala und Datum an der Zeitachse – direkt im Chart ablesbar
     let state = 0, cur = null;
     const idle = () => { state = 0; cur = null; const l = M.d[M.d.length - 1]; inf.innerHTML = `<div class="cih"><span>${hideV || o.noIdleVal ? '' : `<b>${fv(l[1])}</b> `}<small>${ds(l[0])}</small></span><small>${HINT}</small></div><div class="cis"></div>`; mk.innerHTML = ''; band.style.display = 'none'; };
     const OH = o.ohlc || null;
@@ -300,7 +302,9 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
     // v36: breite Tabellen in voller Breite, fremde Logos als Anfangsbuchstaben, Zahlen in Eingabefeldern als Punkte
     let ex = 0; el.querySelectorAll('*').forEach(n => { if (n.scrollWidth > n.clientWidth + 4 && n.getClientRects().length && n.querySelector('table')) { const ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') ex = Math.max(ex, n.scrollWidth - n.clientWidth); } });
     const undo = []; el.querySelectorAll('img').forEach(im => { const src = im.currentSrc || im.src || ''; if (!src || src.startsWith('data:') || src.startsWith(location.origin)) return; const r = im.getBoundingClientRect(), sz = Math.max(16, Math.round(r.width || 28));
-      const t = (im.alt || im.title || ((im.closest('tr,li,a,button,.row,.card') || {}).innerText || '')).replace(/[^A-Za-z0-9ÄÖÜäöü]/g, '').slice(0, 1).toUpperCase() || '·';
+      const par = im.parentElement, own = par ? [...par.childNodes].some(c => c !== im && ((c.nodeType === 3 && c.textContent.trim()) || (c.nodeType === 1 && c.tagName !== 'IMG' && c.textContent.trim()))) : false;
+      if (own) { const d0 = im.style.display; im.style.display = 'none'; undo.push(() => { im.style.display = d0; }); return; }   // v37: Buchstaben stehen schon darunter – nur das Bild ausblenden
+      const tx = im.alt || im.title || ((im.closest('tr,li,a,button,.row,.card') || {}).innerText || ''), m = tx.match(/[A-Za-zÄÖÜäöü]/), t = m ? m[0].toUpperCase() : '·';   // v37: erster Buchstabe, nicht die Rangnummer
       const sp = document.createElement('span'); sp.className = 'shotini'; sp.style.width = sp.style.height = sz + 'px'; sp.textContent = t; im.before(sp); const d0 = im.style.display; im.style.display = 'none'; undo.push(() => { sp.remove(); im.style.display = d0; }); });
     el.querySelectorAll('input').forEach(i => { const ty = (i.type || '').toLowerCase(); if (!(ty === 'number' || /decimal|numeric/.test(i.inputMode || '') || (ty === 'text' && /\d{3}/.test(i.value)))) return; if (!i.value) return; const v = i.value; i.type = 'text'; i.value = '••••'; undo.push(() => { i.type = ty; i.value = v; }); });
     if (ex) document.documentElement.classList.add('shotwide');
@@ -413,7 +417,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 27 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 28 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -679,7 +683,7 @@ function moreHtml(){ return `<h2>Bilder für Claude</h2><div class="card">${SHOT
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 27</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 28</p>`; }
 // v26: Seiten für „Bilder für Claude“
 window.SHOT_STEPS = () => [{nm: 'Übersicht', go: async () => { tab = 'home'; render(); }}, {nm: 'Mehr', go: async () => { tab = 'more'; render(); }}];
 window.SHOT_DONE = async () => { tab = 'more'; render(); };
@@ -721,7 +725,8 @@ function drawChart(){ const el = $('hc'); if (!el) return; if (!CURVE) { el.styl
   else if (vis.r && res > 0 && !PCT && SER[0]) SER[0].s.createPriceLine({price: res, color: COL[3], lineWidth: 1, lineStyle: 2, axisLabelVisible: !INC, title: ''});
   const n = CURVE.tot.length, ts = chart.timeScale(), V = Vt;
   const fA = i => { let j = i; while (j < n - 1 && !isFinite(V[j])) j++; return j; };
-  const fmtP = (a, b) => { a = fA(a); const d = V[b] - V[a]; if (PCT) { const r = a <= fA(0) ? V[b] : ((1 + V[b] / 100) / (1 + V[a] / 100) - 1) * 100; return `<b class="${cls(r)}">${pc(r)}</b>`; } return `<b class="${cls(d)}">${INC ? '' : sg(d) + ' · '}${pc(V[a] ? d / V[a] * 100 : 0)}</b>`; };
+  const fmtP = (a, b) => { a = fA(a); const d = V[b] - V[a]; if (PCT) { const r = a <= fA(0) ? V[b] : ((1 + V[b] / 100) / (1 + V[a] / 100) - 1) * 100; return `<b class="${cls(r)}">${pc(r)}</b>`; } const Vp = i => CURVE.tot[i] + CURVE.cash0[i], Fp = i => CURVE.inv[0][i] + CURVE.inv[1][i] + CURVE.inv[2][i], fl = Fp(b) - Fp(a), g = Vp(b) - Vp(a) - fl, bs = Vp(a) + Math.max(0, fl);   // v28: Einzahlungen zählen nicht als Gewinn – gleich gerechnet wie die Zahl oben
+    return `<b class="${cls(g)}">${INC ? '' : sg(g) + ' · '}${pc(bs > 0 ? g / bs * 100 : 0)}</b>`; };
   const perf = () => { const r = ts.getVisibleLogicalRange(); let a = 0, b = n - 1; if (r) { a = Math.max(0, Math.min(n - 1, Math.ceil(r.from))); b = Math.max(0, Math.min(n - 1, Math.floor(r.to))); }
     const box = $('hperf'); if (box) box.innerHTML = `<span><small class="mut">Seit Beginn (${new Date(T(0) * 1000).toLocaleDateString('de-DE')})</small>${fmtP(0, n - 1)}</span><span><small class="mut">Im Zeitraum ${new Date(T(a) * 1000).toLocaleDateString('de-DE')} – ${new Date(T(b) * 1000).toLocaleDateString('de-DE')}</small>${fmtP(a, b)}</span>`; };
   const setPer = d => { hPer = d; LS('hub_per', String(d)); document.querySelectorAll('#hper button').forEach(b => b.classList.toggle('on', +b.dataset.per === d)); if (!d || d >= n) ts.fitContent(); else ts.setVisibleLogicalRange({from: n - 1 - Math.max(d, 3), to: n - 1}); perf(); const hc = $('hchg'); if (hc) hc.innerHTML = perChg(d); };
