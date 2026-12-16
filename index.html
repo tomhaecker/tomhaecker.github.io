@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 34 – 14.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 34"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 35 – 14.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 35"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -385,6 +385,7 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
     if ((m = h.match(/^#\s*(Aktien|Krypto)-Dashboard Steuerdatei(?:\s+–\s+Version\s+(\d+))?/m))) return {app: m[1], repo: REPOS[m[1]], path: '.github/workflows/update.yml', v: +(m[2] || 0), what: 'Steuerdatei'};
     if ((m = h.match(/<meta name="app-version" content="Finanzen Version (\d+)/))) return {app: 'Finanzen', repo: REPOS.Finanzen, path: 'index.html', v: +m[1], what: 'index.html'};
     if ((m = h.match(/^\/\/ Finanzen Service Worker – Version (\d+)/m))) return {app: 'Finanzen', repo: REPOS.Finanzen, path: 'sw.js', v: +m[1], what: 'sw.js'};
+    if ((m = h.match(/"name":\s*"(Finanzen|Aktien|Krypto)"[\s\S]*"x_version":\s*(\d+)/))) return {app: m[1], repo: REPOS[m[1]], path: 'manifest.webmanifest', v: +m[2], what: 'App-Symbol-Einstellung'};
     return null; }
 
   // ---------- Aufträge (bleiben gespeichert, damit jede App den Stand zeigt)
@@ -395,10 +396,13 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
   let pick = [];   // ausgewählte Dateien, noch nicht hochgeladen
 
   async function onFiles(list){ pick = []; paint();
-    for (const f of list) { const txt = await f.text(), id = ident(txt);
+    for (const f of list) { const im = f.name.match(/^(finanzen|aktien|krypto)-icon-(192|512|maskable-512)(?: ?\(\d+\))?\.png$/i);
+      if (im) { const app = im[1][0].toUpperCase() + im[1].slice(1).toLowerCase(), bin = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < bin.length; i += 0x8000) s += String.fromCharCode.apply(null, bin.subarray(i, i + 0x8000));
+        pick.push({app, repo: REPOS[app], path: `${im[1].toLowerCase()}-icon-${im[2]}.png`, v: 0, what: 'App-Symbol ' + im[2], name: f.name, b64: btoa(s), cur: 0, chk: 'Bild', go: true, img: 1}); continue; }
+      const txt = await f.text(), id = ident(txt);
       pick.push(id ? Object.assign(id, {name: f.name, txt, cur: null, chk: 'prüfe …'}) : {name: f.name, bad: 'unbekannte Datei'}); }
     paint();
-    for (const p of pick) { if (p.bad) continue;
+    for (const p of pick) { if (p.bad || p.img) continue;
       try { const cur = await gh(`/repos/${OW}/${p.repo}/contents/${p.path}`, {raw: true}); const c = ident(cur); p.cur = c ? c.v : 0; }
       catch (e) { p.cur = e.status === 404 ? 0 : null; if (p.cur === null) p.err = errTxt(e); }
       p.chk = p.err ? p.err : p.cur == null ? '' : p.v < p.cur ? `älter als im Repo (${p.cur})` : p.v === p.cur && p.cur ? 'gleiche Version schon im Repo' : `${p.cur || '–'} → ${p.v}`;
@@ -407,14 +411,14 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
   async function upload(){ const todo = pick.filter(p => p.go); if (!todo.length) return;
     const J = jobs(), byRepo = {}; todo.forEach(p => { (byRepo[p.repo] = byRepo[p.repo] || []).push(p); });
     pick = []; const now = Date.now();
-    Object.entries(byRepo).forEach(([repo, L]) => J.push({id: now + repo, repo, app: L[0].app, what: L.map(p => p.what + ' ' + p.v).join(' + '), st: 'up', t: now, files: L.map(p => ({path: p.path, v: p.v}))}));
+    Object.entries(byRepo).forEach(([repo, L]) => J.push({id: now + repo, repo, app: L[0].app, what: L.map(p => p.what + (p.img ? '' : ' ' + p.v)).join(' + '), st: 'up', t: now, files: L.map(p => ({path: p.path, v: p.v}))}));
     saveJobs(J);
     for (const [repo, L] of Object.entries(byRepo)) { const jid = now + repo;
       try {   // alle Dateien eines Repos in einem Schritt → nur ein GitHub-Lauf
         const info = await gh(`/repos/${OW}/${repo}`), br = info.default_branch || 'main';
         const ref = await gh(`/repos/${OW}/${repo}/git/ref/heads/${br}`), head = ref.object.sha, cm = await gh(`/repos/${OW}/${repo}/git/commits/${head}`);
         const tree = [];
-        for (const p of L) { const bl = await gh(`/repos/${OW}/${repo}/git/blobs`, {method: 'POST', body: {content: b64(p.txt), encoding: 'base64'}}); tree.push({path: p.path, mode: '100644', type: 'blob', sha: bl.sha}); }
+        for (const p of L) { const bl = await gh(`/repos/${OW}/${repo}/git/blobs`, {method: 'POST', body: {content: p.b64 || b64(p.txt), encoding: 'base64'}}); tree.push({path: p.path, mode: '100644', type: 'blob', sha: bl.sha}); }
         const tr = await gh(`/repos/${OW}/${repo}/git/trees`, {method: 'POST', body: {base_tree: cm.tree.sha, tree}});
         const nc = await gh(`/repos/${OW}/${repo}/git/commits`, {method: 'POST', body: {message: `Update über die App: ${L.map(p => p.what + ' ' + p.v).join(', ')}`, tree: tr.sha, parents: [head]}});
         await gh(`/repos/${OW}/${repo}/git/refs/heads/${br}`, {method: 'PATCH', body: {sha: nc.sha}});
@@ -435,9 +439,9 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
 
   // ---------- Benachrichtigungen
   const NT = {
-    Aktien: [['fail', 'Lauf fehlgeschlagen', 1], ['ver', 'Neue Version online', 1], ['zbd', 'Depotwert oder Favorit in der Kaufzone', 1], ['crash', 'Crash-Barometer „hoch“, Trendbruch, Welt-ETF unter 10-Monats-Linie', 1],
-      ['zba', 'Andere Aktie in der Kaufzone', 0], ['zs', 'Aktie in der Verkaufszone', 0], ['n3', 'Alle 3 Kauf-Hürden erfüllt', 0], ['week', 'Wochenbericht', 0], ['done', 'Jeder Lauf fertig', 0]],
-    Krypto: [['fail', 'Lauf fehlgeschlagen', 1], ['ver', 'Neue Version online', 1], ['sig', 'Bitcoin-Signal der Haupt-Strategie (Kauf, Verkauf, Stop, Nachkauf)', 1], ['week', 'Wochenbericht', 0], ['done', 'Jeder Lauf fertig', 0]]};
+    Aktien: [['fail', 'Lauf fehlgeschlagen', 1], ['ver', 'Update fertig (neue Version online)', 1], ['zbd', 'Depotwert oder Favorit in der Kaufzone', 1], ['crash', 'Crash-Barometer „hoch“, Trendbruch, Welt-ETF unter 10-Monats-Linie', 1],
+      ['zba', 'Andere Aktie in der Kaufzone', 0], ['zs', 'Aktie in der Verkaufszone', 0], ['n3', 'Alle 3 Kauf-Hürden erfüllt', 0], ['week', 'Wochenbericht', 0]],
+    Krypto: [['fail', 'Lauf fehlgeschlagen', 1], ['ver', 'Update fertig (neue Version online)', 1], ['sig', 'Bitcoin-Signal der Haupt-Strategie (Kauf, Verkauf, Stop, Nachkauf)', 1], ['week', 'Wochenbericht', 0]]};
   const NC = {}, NS = {};   // geladene Einstellungen je Sparte, Speicher-Status
   async function nLoad(app){ if (!tok()) return; NS[app] = 'lädt …'; paint();
     try { const j = await gh(`/repos/${OW}/${REPOS[app]}/contents/notify.json`); NC[app] = Object.assign({tg: 1, push: 1, t: {}}, JSON.parse(ub64(j.content))); NC[app]._sha = j.sha; NS[app] = ''; }
@@ -582,16 +586,22 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
     let menu = host.querySelector(':scope > .mmenu'); if (!menu) { menu = document.createElement('div'); menu.className = 'mmenu'; host.prepend(menu); }
     if (SS('shots') === '1' || !secs.length) { menu.innerHTML = ''; return; }
     const sel = SS('more_' + key), cur = secs.find(s => s.t === sel);
-    if (cur) { menu.innerHTML = `<button class="mback" data-mback="${key}">‹ Mehr</button>`; secs.forEach(s => { if (s !== cur) s.els.forEach(e => e.classList.add('mhid')); });
+    if (cur) { menu.innerHTML = ''; secs.forEach(s => { if (s !== cur) s.els.forEach(e => e.classList.add('mhid')); });
       cur.els.forEach(e => { const d = e.matches('details') ? e : e.querySelector(':scope > details'); if (d && !d.open) d.open = true; }); }
     else { menu.innerHTML = secs.map(s => `<button class="mi" data-mopen="${key}" data-mt="${s.t.replace(/"/g, '&quot;')}">${s.t}</button>`).join(''); all.forEach(e => e.classList.add('mhid')); } };
   window.MORE_RE = () => { if (last && typeof window.MORE_REBUILD === 'function') window.MORE_REBUILD(); else if (last) window.MORE_MENU(...last); };
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mopen],[data-mback]'); if (!b) return;
-    if (b.dataset.mopen) SS('more_' + b.dataset.mopen, b.dataset.mt); else SS('more_' + b.dataset.mback, null);
-    window.MORE_RE(); window.scrollTo(0, 0); const ov = b.closest('.ov,#detail,.detail'); if (ov) ov.scrollTop = 0; });
+  // Zurück geht über die Zurück-Taste des Handys: beim Öffnen einer Unterseite kommt ein eigener Schritt in den Verlauf
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mopen]'); if (!b) return;
+    SS('more_' + b.dataset.mopen, b.dataset.mt); try { history.pushState(Object.assign({}, history.state || {}, {moreSub: b.dataset.mopen}), ''); } catch (x) {}
+    window.MORE_RE(); window.scrollTo(0, 0); const ov = b.closest('.ov,#detail,.detail,#dmain'); if (ov) ov.scrollTop = 0; });
+  window.MORE_POP = e => { if (!last) return false; const key = last[2]; if (!SS('more_' + key)) return false; if (e && e.state && e.state.moreSub === key) return false;
+    SS('more_' + key, null); window.MORE_RE(); window.scrollTo(0, 0); return true; };
+  window.addEventListener('popstate', e => { if (!window.MORE_POP_EXT) window.MORE_POP(e); });
+  // Wer „Mehr“ über die Leiste verlässt, landet beim nächsten Mal wieder auf der Liste
+  window.MORE_LEAVE = key => { SS('more_' + key, null); };
 })();
 </script><!--/GLOSS--><style>html.locked body>*:not(#lockov){visibility:hidden!important}</style><meta name="theme-color" content="#0b0c0f">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="finanzen-icon-192.png"><link rel="apple-touch-icon" href="finanzen-icon-192.png">
 <style>
 :root,html[data-theme=light]{--bg:#f6f7f9;--card:#fff;--card2:#f0f2f5;--line:rgba(16,24,40,.07);--line2:rgba(16,24,40,.13);--txt:#0d1117;--mut:#6b7280;--up:#0e9f6e;--dn:#e5484d;--acc:#0f9d8a;--acc2:#e6f6f3;--shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05)}
 html[data-theme=dark]{--bg:#0b0c0f;--card:#15171c;--card2:#1d2027;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--txt:#f3f4f6;--mut:#8b919c;--up:#2fd39a;--dn:#ff6369;--acc:#34d399;--acc2:rgba(52,211,153,.13);--shadow:0 8px 24px rgba(0,0,0,.35)}
@@ -664,7 +674,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 34 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 35 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -833,14 +843,21 @@ function invBox(ic, col, nm, n, v, c, go){ const R = go === 'kr' ? bgReal() : ak
 function invRow(ic, col, nm, n, v, c, go){ const g = v - c; return `<div class="row prow2" data-go="${go}"><span class="ic" style="background:${col}22;color:${col}">${ic}</span><div class="nm"><b>${nm}</b><small>${n} Position${n === 1 ? '' : 'en'} · eingesetzt ${eur(c)}</small></div>
     <div class="rt"><b>${eur(v)}</b><small class="${cls(g)}">${n ? sg(g) + ' · ' + pc(c ? g / c * 100 : 0) : '–'}</small></div></div>`; }
 // v21: „Meine Regeln“ – Grenzen je Einzelaktie, für Krypto und je Sektor, gerechnet vom Vermögen ohne Notreserve
-function rulesHtml(S, sK, B){ const R = SET.rules || {}; if (!(R.stk > 0 || R.kr > 0 || R.sec > 0) || !(B > 0)) { try { localStorage.removeItem('hub_lim'); } catch (e) {} return ''; }
+function rulesHtml(S, sK, B){ const R = SET.rules || {}; if (!(R.stk > 0 || R.kr > 0 || R.sec > 0 || R.core > 0) || !(B > 0)) { try { localStorage.removeItem('hub_lim'); } catch (e) {} return ''; }
   const pc = v => (v / B * 100).toLocaleString('de-DE', {maximumFractionDigits: 1}) + ' %', bad = [], ok = [], rowOf = id => AK && AK.rows.find(r => r.id === id), secv = {};
   S.forEach(x => { const r = rowOf(x.id); if (r && r.sec && (r.art === 'A' || r.tile === 'sector')) secv[r.sec] = (secv[r.sec] || 0) + x.v; });
   try { localStorage.setItem('hub_lim', JSON.stringify({B, stk: R.stk || 0, kr: R.kr || 0, sec: R.sec || 0, secv, at: new Date().toLocaleDateString('de-DE')})); } catch (e) {}
   if (R.stk > 0) { const mx = B * R.stk / 100, L = S.filter(x => x.art === 'A'); L.filter(x => x.v > mx).forEach(x => bad.push(`<b>${esc(x.nm)}</b> ${pc(x.v)} – Grenze ${R.stk} %${INC ? '' : ` (${eur(x.v - mx)} zu viel)`}`)); if (L.length && !L.some(x => x.v > mx)) ok.push(`Einzelaktien: alle unter ${R.stk} %${INC ? '' : ` · neue Aktie bis ${eur(mx)}`}`); }
   if (R.kr > 0) { const mx = B * R.kr / 100; (sK > mx ? bad : ok).push(sK > mx ? `<b>Krypto</b> ${pc(sK)} – Grenze ${R.kr} %${INC ? '' : ` (${eur(sK - mx)} zu viel)`}` : `Krypto ${pc(sK)} von höchstens ${R.kr} %${INC ? '' : ` · noch ${eur(mx - sK)} Platz`}`); }
   if (R.sec > 0) { const mx = B * R.sec / 100, nm = k => (AK && AK.sectn && AK.sectn[k]) || k, E = Object.entries(secv).sort((a, b) => b[1] - a[1]); E.filter(([, v]) => v > mx).forEach(([k, v]) => bad.push(`<b>Sektor ${esc(nm(k))}</b> ${pc(v)} – Grenze ${R.sec} %`)); if (E.length && !E.some(([, v]) => v > mx)) ok.push(`Größter Sektor ${esc(nm(E[0][0]))}: ${pc(E[0][1])} von höchstens ${R.sec} %`); }
-  return `<div class="card rules${bad.length ? ' bad' : ''}"><div class="bxh"><b>Meine Regeln</b><button class="chip sm" data-tab="more">ändern</button></div>${bad.map(x => `<div class="rl dn">⚠ ${x}</div>`).join('')}${ok.map(x => `<div class="rl">✓ ${x}</div>`).join('')}<p class="note">Gerechnet vom Vermögen ohne Notreserve${INC ? '' : ': ' + eur(B)}.</p></div>`; }
+  // v35: Kern-Satellit – Kern = breite Welt-ETFs (All-World, ACWI, MSCI World), Satelliten = Einzelaktien, Themen-/Länder-ETFs, Rohstoffe und Krypto; Konten und Notreserve zählen nicht
+  let ksb = '';
+  if (R.core > 0) { const isCore = r => r && r.art !== 'A' && r.tile !== 'sector' && (r.tile === 'world' || /All[- ]?World|\bACWI\b|\bMSCI World\b(?!\s+(Information|Health|Financials|Energy|Industrials|Consumer|Utilities|Materials|Communication|Real|Small|Momentum|Value|Quality|Min))/i.test(r.n || ''));
+    const core = S.filter(x => isCore(rowOf(x.id))).reduce((a, x) => a + x.v, 0), inv = S.reduce((a, x) => a + x.v, 0) + (sK || 0);
+    if (inv > 0) { const q = core / inv * 100, f = v => v.toLocaleString('de-DE', {maximumFractionDigits: 0}) + ' %', need = R.core / 100 * inv - core;
+      ksb = `<div class="alloc" style="margin:8px 0 4px"><i style="width:${q}%;background:var(--acc)">${q >= 12 ? 'Kern ' + f(q) : ''}</i><i style="width:${100 - q}%;background:#a78bfa">${100 - q >= 16 ? 'Satelliten ' + f(100 - q) : ''}</i></div>`;
+      (q < R.core ? bad : ok).push(q < R.core ? `<b>Kern</b> ${f(q)} – mindestens ${R.core} %${INC ? '' : ` (${eur(need)} mehr in Welt-ETFs oder weniger in Satelliten)`}` : `Kern ${f(q)} von mindestens ${R.core} % · Satelliten ${f(100 - q)}`); } }
+  return `<div class="card rules${bad.length ? ' bad' : ''}"><div class="bxh"><b>Meine Regeln</b><button class="chip sm" data-tab="more">ändern</button></div>${ksb}${bad.map(x => `<div class="rl dn">⚠ ${x}</div>`).join('')}${ok.map(x => `<div class="rl">✓ ${x}</div>`).join('')}<p class="note">Gerechnet vom Vermögen ohne Notreserve${INC ? '' : ': ' + eur(B)}.</p></div>`; }
 function homeHtml(){ const {S, K, sS, cS, sK, cK, sA, tot} = sums(), res = Math.max(0, +SET.res || 0), resIn = Math.min(res, Math.max(0, sA)), free = Math.max(0, sA - resIn), w = v => tot > 0 ? Math.max(0, v / tot * 100) : 0;
   let ch = null, ch30 = null; if (CURVE) { const n = CURVE.tot.length; ch = n > 1 ? tot - CURVE.tot[n - 2] : null; ch30 = n > 30 ? tot - CURVE.tot[n - 31] : null; }
   const old = ACC.map((a, i) => [a, i]).filter(([a]) => rateAt(a, dnum(T0)) > 0 && (Date.now() - Date.parse((a.ok || T0) + 'T12:00:00Z')) / 864e5 > 90);
@@ -920,8 +937,9 @@ document.addEventListener('change', e => { const x = e.target; if (!x.id || !x.i
 function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für Claude</h2><div class="card">${SHOT_BTN()}</div><h2>Notreserve</h2><div class="card"><p class="note" style="margin-top:0">Geld für den Notfall, an das du sonst nicht gehst. Wird im Balken rot gezeigt und von den Konten abgezogen.</p>
       <label class="note">Betrag<span class="suf"><input class="inp" id="resV" type="number" inputmode="decimal" step="any" min="0" value="${+SET.res || ''}"><em>€</em></span></label><div class="btnrow"><button class="chip on" data-res="1">Speichern</button></div></div>
     <h2>Meine Regeln</h2><div class="card"><p class="note" style="margin-top:0">Grenzen für dein Vermögen ohne Notreserve. Die App rechnet laufend nach und warnt auf der Übersicht und bei der Aktie, wenn etwas darüber liegt. Leer = keine Regel.</p>
-      ${[['stk', 'Einzelaktie höchstens', 'z. B. 5'], ['kr', 'Krypto insgesamt höchstens', 'z. B. 10'], ['sec', 'Ein Sektor höchstens', 'z. B. 20']].map(([k, l, ph]) => `<div class="strow"><b>${l}</b><span class="suf"><input class="inp" type="number" inputmode="decimal" min="0" max="100" step="any" data-rule="${k}" value="${(SET.rules || {})[k] ?? ''}" placeholder="${ph}" style="width:90px"> %</span></div>`).join('')}
-      <p class="note">Breite ETFs wie All-World zählen zu keinem Sektor – die Sektor-Grenze gilt für Einzelaktien und Branchen-ETFs.</p></div>
+      ${[['core', 'Kern mindestens', 'z. B. 60'], ['stk', 'Einzelaktie höchstens', 'z. B. 5'], ['kr', 'Krypto insgesamt höchstens', 'z. B. 10'], ['sec', 'Ein Sektor höchstens', 'z. B. 20']].map(([k, l, ph]) => `<div class="strow"><b>${l}</b><span class="suf"><input class="inp" type="number" inputmode="decimal" min="0" max="100" step="any" data-rule="${k}" value="${(SET.rules || {})[k] ?? ''}" placeholder="${ph}" style="width:90px"> %</span></div>`).join('')}
+      <p class="note">Breite ETFs wie All-World zählen zu keinem Sektor – die Sektor-Grenze gilt für Einzelaktien und Branchen-ETFs.</p>
+      <p class="note"><b>Kern</b> = breite Welt-ETFs (All-World, ACWI, MSCI World). <b>Satelliten</b> = Einzelaktien, Länder-, Branchen- und Themen-ETFs, Rohstoffe und Krypto. Gerechnet vom investierten Geld – Konten und Notreserve zählen nicht mit.</p></div>
     <h2>Start der Kurven</h2><div class="card"><p class="note" style="margin-top:0">Für jede Linie im Chart: ab Beginn oder ab einem bestimmten Tag (z. B. ab dem Tag, an dem alle Konten eingetragen waren). Davor wird die Linie nicht gezeigt; in der %-Ansicht startet sie an diesem Tag bei 0 %.</p>
       ${[['g', 'Gesamt'], ['c', 'Verfügbares Kapital'], ['a', 'Aktien & ETFs'], ['k', 'Krypto'], ['r', 'Notreserve']].map(([k, l]) => { const v = (SET.st || {})[k] || ''; return `<div class="strow"><b>${l}</b><span class="pseg"><button data-stk="${k}" data-stm="0" class="${v ? '' : 'on'}">von Beginn</button><button data-stk="${k}" data-stm="1" class="${v ? 'on' : ''}">ab Datum</button></span><input class="inp" type="date" id="st_${k}" value="${esc(v)}" max="${T0}"${v ? '' : ' hidden'}></div>`; }).join('')}</div>
     <h2>Fingerabdruck-Sperre</h2><div class="card">${lockHtml()}</div>
@@ -930,13 +948,13 @@ function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 34</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 35</p>`; }
 // v26: Seiten für „Bilder für Claude“
 window.SHOT_STEPS = () => [{nm: 'Übersicht', go: async () => { tab = 'home'; render(); }}, {nm: 'Mehr', go: async () => { tab = 'more'; render(); }}];
 window.SHOT_DONE = async () => { tab = 'more'; render(); };
 function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'acc' && b.dataset.tab === 'home'))); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
   $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main'));
-  if (window.MORE_MENU) { if (tab === 'home' || tab === 'acc' || tab === 'book') window.MORE_REBUILD = null; else { window.MORE_REBUILD = () => MORE_MENU($('main'), MORE_H2($('main')), 'hub'); MORE_REBUILD(); } } if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
+  if (window.MORE_MENU) { if (tab === 'home' || tab === 'acc' || tab === 'book') { window.MORE_REBUILD = null; if (window.MORE_LEAVE) MORE_LEAVE('hub'); } else { window.MORE_REBUILD = () => MORE_MENU($('main'), MORE_H2($('main')), 'hub'); MORE_REBUILD(); } } if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
 function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return null; const cs = getComputedStyle(document.documentElement);
   return L.createChart(el, {autoSize: true, layout: {background: {type: 'solid', color: 'transparent'}, textColor: cs.getPropertyValue('--mut').trim(), fontSize: 11}, grid: {vertLines: {visible: false}, horzLines: {color: cs.getPropertyValue('--line').trim()}},
     rightPriceScale: {borderVisible: false}, timeScale: {borderVisible: false, fixLeftEdge: true, fixRightEdge: true}, handleScroll: false, handleScale: false, crosshair: {mode: 0, vertLine: {labelVisible: false}},
