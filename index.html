@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 38 – 14.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 38"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 39 – 14.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 39"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -459,23 +459,26 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
   // ---------- Benachrichtigungen
   const NT = {
     Aktien: [['fail', 'Lauf fehlgeschlagen', 1], ['ver', 'Update fertig (neue Version online)', 1], ['zbd', 'Depotwert oder Favorit in der Kaufzone', 1], ['crash', 'Crash-Barometer „hoch“, Trendbruch, Welt-ETF unter 10-Monats-Linie', 1],
-      ['zba', 'Andere Aktie in der Kaufzone', 0], ['zs', 'Aktie in der Verkaufszone', 0], ['n3', 'Alle 3 Kauf-Hürden erfüllt', 0], ['week', 'Wochenbericht', 0]],
+      ['lb', 'Kauf-Limit erreicht oder nah (Depot und Favoriten)', 1], ['ls', 'Verkaufs-Limit erreicht oder nah (nur Depot)', 1], ['zba', 'Andere Aktie in der Kaufzone', 0], ['zs', 'Aktie in der Verkaufszone', 0], ['n3', 'Alle 3 Kauf-Hürden erfüllt', 0], ['week', 'Wochenbericht', 0]],
     Krypto: [['fail', 'Lauf fehlgeschlagen', 1], ['ver', 'Update fertig (neue Version online)', 1], ['sig', 'Bitcoin-Signal der Haupt-Strategie (Kauf, Verkauf, Stop, Nachkauf)', 1], ['week', 'Wochenbericht', 0]]};
   const NC = {}, NS = {};   // geladene Einstellungen je Sparte, Speicher-Status
   async function nLoad(app){ if (!tok()) return; NS[app] = 'lädt …'; paint();
-    try { const j = await gh(`/repos/${OW}/${REPOS[app]}/contents/notify.json`); NC[app] = Object.assign({tg: 1, push: 1, t: {}}, JSON.parse(ub64(j.content))); NC[app]._sha = j.sha; NS[app] = ''; }
+    try { const j = await gh(`/repos/${OW}/${REPOS[app]}/contents/notify.json`); NC[app] = Object.assign({tg: 1, push: 1, t: {}}, JSON.parse(ub64(j.content))); NC[app]._sha = j.sha; NS[app] = '';
+      // v49: in der Aktien-App Depot und Favoriten still nachtragen, wenn sie sich geändert haben (nur Prüfsummen, keine Beträge)
+      if (app === 'Aktien' && typeof window.OPS_HOLD === 'function' && (JSON.parse(LG('ops_vapid') || 'null') || {}).d) { const a = await depHashes(), b = await depHashes(window.OPS_HOLD), c = NC[app];
+        if (a && b && (JSON.stringify(a.slice().sort()) !== JSON.stringify((c.dep || []).slice().sort()) || JSON.stringify(b.slice().sort()) !== JSON.stringify((c.hold || []).slice().sort()))) setTimeout(() => nSave(app), 0); } }
     catch (e) { if (e.status === 404) { NC[app] = {tg: 1, push: 1, t: {}}; NS[app] = ''; } else NS[app] = errTxt(e); }
     paint(); }
   const nGet = (app, k) => { const c = NC[app] || {}; if (k === 'tg' || k === 'push') return c[k] !== 0; const d = (NT[app].find(x => x[0] === k) || [])[2]; return (c.t || {})[k] != null ? !!c.t[k] : !!d; };
   function nSet(app, k, v){ const c = NC[app]; if (!c) return; if (k === 'tg' || k === 'push') c[k] = v ? 1 : 0; else { c.t = c.t || {}; c.t[k] = v ? 1 : 0; } c._dirty = 1; paint(); }
-  async function depHashes(){ const d = (JSON.parse(LG('ops_vapid') || 'null') || {}).d; if (!d || typeof window.OPS_DEP !== 'function') return null;
+  async function depHashes(fn){ fn = fn || window.OPS_DEP; const d = (JSON.parse(LG('ops_vapid') || 'null') || {}).d; if (!d || typeof fn !== 'function') return null;
     try { const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(d), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']), out = [];
-      for (const s of window.OPS_DEP()) { const sg = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(s))); out.push(Array.from(sg.slice(0, 8)).map(x => x.toString(16).padStart(2, '0')).join('')); }
+      for (const s of fn()) { const sg = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(s))); out.push(Array.from(sg.slice(0, 8)).map(x => x.toString(16).padStart(2, '0')).join('')); }
       return out; } catch (e) { return null; } }
   async function nSave(app, extra){ const c = NC[app]; if (!c) return; NS[app] = 'speichert …'; paint();
     try { const o = {tg: c.tg !== 0 ? 1 : 0, push: c.push !== 0 ? 1 : 0, t: c.t || {}, subs: c.subs || [], dep: c.dep || []};
       if (extra) Object.assign(o, extra(o));
-      if (app === 'Aktien') { const h = await depHashes(); if (h) o.dep = h; }
+      if (app === 'Aktien') { const h = await depHashes(); if (h) o.dep = h; const hh = await depHashes(window.OPS_HOLD); if (hh) o.hold = hh; else if (c.hold) o.hold = c.hold; }   // v49: „hold“ = nur Depot (für Verkaufs-Limits)
       const body = {message: 'Benachrichtigungen geändert (über die App)', content: b64(JSON.stringify(o, null, 1))}; if (c._sha) body.sha = c._sha;
       const r = await gh(`/repos/${OW}/${REPOS[app]}/contents/notify.json`, {method: 'PUT', body});
       Object.assign(c, o, {_sha: r.content && r.content.sha, _dirty: 0}); NS[app] = 'gespeichert ✓ – gilt ab dem nächsten Lauf'; }
@@ -557,7 +560,9 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
     return `<div id="opsbox">${up}${no}</div>`; }
   function paint(){ if (window.__opsPicking && Date.now() - window.__opsPicking < 120000) return; const b = document.getElementById('opsbox'); if (b) { const y = window.scrollY; b.outerHTML = html(); window.scrollTo(0, y);
       if (tok()) ['Aktien', 'Krypto'].forEach(a => { if (!NC[a] && NS[a] == null) setTimeout(() => nLoad(a), 0); }); if (window.MORE_RE) window.MORE_RE(); } pill(); }
-  function pill(){ let p = document.getElementById('opsPill'); const act = jobs().filter(j => j.st === 'up' || j.st === 'pushed' || j.st === 'run'), rec = jobs().filter(j => (j.st === 'ok' || j.st === 'bad') && Date.now() - (j.te || j.t) < 3 * 60e3);
+  // v49/121/39: keine Statusleiste mehr auf allen Seiten – was läuft, steht nur unter „Mehr“ → „Update einspielen“
+  function pill(){ const q = document.getElementById('opsPill'); if (q) q.remove(); return; }
+  function pill0(){ let p = document.getElementById('opsPill'); const act = jobs().filter(j => j.st === 'up' || j.st === 'pushed' || j.st === 'run'), rec = jobs().filter(j => (j.st === 'ok' || j.st === 'bad') && Date.now() - (j.te || j.t) < 3 * 60e3);
     if (!p) { p = document.createElement('div'); p.id = 'opsPill'; document.body.appendChild(p); }
     if (act.length) { p.textContent = `⏳ Update: ${act.map(j => j.app + ' ' + (ST[j.st] || [''])[0] + (etaTxt(j) ? ' ' + etaTxt(j) : '')).join(' · ')}`; p.className = 'on'; }
     else if (rec.length) { p.textContent = rec.map(j => `${j.st === 'ok' ? '✅' : '❌'} ${j.app} ${j.st === 'ok' ? 'fertig' : 'Fehler'}`).join(' · '); p.className = 'on'; }
@@ -701,7 +706,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 38 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 39 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -975,7 +980,7 @@ function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 38</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 39</p>`; }
 // v26: Seiten für „Bilder für Claude“
 window.SHOT_STEPS = () => [{nm: 'Übersicht', go: async () => { tab = 'home'; render(); }}, {nm: 'Mehr', go: async () => { tab = 'more'; render(); }}];
 window.SHOT_DONE = async () => { tab = 'more'; render(); };
