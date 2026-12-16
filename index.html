@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 32 – 14.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 33 – 14.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 33"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -346,6 +346,220 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-shots]')) window.claudeShots(); });
   window.SHOT_BTN = () => `<button class="bigrep shotbtn" data-shots="1" style="text-align:left;width:100%">📷 Bilder für Claude<br><small style="font-weight:400;opacity:.75">Wichtige Seiten als Bilder – Beträge ausgeblendet, erst Vorschau, dann teilen</small></button>`;
 })();
+</script><script>
+/* v42/v115/v33: „Update einspielen“ und „Benachrichtigungen“ – in allen drei Apps gleich (unter „Mehr“).
+   Der GitHub-Schlüssel liegt nur im Speicher dieses Browsers (alle drei Apps teilen ihn, gleiche Adresse) und steht nie im Code. */
+(function(){
+  const OW = (() => { try { const o = localStorage.getItem('ops_owner'); if (o) return o; } catch (e) {} return /\.github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] : 'tomhaecker'; })();
+  const REPOS = {Aktien: 'Aktien-Dashboard', Krypto: 'Krypto-Dashboard', Finanzen: OW + '.github.io'};
+  const LG = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const LP = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+  const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const tok = () => LG('gh_tok') || '';
+  const css = document.createElement('style');
+  css.textContent = `.ops .orow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}.ops .orow:last-child{border-bottom:0}
+.ops .orow b{font-weight:700}.ops .orow small{display:block;color:var(--mut,#8b919c);font-size:11.5px;margin-top:1px}.ops .orow .grow{flex:1;min-width:0}
+.ops .ost{font-size:12px;font-weight:700;white-space:nowrap;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.08)}.ops .ost.ok{background:rgba(34,197,94,.18);color:#86efac}.ops .ost.bad{background:rgba(239,68,68,.18);color:#fca5a5}.ops .ost.run{background:rgba(96,165,250,.16);color:#93c5fd}
+.ops .obtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--txt,#e6e9ef);border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.ops .obtn.pri{background:var(--acc,#60a5fa);border-color:transparent;color:#0b0c0f}.ops .obtn:disabled{opacity:.45}.ops .obar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.ops input.otk{width:100%;box-sizing:border-box;margin-top:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;color:var(--txt,#e6e9ef);padding:11px 12px;font:inherit;font-size:14px}
+.ops .ohd{font-size:12px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#8b919c);margin:14px 0 2px}.ops .note{font-size:12px;color:var(--mut,#8b919c);line-height:1.5;margin:8px 0 0}
+.ops .vrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;font-size:13.5px;color:var(--txt,#e6e9ef);cursor:pointer}.ops .vrow+.vrow{border-top:1px solid rgba(255,255,255,.06)}.ops .vrow small{display:block;color:var(--mut,#8b919c);font-size:11.5px}.ops a{color:var(--acc,#60a5fa)}
+#opsPill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:60;background:#1c2230;border:1px solid rgba(255,255,255,.14);color:#e6e9ef;border-radius:999px;padding:7px 13px;font:700 12.5px/1.2 Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45);display:none;white-space:nowrap}
+#opsPill.on{display:block}`;
+  document.head.appendChild(css);
+
+  // ---------- GitHub
+  async function gh(path, opt){ opt = opt || {};
+    const r = await fetch('https://api.github.com' + path, {method: opt.method || 'GET', body: opt.body ? JSON.stringify(opt.body) : undefined,
+      headers: Object.assign({'Accept': opt.raw ? 'application/vnd.github.raw' : 'application/vnd.github+json', 'Authorization': 'Bearer ' + tok(), 'X-GitHub-Api-Version': '2022-11-28'}, opt.body ? {'Content-Type': 'application/json'} : {}), cache: 'no-store'});
+    if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} const er = new Error(r.status + ' ' + m); er.status = r.status; throw er; }
+    return opt.raw ? r.text() : (r.status === 204 ? {} : r.json()); }
+  const b64 = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+  const ub64 = s => { const bin = atob((s || '').replace(/\n/g, '')); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); };
+  const errTxt = e => e && e.status === 401 ? 'Schlüssel ungültig oder abgelaufen' : e && (e.status === 403 || e.status === 404) ? 'kein Zugriff – Rechte des Schlüssels prüfen' + (String(e.message).includes('workflow') ? ' (für die Steuerdatei: „Workflows: Lesen und Schreiben“)' : '') : String(e && e.message || e).slice(0, 120);
+
+  // Datei erkennen – an der ersten Zeile, nicht am Dateinamen („update (1).py“ ist egal)
+  function ident(txt){ const h = txt.slice(0, 4000); let m;
+    if ((m = h.match(/^#\s*(Aktien|Krypto)-Dashboard\s+–\s+Version\s+(\d+)/m))) return {app: m[1], repo: REPOS[m[1]], path: 'update.py', v: +m[2], what: 'update.py'};
+    if ((m = h.match(/^#\s*(Aktien|Krypto)-Dashboard Steuerdatei(?:\s+–\s+Version\s+(\d+))?/m))) return {app: m[1], repo: REPOS[m[1]], path: '.github/workflows/update.yml', v: +(m[2] || 0), what: 'Steuerdatei'};
+    if ((m = h.match(/<meta name="app-version" content="Finanzen Version (\d+)/))) return {app: 'Finanzen', repo: REPOS.Finanzen, path: 'index.html', v: +m[1], what: 'index.html'};
+    if ((m = h.match(/^\/\/ Finanzen Service Worker – Version (\d+)/m))) return {app: 'Finanzen', repo: REPOS.Finanzen, path: 'sw.js', v: +m[1], what: 'sw.js'};
+    return null; }
+
+  // ---------- Aufträge (bleiben gespeichert, damit jede App den Stand zeigt)
+  const JK = 'ops_jobs';
+  const jobs = () => { try { return JSON.parse(LG(JK) || '[]'); } catch (e) { return []; } };
+  const saveJobs = J => { LP(JK, JSON.stringify(J.slice(-12))); paint(); };
+  const ST = {wait: ['erkannt', ''], up: ['wird hochgeladen …', 'run'], pushed: ['hochgeladen · Lauf startet …', 'run'], run: ['GitHub-Lauf läuft …', 'run'], ok: ['fertig ✓', 'ok'], bad: ['Fehler ✗', 'bad'], skip: ['schon drauf', ''], old: ['älter – nicht hochgeladen', 'bad']};
+  let pick = [];   // ausgewählte Dateien, noch nicht hochgeladen
+
+  async function onFiles(list){ pick = []; paint();
+    for (const f of list) { const txt = await f.text(), id = ident(txt);
+      pick.push(id ? Object.assign(id, {name: f.name, txt, cur: null, chk: 'prüfe …'}) : {name: f.name, bad: 'unbekannte Datei'}); }
+    paint();
+    for (const p of pick) { if (p.bad) continue;
+      try { const cur = await gh(`/repos/${OW}/${p.repo}/contents/${p.path}`, {raw: true}); const c = ident(cur); p.cur = c ? c.v : 0; }
+      catch (e) { p.cur = e.status === 404 ? 0 : null; if (p.cur === null) p.err = errTxt(e); }
+      p.chk = p.err ? p.err : p.cur == null ? '' : p.v < p.cur ? `älter als im Repo (${p.cur})` : p.v === p.cur && p.cur ? 'gleiche Version schon im Repo' : `${p.cur || '–'} → ${p.v}`;
+      p.go = !p.err && !(p.cur && p.v < p.cur) && !(p.cur && p.v === p.cur); paint(); } }
+
+  async function upload(){ const todo = pick.filter(p => p.go); if (!todo.length) return;
+    const J = jobs(), byRepo = {}; todo.forEach(p => { (byRepo[p.repo] = byRepo[p.repo] || []).push(p); });
+    pick = []; const now = Date.now();
+    Object.entries(byRepo).forEach(([repo, L]) => J.push({id: now + repo, repo, app: L[0].app, what: L.map(p => p.what + ' ' + p.v).join(' + '), st: 'up', t: now, files: L.map(p => ({path: p.path, v: p.v}))}));
+    saveJobs(J);
+    for (const [repo, L] of Object.entries(byRepo)) { const jid = now + repo;
+      try {   // alle Dateien eines Repos in einem Schritt → nur ein GitHub-Lauf
+        const info = await gh(`/repos/${OW}/${repo}`), br = info.default_branch || 'main';
+        const ref = await gh(`/repos/${OW}/${repo}/git/ref/heads/${br}`), head = ref.object.sha, cm = await gh(`/repos/${OW}/${repo}/git/commits/${head}`);
+        const tree = [];
+        for (const p of L) { const bl = await gh(`/repos/${OW}/${repo}/git/blobs`, {method: 'POST', body: {content: b64(p.txt), encoding: 'base64'}}); tree.push({path: p.path, mode: '100644', type: 'blob', sha: bl.sha}); }
+        const tr = await gh(`/repos/${OW}/${repo}/git/trees`, {method: 'POST', body: {base_tree: cm.tree.sha, tree}});
+        const nc = await gh(`/repos/${OW}/${repo}/git/commits`, {method: 'POST', body: {message: `Update über die App: ${L.map(p => p.what + ' ' + p.v).join(', ')}`, tree: tr.sha, parents: [head]}});
+        await gh(`/repos/${OW}/${repo}/git/refs/heads/${br}`, {method: 'PATCH', body: {sha: nc.sha}});
+        setJob(jid, {st: 'pushed', sha: nc.sha, tp: Date.now()});
+      } catch (e) { setJob(jid, {st: 'bad', msg: errTxt(e)}); } }
+    poll(); }
+  function setJob(id, o){ const J = jobs(), j = J.find(x => x.id === id); if (j) Object.assign(j, o); saveJobs(J); }
+
+  let pt = null;
+  async function poll(){ clearTimeout(pt); const J = jobs(), act = J.filter(j => j.sha && (j.st === 'pushed' || j.st === 'run'));
+    if (!act.length || !tok()) return;
+    for (const j of act) { try { const r = await gh(`/repos/${OW}/${j.repo}/actions/runs?head_sha=${j.sha}&per_page=5`), run = (r.workflow_runs || [])[0];
+        if (!run) { if (Date.now() - (j.tp || j.t) > 6 * 60e3) setJob(j.id, {st: 'ok', msg: 'kein Lauf nötig'}); continue; }
+        if (run.status !== 'completed') setJob(j.id, {st: 'run', url: run.html_url});
+        else setJob(j.id, {st: run.conclusion === 'success' ? 'ok' : 'bad', url: run.html_url, msg: run.conclusion === 'success' ? '' : 'Lauf: ' + run.conclusion, te: Date.now()});
+      } catch (e) {} }
+    pt = setTimeout(poll, 10000); }
+
+  // ---------- Benachrichtigungen
+  const NT = {
+    Aktien: [['fail', 'Lauf fehlgeschlagen', 1], ['ver', 'Neue Version online', 1], ['zbd', 'Depotwert oder Favorit in der Kaufzone', 1], ['crash', 'Crash-Barometer „hoch“, Trendbruch, Welt-ETF unter 10-Monats-Linie', 1],
+      ['zba', 'Andere Aktie in der Kaufzone', 0], ['zs', 'Aktie in der Verkaufszone', 0], ['n3', 'Alle 3 Kauf-Hürden erfüllt', 0], ['week', 'Wochenbericht', 0], ['done', 'Jeder Lauf fertig', 0]],
+    Krypto: [['fail', 'Lauf fehlgeschlagen', 1], ['ver', 'Neue Version online', 1], ['sig', 'Bitcoin-Signal der Haupt-Strategie (Kauf, Verkauf, Stop, Nachkauf)', 1], ['week', 'Wochenbericht', 0], ['done', 'Jeder Lauf fertig', 0]]};
+  const NC = {}, NS = {};   // geladene Einstellungen je Sparte, Speicher-Status
+  async function nLoad(app){ if (!tok()) return; NS[app] = 'lädt …'; paint();
+    try { const j = await gh(`/repos/${OW}/${REPOS[app]}/contents/notify.json`); NC[app] = Object.assign({tg: 1, push: 1, t: {}}, JSON.parse(ub64(j.content))); NC[app]._sha = j.sha; NS[app] = ''; }
+    catch (e) { if (e.status === 404) { NC[app] = {tg: 1, push: 1, t: {}}; NS[app] = ''; } else NS[app] = errTxt(e); }
+    paint(); }
+  const nGet = (app, k) => { const c = NC[app] || {}; if (k === 'tg' || k === 'push') return c[k] !== 0; const d = (NT[app].find(x => x[0] === k) || [])[2]; return (c.t || {})[k] != null ? !!c.t[k] : !!d; };
+  function nSet(app, k, v){ const c = NC[app]; if (!c) return; if (k === 'tg' || k === 'push') c[k] = v ? 1 : 0; else { c.t = c.t || {}; c.t[k] = v ? 1 : 0; } c._dirty = 1; paint(); }
+  async function depHashes(){ const d = (JSON.parse(LG('ops_vapid') || 'null') || {}).d; if (!d || typeof window.OPS_DEP !== 'function') return null;
+    try { const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(d), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']), out = [];
+      for (const s of window.OPS_DEP()) { const sg = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(s))); out.push(Array.from(sg.slice(0, 8)).map(x => x.toString(16).padStart(2, '0')).join('')); }
+      return out; } catch (e) { return null; } }
+  async function nSave(app, extra){ const c = NC[app]; if (!c) return; NS[app] = 'speichert …'; paint();
+    try { const o = {tg: c.tg !== 0 ? 1 : 0, push: c.push !== 0 ? 1 : 0, t: c.t || {}, subs: c.subs || [], dep: c.dep || []};
+      if (extra) Object.assign(o, extra(o));
+      if (app === 'Aktien') { const h = await depHashes(); if (h) o.dep = h; }
+      const body = {message: 'Benachrichtigungen geändert (über die App)', content: b64(JSON.stringify(o, null, 1))}; if (c._sha) body.sha = c._sha;
+      const r = await gh(`/repos/${OW}/${REPOS[app]}/contents/notify.json`, {method: 'PUT', body});
+      Object.assign(c, o, {_sha: r.content && r.content.sha, _dirty: 0}); NS[app] = 'gespeichert ✓ – gilt ab dem nächsten Lauf'; }
+    catch (e) { NS[app] = errTxt(e); }
+    paint(); }
+  const u8 = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+  const b64u = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  let pushMsg = '';
+  async function pushSetup(){ pushMsg = 'richte ein …'; paint();
+    try {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) throw new Error('Dieser Browser kann keine App-Benachrichtigungen');
+      const sw = await fetch('/sw.js', {cache: 'no-store'}).catch(() => null); if (!sw || !sw.ok) throw new Error('Erst die Datei sw.js oben über „Update einspielen“ hochladen, 1–2 Minuten warten, dann noch einmal „Einrichten“.');
+      const perm = await Notification.requestPermission(); if (perm !== 'granted') throw new Error('Benachrichtigungen wurden nicht erlaubt (Chrome-Einstellungen → Website → Benachrichtigungen)');
+      let K = JSON.parse(LG('ops_vapid') || 'null');
+      if (!K) { const kp = await crypto.subtle.generateKey({name: 'ECDSA', namedCurve: 'P-256'}, true, ['sign', 'verify']);
+        const pub = await crypto.subtle.exportKey('raw', kp.publicKey), jwk = await crypto.subtle.exportKey('jwk', kp.privateKey); K = {pub: b64u(pub), d: jwk.d}; LP('ops_vapid', JSON.stringify(K)); }
+      const reg = await navigator.serviceWorker.register('/sw.js', {scope: '/'}); await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (sub && sub.options && sub.options.applicationServerKey && b64u(sub.options.applicationServerKey) !== K.pub) { await sub.unsubscribe(); sub = null; }
+      if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: u8(K.pub)});
+      const sj = sub.toJSON();
+      for (const app of ['Aktien', 'Krypto']) { if (!NC[app]) await nLoad(app); if (!NC[app]) continue;
+        await nSave(app, o => ({push: 1, vpub: K.pub, subs: (o.subs || []).filter(s => s.endpoint !== sj.endpoint).concat([sj]).slice(-3)})); }
+      pushMsg = 'Handy angemeldet ✓ – jetzt noch einmal das Secret VAPID_PRIVATE anlegen (siehe unten).'; LP('ops_push', '1');
+    } catch (e) { pushMsg = String(e.message || e).slice(0, 160); }
+    paint(); }
+  // Steuerdateien: nur die Zeile für das Secret VAPID_PRIVATE ergänzen – alles andere (z. B. FRED_KEY) bleibt, wie es ist
+  let ymlMsg = '';
+  async function ymlPatch(){ ymlMsg = 'prüfe …'; paint(); const out = [];
+    for (const app of ['Aktien', 'Krypto']) { const repo = REPOS[app], path = '.github/workflows/update.yml';
+      try { const j = await gh(`/repos/${OW}/${repo}/contents/${path}`), y = ub64(j.content);
+        if (y.includes('secrets.VAPID_PRIVATE')) { out.push(app + ': schon drin ✓'); continue; }
+        const n = y.replace(/^(\s*)TELEGRAM_TOKEN: \$\{\{ secrets\.TELEGRAM_TOKEN \}\}[ \t]*$/gm, (m, ind) => m + '\n' + ind + 'VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}');
+        if (n === y) { out.push(app + ': Stelle nicht gefunden – bitte Claude Bescheid geben'); continue; }
+        await gh(`/repos/${OW}/${repo}/contents/${path}`, {method: 'PUT', body: {message: 'Steuerdatei: Secret VAPID_PRIVATE für App-Benachrichtigungen', content: b64(n), sha: j.sha}});
+        out.push(app + ': ergänzt ✓ (startet einen Lauf)'); }
+      catch (e) { out.push(app + ': ' + errTxt(e)); } }
+    ymlMsg = out.join(' · '); paint(); }
+  async function pushTest(){ try { const reg = await navigator.serviceWorker.getRegistration('/'); if (!reg) throw new Error('erst einrichten');
+      await reg.showNotification('Test', {body: 'So sieht eine App-Benachrichtigung aus.', icon: '/icon-192.png'}); pushMsg = 'Testmeldung gezeigt (nur auf diesem Handy, ohne GitHub).'; }
+    catch (e) { pushMsg = String(e.message || e).slice(0, 120); } paint(); }
+
+  // ---------- Darstellung
+  let showKey = false, tokMsg = '';
+  function jobRow(j){ const s = ST[j.st] || ['', '']; const age = Math.round((Date.now() - (j.te || j.t)) / 60000);
+    return `<div class="orow"><div class="grow"><b>${E(j.app)}</b> · ${E(j.what)}<small>${new Date(j.t).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}${j.msg ? ' · ' + E(j.msg) : ''}${j.url ? ` · <a href="${E(j.url)}" target="_blank" rel="noopener">Lauf ansehen</a>` : ''}</small></div><span class="ost ${s[1]}">${s[0]}</span></div>`; }
+  function html(){ const has = !!tok(), J = jobs().slice().reverse(), K = JSON.parse(LG('ops_vapid') || 'null');
+    const up = `<h2>Update einspielen</h2><div class="card ops">
+      ${has ? `<p class="note" style="margin-top:0">Neue Dateien von Claude hier auswählen – auch mehrere auf einmal. Die App erkennt an der ersten Zeile, wohin jede Datei gehört, und lädt nur neuere Versionen hoch.</p>
+        <div class="obar"><label class="obtn pri">Dateien auswählen<input type="file" multiple data-opsfile style="display:none"></label></div>
+        ${pick.length ? pick.map(p => `<div class="orow"><div class="grow"><b>${E(p.app || p.name)}</b>${p.what ? ' · ' + E(p.what) : ''}<small>${E(p.name)}</small></div><span class="ost ${p.bad || p.err || (p.cur && p.v <= p.cur) ? 'bad' : p.go ? 'ok' : ''}">${E(p.bad || p.chk || '')}</span></div>`).join('')
+          + `<div class="obar"><button class="obtn pri" data-opsgo ${pick.some(p => p.go) ? '' : 'disabled'}>Hochladen (${pick.filter(p => p.go).length})</button><button class="obtn" data-opsclr>Abbrechen</button></div>` : ''}
+        ${J.length ? `<div class="ohd">Stand</div>${J.slice(0, 6).map(jobRow).join('')}<div class="obar"><button class="obtn" data-opsjc>Liste leeren</button></div>` : ''}`
+      : `<p class="note" style="margin-top:0">Dafür braucht die App einmal einen eigenen GitHub-Schlüssel („Fine-grained token“). Er bleibt nur in diesem Browser.</p>`}
+      <div class="ohd">GitHub-Schlüssel</div>
+      ${has ? `<div class="orow"><div class="grow">Schlüssel gespeichert<small>gilt in allen drei Apps · ${E(tokMsg)}</small></div><button class="obtn" data-opschk>Prüfen</button><button class="obtn" data-opsdel>Löschen</button></div>`
+        : `<input class="otk" type="password" autocomplete="off" placeholder="github_pat_…" data-opstok><div class="obar"><button class="obtn pri" data-opssave>Speichern</button></div>${tokMsg ? `<p class="note">${E(tokMsg)}</p>` : ''}
+          <p class="note">So bekommst du ihn: github.com → Profilbild → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Ablauf z. B. 90 Tage. Repository access: „Only select repositories“ → ${E(REPOS.Finanzen)}, Aktien-Dashboard, Krypto-Dashboard. Permissions: Contents „Read and write“, Actions „Read-only“, Workflows „Read and write“. Den Schlüssel nur hier eintragen – nie in einen Chat.</p>`}
+    </div>`;
+    const sec = app => { const c = NC[app]; if (!c) return `<div class="ohd">${app}</div><p class="note">${E(NS[app] || 'lädt …')}</p>`;
+      return `<div class="ohd">${app}</div>${vwTog(`data-ont="${app}|tg"`, nGet(app, 'tg'), 'Telegram')}${vwTog(`data-ont="${app}|push"`, nGet(app, 'push'), 'App-Benachrichtigung', c.subs && c.subs.length ? c.subs.length + ' Gerät(e) angemeldet' : 'noch kein Handy angemeldet')}
+        ${NT[app].map(([k, l]) => vwTog(`data-ont="${app}|${k}"`, nGet(app, k), l)).join('')}
+        <div class="obar"><button class="obtn${c._dirty ? ' pri' : ''}" data-onsave="${app}">Speichern</button></div>${NS[app] ? `<p class="note">${E(NS[app])}</p>` : ''}`; };
+    const no = `<h2>Benachrichtigungen</h2><div class="card ops">
+      ${!has ? '<p class="note" style="margin-top:0">Erst oben unter „Update einspielen“ den GitHub-Schlüssel eintragen – die Einstellungen liegen im jeweiligen Repo (Datei notify.json, ohne Beträge).</p>'
+        : `<p class="note" style="margin-top:0">Gilt für beide Sparten, egal in welcher App du es änderst. Die Meldungen verschickt der GitHub-Lauf, deshalb gilt eine Änderung ab dem nächsten Lauf.</p>${sec('Aktien')}${sec('Krypto')}
+        <div class="ohd">App-Benachrichtigungen auf diesem Handy</div>
+        <div class="obar"><button class="obtn pri" data-opush>${LG('ops_push') ? 'Erneut anmelden' : 'Einrichten'}</button><button class="obtn" data-optest>Test</button></div>${pushMsg ? `<p class="note">${E(pushMsg)}</p>` : ''}
+        ${K ? `<p class="note">Einmalig nötig: In <b>beiden</b> Repos (Aktien-Dashboard und Krypto-Dashboard) unter Settings → Secrets and variables → Actions → New repository secret den Namen <b>VAPID_PRIVATE</b> anlegen und diesen Wert einfügen:</p>
+          <div class="obar"><button class="obtn" data-opkey>${showKey ? 'Verbergen' : 'Wert zeigen'}</button><button class="obtn" data-opcopy>Kopieren</button></div>${showKey ? `<p class="note" style="word-break:break-all;font-family:monospace">${E(K.d)}</p>` : ''}
+          <p class="note">Danach einmal die Steuerdateien ergänzen – die App fügt nur die Zeile für dieses Secret ein, sonst ändert sich nichts:</p>
+          <div class="obar"><button class="obtn" data-opyml>Steuerdateien ergänzen</button></div>${ymlMsg ? `<p class="note">${E(ymlMsg)}</p>` : ''}
+          <p class="note">Android kann App-Benachrichtigungen im Stromsparmodus verzögern – Telegram läuft deshalb vorerst parallel weiter.</p>` : ''}`}
+    </div>`;
+    return `<div id="opsbox">${up}${no}</div>`; }
+  function paint(){ const b = document.getElementById('opsbox'); if (b) { const y = window.scrollY; b.outerHTML = html(); window.scrollTo(0, y);
+      if (tok()) ['Aktien', 'Krypto'].forEach(a => { if (!NC[a] && NS[a] == null) setTimeout(() => nLoad(a), 0); }); } pill(); }
+  function pill(){ let p = document.getElementById('opsPill'); const act = jobs().filter(j => j.st === 'up' || j.st === 'pushed' || j.st === 'run'), rec = jobs().filter(j => (j.st === 'ok' || j.st === 'bad') && Date.now() - (j.te || j.t) < 3 * 60e3);
+    if (!p) { p = document.createElement('div'); p.id = 'opsPill'; document.body.appendChild(p); }
+    if (act.length) { p.textContent = `⏳ Update: ${act.map(j => j.app + ' ' + (ST[j.st] || [''])[0]).join(' · ')}`; p.className = 'on'; }
+    else if (rec.length) { p.textContent = rec.map(j => `${j.st === 'ok' ? '✅' : '❌'} ${j.app} ${j.st === 'ok' ? 'fertig' : 'Fehler'}`).join(' · '); p.className = 'on'; }
+    else p.className = ''; }
+  window.OPS_HTML = () => { setTimeout(() => { if (tok()) { ['Aktien', 'Krypto'].forEach(a => { if (!NC[a] && !NS[a]) nLoad(a); }); poll(); } }, 0); return html(); };
+
+  document.addEventListener('change', e => { const t = e.target; if (t && t.matches && t.matches('[data-opsfile]') && t.files && t.files.length) onFiles([...t.files]); });
+  document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-opsgo],[data-opsclr],[data-opsjc],[data-opssave],[data-opsdel],[data-opschk],[data-ont],[data-onsave],[data-opush],[data-optest],[data-opkey],[data-opcopy],[data-opyml]'); if (!t || !t.closest('.ops')) return;
+    const d = t.dataset;
+    if (d.opsgo != null) upload();
+    else if (d.opsclr != null) { pick = []; paint(); }
+    else if (d.opsjc != null) { saveJobs(jobs().filter(j => j.st === 'up' || j.st === 'pushed' || j.st === 'run')); }
+    else if (d.opssave != null) { const v = (document.querySelector('[data-opstok]') || {}).value || ''; if (!/^(github_pat_|ghp_)/.test(v.trim())) { tokMsg = 'Das sieht nicht wie ein GitHub-Schlüssel aus (beginnt mit „github_pat_“).'; paint(); return; }
+      LP('gh_tok', v.trim()); tokMsg = 'gespeichert – prüfe …'; paint(); check(); }
+    else if (d.opsdel != null) { if (confirm('GitHub-Schlüssel aus diesem Browser löschen?')) { LP('gh_tok', null); tokMsg = 'gelöscht'; paint(); } }
+    else if (d.opschk != null) check();
+    else if (d.ont) { const [app, k] = d.ont.split('|'); nSet(app, k, !nGet(app, k)); }
+    else if (d.onsave) nSave(d.onsave);
+    else if (d.opush != null) pushSetup();
+    else if (d.optest != null) pushTest();
+    else if (d.opyml != null) ymlPatch();
+    else if (d.opkey != null) { showKey = !showKey; paint(); }
+    else if (d.opcopy != null) { const K = JSON.parse(LG('ops_vapid') || 'null'); try { await navigator.clipboard.writeText(K.d); pushMsg = 'Wert kopiert – jetzt bei GitHub als Secret VAPID_PRIVATE einfügen.'; } catch (x) { showKey = true; pushMsg = 'Kopieren ging nicht – Wert wird angezeigt.'; } paint(); }
+  });
+  async function check(){ const ok = [];
+    for (const [a, r] of Object.entries(REPOS)) { try { const j = await gh(`/repos/${OW}/${r}`); ok.push(a + (j.permissions && j.permissions.push === false ? ' (nur lesen)' : ' ✓')); } catch (e) { ok.push(a + ' ✗'); } }
+    tokMsg = ok.join(' · '); paint(); }
+  setTimeout(() => { pill(); if (tok() && jobs().some(j => j.st === 'pushed' || j.st === 'run')) poll(); }, 800);
+})();
 </script><!--/GLOSS--><style>html.locked body>*:not(#lockov){visibility:hidden!important}</style><meta name="theme-color" content="#0b0c0f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -420,7 +634,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 32 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 33 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -673,7 +887,7 @@ function lockHtml(){ const S = window.HubLock, c = S && S.cfg();
     <div class="btnrow"><button class="chip on" data-lk="on">Einrichten</button></div>`; }
 document.addEventListener('change', e => { const x = e.target; if (!x.dataset || !x.dataset.rule) return; SET.rules = SET.rules || {}; const v = parseFloat(String(x.value).replace(',', '.')); if (v > 0) SET.rules[x.dataset.rule] = v; else delete SET.rules[x.dataset.rule]; setSave(); toast('Gespeichert'); });
 document.addEventListener('change', e => { const x = e.target; if (!x.id || !x.id.startsWith('st_')) return; SET.st = SET.st || {}; if (x.value) SET.st[x.id.slice(3)] = x.value; setSave(); toast('Gespeichert'); });
-function moreHtml(){ return `<h2>Bilder für Claude</h2><div class="card">${SHOT_BTN()}</div><h2>Notreserve</h2><div class="card"><p class="note" style="margin-top:0">Geld für den Notfall, an das du sonst nicht gehst. Wird im Balken rot gezeigt und von den Konten abgezogen.</p>
+function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für Claude</h2><div class="card">${SHOT_BTN()}</div><h2>Notreserve</h2><div class="card"><p class="note" style="margin-top:0">Geld für den Notfall, an das du sonst nicht gehst. Wird im Balken rot gezeigt und von den Konten abgezogen.</p>
       <label class="note">Betrag<span class="suf"><input class="inp" id="resV" type="number" inputmode="decimal" step="any" min="0" value="${+SET.res || ''}"><em>€</em></span></label><div class="btnrow"><button class="chip on" data-res="1">Speichern</button></div></div>
     <h2>Meine Regeln</h2><div class="card"><p class="note" style="margin-top:0">Grenzen für dein Vermögen ohne Notreserve. Die App rechnet laufend nach und warnt auf der Übersicht und bei der Aktie, wenn etwas darüber liegt. Leer = keine Regel.</p>
       ${[['stk', 'Einzelaktie höchstens', 'z. B. 5'], ['kr', 'Krypto insgesamt höchstens', 'z. B. 10'], ['sec', 'Ein Sektor höchstens', 'z. B. 20']].map(([k, l, ph]) => `<div class="strow"><b>${l}</b><span class="suf"><input class="inp" type="number" inputmode="decimal" min="0" max="100" step="any" data-rule="${k}" value="${(SET.rules || {})[k] ?? ''}" placeholder="${ph}" style="width:90px"> %</span></div>`).join('')}
@@ -686,7 +900,7 @@ function moreHtml(){ return `<h2>Bilder für Claude</h2><div class="card">${SHOT
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 32</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 33</p>`; }
 // v26: Seiten für „Bilder für Claude“
 window.SHOT_STEPS = () => [{nm: 'Übersicht', go: async () => { tab = 'home'; render(); }}, {nm: 'Mehr', go: async () => { tab = 'more'; render(); }}];
 window.SHOT_DONE = async () => { tab = 'more'; render(); };
