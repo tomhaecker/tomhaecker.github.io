@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 35 – 14.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 35"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 36 – 14.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 36"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -231,8 +231,11 @@ a#tv-attr-logo,.tv-lightweight-charts a[href*="tradingview"]{display:none!import
   window.vwBtn = (key, label, inner) => { const o = window.__VWO === key; return `<span class="vwrap"><button class="vbtn" data-vw="${key}" aria-expanded="${o}">${label} ▾</button><div class="vpan"${o ? '' : ' hidden'}>${inner}</div></span>`; };
   window.vwTog = (attr, on, label, sub) => `<div class="vrow tg" ${attr}><span>${label}${sub ? `<small>${sub}</small>` : ''}</span><i class="vsw${on ? ' on' : ''}"></i></div>`;
   window.vwRow = (label, html) => `<div class="vrow"><span>${label}</span>${html}</div>`;
+  document.addEventListener('pointerdown', e => { window.__VWDN = e.target.closest && e.target.closest('.vpan') ? Date.now() : 0; }, true);
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-vw]');
     if (b) { const p = b.parentNode.querySelector('.vpan'), op = p.hidden; document.querySelectorAll('.vpan').forEach(x => x.hidden = true); document.querySelectorAll('[data-vw]').forEach(x => x.setAttribute('aria-expanded', 'false')); p.hidden = !op; b.setAttribute('aria-expanded', String(op)); window.__VWO = op ? b.dataset.vw : null; return; }
+    // v45/118: nicht schließen, wenn der Finger in der Ansicht aufgesetzt hat (Ansicht wurde zwischendurch neu gezeichnet) oder das Ziel schon weg ist
+    if (!document.contains(e.target) || Date.now() - (window.__VWDN || 0) < 900) return;
     if (!(e.target.closest && e.target.closest('.vpan'))) { document.querySelectorAll('.vpan').forEach(x => x.hidden = true); document.querySelectorAll('[data-vw]').forEach(x => x.setAttribute('aria-expanded', 'false')); window.__VWO = null; } }, true);
   // Infozeile und Messen. S = [{nm, col, d: [[Tag, Wert], …]}], die erste Linie ist die Hauptlinie
   window.gMeasure = function(el, ch, o){ if (!el || !ch || !o || !o.S) return null; const S = o.S.filter(x => x && x.d && x.d.length), M = S[0]; if (!M) return null;
@@ -310,7 +313,10 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
     el.querySelectorAll('input').forEach(i => { const ty = (i.type || '').toLowerCase(); if (!(ty === 'number' || /decimal|numeric/.test(i.inputMode || '') || (ty === 'text' && /\d{3}/.test(i.value)))) return; if (!i.value) return; const v = i.value; i.type = 'text'; i.value = '••••'; undo.push(() => { i.type = ty; i.value = v; }); });
     if (ex) { document.documentElement.classList.add('shotwide');
       // v40: Eltern der Tabellen dürfen nichts abschneiden – „overflow-x: visible“ allein reicht nicht, wenn oben/unten „hidden“ steht (Apple „Meine Transaktionen“)
-      el.querySelectorAll('table').forEach(tb => { if (!tb.getClientRects().length) return; for (let n = tb.parentElement; n && n !== el.parentElement; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || cs.maxWidth !== 'none') { const o0 = n.style.overflow, m0 = n.style.maxWidth; n.style.setProperty('overflow', 'visible', 'important'); n.style.setProperty('max-width', 'none', 'important'); undo.push(() => { n.style.overflow = o0; n.style.maxWidth = m0; }); } } }); }
+      el.querySelectorAll('table').forEach(tb => { if (!tb.getClientRects().length) return; for (let n = tb.parentElement; n && n !== el.parentElement; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || cs.maxWidth !== 'none') { const o0 = n.style.overflow, m0 = n.style.maxWidth, h0 = n.style.maxHeight, hh = n.style.height; n.style.setProperty('overflow', 'visible', 'important'); n.style.setProperty('max-width', 'none', 'important');
+        // v45/118: auch keine feste Höhe – sonst ragt die Tabelle über den Text darunter (Krypto „Meine Transaktionen“)
+        if (cs.maxHeight !== 'none') n.style.setProperty('max-height', 'none', 'important'); if (n.style.height || /px$/.test(cs.height) && n.scrollHeight > n.clientHeight + 2) n.style.setProperty('height', 'auto', 'important');
+        undo.push(() => { n.style.overflow = o0; n.style.maxWidth = m0; n.style.maxHeight = h0; n.style.height = hh; }); } } }); }
     try { await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     const H = full ? document.documentElement.scrollHeight : el.scrollHeight, W = (full ? document.documentElement.clientWidth : el.clientWidth) + Math.min(900, ex);
     const pr = Math.max(0.6, Math.min(1.5, 15000 / Math.max(1, H)));
@@ -325,7 +331,7 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
     const st = t => { const e = document.getElementById('shst'); if (e) e.textContent = t; }, out = [];
     try { await lib(); const steps = (window.SHOT_STEPS || (() => [{nm: 'Seite'}]))();
       for (let i = 0; i < steps.length; i++) { const s = steps[i]; st(`Bild ${i + 1} von ${steps.length}: ${s.nm} …`); ov.style.visibility = 'hidden';
-        try { if (s.go) await s.go(); await sleep(s.wait || 1600); window.scrollTo(0, 0); const el = (s.el && s.el()) || document.body; out.push({nm: s.nm, url: await snap(el)}); } catch (e) { out.push({nm: s.nm, err: String(e && (e.message || (e.type && 'Bild konnte nicht geladen werden: ' + ((e.target && e.target.src) || e.type).slice(0, 60))) || e).slice(0, 140)}); }
+        try { if (s.go) await s.go(); if (s.ready) { const t0 = Date.now(); await sleep(250); while (!s.ready() && Date.now() - t0 < (s.max || 20000)) await sleep(200); await sleep(150); } else await sleep(s.wait || 900);   /* v45/118: warten, bis der Inhalt da ist, statt fest 1,6 s */ window.scrollTo(0, 0); const el = (s.el && s.el()) || document.body; out.push({nm: s.nm, url: await snap(el)}); } catch (e) { out.push({nm: s.nm, err: String(e && (e.message || (e.type && 'Bild konnte nicht geladen werden: ' + ((e.target && e.target.src) || e.type).slice(0, 60))) || e).slice(0, 140)}); }
         ov.style.visibility = ''; }
       try { const s0 = (window.SHOT_DONE || (() => {})); await s0(); } catch (e) {}
     } catch (e) { out.push({nm: 'Start', err: String(e && e.message || e)}); }
@@ -396,7 +402,13 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
   let pick = [];   // ausgewählte Dateien, noch nicht hochgeladen
 
   async function onFiles(list){ pick = []; paint();
-    for (const f of list) { const im = f.name.match(/^(finanzen|aktien|krypto)-icon-(192|512|maskable-512)(?: ?\(\d+\))?\.png$/i);
+    for (const f of list) { let im = f.name.match(/^(finanzen|aktien|krypto)-icon-(192|512|maskable-512)(?: ?\(\d+\))?\.png$/i);
+      // v45/118: Bilder am Inhalt erkennen (PNG-Kennung und Größe), nicht am Namen – Handys benennen Dateien beim Auswählen oft um
+      if (!im) { try { const h = new Uint8Array(await f.slice(0, 32).arrayBuffer()); if (h[0] === 0x89 && h[1] === 0x50 && h[2] === 0x4E && h[3] === 0x47) { const w = (h[16] << 24 | h[17] << 16 | h[18] << 8 | h[19]) >>> 0, hh = (h[20] << 24 | h[21] << 16 | h[22] << 8 | h[23]) >>> 0;
+          const app = (f.name.match(/aktien|krypto|finanzen/i) || ['finanzen'])[0];
+          if (w === hh && (w === 192 || w === 512)) { let sz = String(w); if (w === 512) { let mask = /mask/i.test(f.name); if (!/mask|icon-512/i.test(f.name)) { try { const bm = await createImageBitmap(f), cv = document.createElement('canvas'); cv.width = cv.height = 8; const cx = cv.getContext('2d'); cx.drawImage(bm, 0, 0, 8, 8); mask = cx.getImageData(0, 0, 1, 1).data[3] > 200; } catch (e) {} } if (mask) sz = 'maskable-512'; }
+            im = [f.name, app, sz]; }
+          else { pick.push({name: f.name, bad: `Bild ${w}×${hh} – kein App-Symbol (192 oder 512)`}); continue; } } } catch (e) {} }
       if (im) { const app = im[1][0].toUpperCase() + im[1].slice(1).toLowerCase(), bin = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < bin.length; i += 0x8000) s += String.fromCharCode.apply(null, bin.subarray(i, i + 0x8000));
         pick.push({app, repo: REPOS[app], path: `${im[1].toLowerCase()}-icon-${im[2]}.png`, v: 0, what: 'App-Symbol ' + im[2], name: f.name, b64: btoa(s), cur: 0, chk: 'Bild', go: true, img: 1}); continue; }
       const txt = await f.text(), id = ident(txt);
@@ -497,7 +509,7 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
       catch (e) { out.push(app + ': ' + errTxt(e)); } }
     ymlMsg = out.join(' · '); paint(); }
   async function pushTest(){ try { const reg = await navigator.serviceWorker.getRegistration('/'); if (!reg) throw new Error('erst einrichten');
-      await reg.showNotification('Test', {body: 'So sieht eine App-Benachrichtigung aus.', icon: '/icon-192.png'}); pushMsg = 'Testmeldung gezeigt (nur auf diesem Handy, ohne GitHub).'; }
+      await reg.showNotification('Test', {body: 'So sieht eine App-Benachrichtigung aus.', icon: '/finanzen-icon-192.png'}); pushMsg = 'Testmeldung gezeigt (nur auf diesem Handy, ohne GitHub).'; }
     catch (e) { pushMsg = String(e.message || e).slice(0, 120); } paint(); }
 
   // ---------- Darstellung
@@ -507,7 +519,7 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
   function html(){ const has = !!tok(), J = jobs().slice().reverse(), K = JSON.parse(LG('ops_vapid') || 'null');
     const up = `<h2>Update einspielen</h2><div class="card ops">
       ${has ? `<p class="note" style="margin-top:0">Neue Dateien von Claude hier auswählen – auch mehrere auf einmal. Die App erkennt an der ersten Zeile, wohin jede Datei gehört, und lädt nur neuere Versionen hoch.</p>
-        <div class="obar"><label class="obtn pri">Dateien auswählen<input type="file" multiple data-opsfile style="display:none"></label></div>
+        <div class="obar"><label class="obtn pri">Dateien auswählen<input type="file" multiple data-opsfile accept=".py,.html,.js,.json,.webmanifest,.yml,.txt,.png,text/plain,application/octet-stream,application/json,text/html,image/png" style="display:none"></label></div>
         ${pick.length ? pick.map(p => `<div class="orow"><div class="grow"><b>${E(p.app || p.name)}</b>${p.what ? ' · ' + E(p.what) : ''}<small>${E(p.name)}</small></div><span class="ost ${p.bad || p.err || (p.cur && p.v <= p.cur) ? 'bad' : p.go ? 'ok' : ''}">${E(p.bad || p.chk || '')}</span></div>`).join('')
           + `<div class="obar"><button class="obtn pri" data-opsgo ${pick.some(p => p.go) ? '' : 'disabled'}>Hochladen (${pick.filter(p => p.go).length})</button><button class="obtn" data-opsclr>Abbrechen</button></div>` : ''}
         ${J.length ? `<div class="ohd">Stand</div>${J.slice(0, 6).map(jobRow).join('')}<div class="obar"><button class="obtn" data-opsjc>Liste leeren</button></div>` : ''}`
@@ -674,7 +686,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 35 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 36 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -948,7 +960,7 @@ function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 35</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 36</p>`; }
 // v26: Seiten für „Bilder für Claude“
 window.SHOT_STEPS = () => [{nm: 'Übersicht', go: async () => { tab = 'home'; render(); }}, {nm: 'Mehr', go: async () => { tab = 'more'; render(); }}];
 window.SHOT_DONE = async () => { tab = 'more'; render(); };

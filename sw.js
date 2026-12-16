@@ -1,10 +1,10 @@
-// Finanzen Service Worker – Version 1 – nur für App-Benachrichtigungen; speichert nichts zwischen und greift nicht in das Laden der Seiten ein
+// Finanzen Service Worker – Version 2 – nur für App-Benachrichtigungen; speichert nichts zwischen und greift nicht in das Laden der Seiten ein
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = {body: e.data ? e.data.text() : ''}; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Dashboard', {body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || undefined, data: {url: d.url || '/'}}));
+  e.waitUntil(self.registration.showNotification(d.title || 'Dashboard', {body: d.body || '', icon: '/finanzen-icon-192.png', tag: d.tag || undefined, data: {url: d.url || '/'}}));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
