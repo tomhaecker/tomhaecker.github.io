@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 33 – 14.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 33"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 34 – 14.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 34"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -484,11 +484,12 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
   async function ymlPatch(){ ymlMsg = 'prüfe …'; paint(); const out = [];
     for (const app of ['Aktien', 'Krypto']) { const repo = REPOS[app], path = '.github/workflows/update.yml';
       try { const j = await gh(`/repos/${OW}/${repo}/contents/${path}`), y = ub64(j.content);
-        if (y.includes('secrets.VAPID_PRIVATE')) { out.push(app + ': schon drin ✓'); continue; }
-        const n = y.replace(/^(\s*)TELEGRAM_TOKEN: \$\{\{ secrets\.TELEGRAM_TOKEN \}\}[ \t]*$/gm, (m, ind) => m + '\n' + ind + 'VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}');
-        if (n === y) { out.push(app + ': Stelle nicht gefunden – bitte Claude Bescheid geben'); continue; }
+        let n = y.includes('secrets.VAPID_PRIVATE') ? y : y.replace(/^(\s*)TELEGRAM_TOKEN: \$\{\{ secrets\.TELEGRAM_TOKEN \}\}[ \t]*$/gm, (m, ind) => m + '\n' + ind + 'VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}');
+        if (!n.includes('secrets.VAPID_PRIVATE')) { out.push(app + ': Stelle nicht gefunden – bitte Claude Bescheid geben'); continue; }
+        n = n.replace(/timeout-minutes:\s*(\d+)/, (m, x) => +x < 60 ? 'timeout-minutes: 60' : m);   // v43: Aktien-Lauf braucht inzwischen fast 30 Minuten
+        if (n === y) { out.push(app + ': schon aktuell ✓'); continue; }
         await gh(`/repos/${OW}/${repo}/contents/${path}`, {method: 'PUT', body: {message: 'Steuerdatei: Secret VAPID_PRIVATE für App-Benachrichtigungen', content: b64(n), sha: j.sha}});
-        out.push(app + ': ergänzt ✓ (startet einen Lauf)'); }
+        out.push(app + ': ergänzt ✓ (Secret-Zeile, Zeitlimit 60 Min. – startet einen Lauf)'); }
       catch (e) { out.push(app + ': ' + errTxt(e)); } }
     ymlMsg = out.join(' · '); paint(); }
   async function pushTest(){ try { const reg = await navigator.serviceWorker.getRegistration('/'); if (!reg) throw new Error('erst einrichten');
@@ -523,13 +524,13 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
         <div class="obar"><button class="obtn pri" data-opush>${LG('ops_push') ? 'Erneut anmelden' : 'Einrichten'}</button><button class="obtn" data-optest>Test</button></div>${pushMsg ? `<p class="note">${E(pushMsg)}</p>` : ''}
         ${K ? `<p class="note">Einmalig nötig: In <b>beiden</b> Repos (Aktien-Dashboard und Krypto-Dashboard) unter Settings → Secrets and variables → Actions → New repository secret den Namen <b>VAPID_PRIVATE</b> anlegen und diesen Wert einfügen:</p>
           <div class="obar"><button class="obtn" data-opkey>${showKey ? 'Verbergen' : 'Wert zeigen'}</button><button class="obtn" data-opcopy>Kopieren</button></div>${showKey ? `<p class="note" style="word-break:break-all;font-family:monospace">${E(K.d)}</p>` : ''}
-          <p class="note">Danach einmal die Steuerdateien ergänzen – die App fügt nur die Zeile für dieses Secret ein, sonst ändert sich nichts:</p>
+          <p class="note">Danach einmal die Steuerdateien ergänzen – die App fügt nur die Zeile für dieses Secret ein und setzt das Zeitlimit auf 60 Minuten, sonst ändert sich nichts:</p>
           <div class="obar"><button class="obtn" data-opyml>Steuerdateien ergänzen</button></div>${ymlMsg ? `<p class="note">${E(ymlMsg)}</p>` : ''}
           <p class="note">Android kann App-Benachrichtigungen im Stromsparmodus verzögern – Telegram läuft deshalb vorerst parallel weiter.</p>` : ''}`}
     </div>`;
     return `<div id="opsbox">${up}${no}</div>`; }
   function paint(){ const b = document.getElementById('opsbox'); if (b) { const y = window.scrollY; b.outerHTML = html(); window.scrollTo(0, y);
-      if (tok()) ['Aktien', 'Krypto'].forEach(a => { if (!NC[a] && NS[a] == null) setTimeout(() => nLoad(a), 0); }); } pill(); }
+      if (tok()) ['Aktien', 'Krypto'].forEach(a => { if (!NC[a] && NS[a] == null) setTimeout(() => nLoad(a), 0); }); if (window.MORE_RE) window.MORE_RE(); } pill(); }
   function pill(){ let p = document.getElementById('opsPill'); const act = jobs().filter(j => j.st === 'up' || j.st === 'pushed' || j.st === 'run'), rec = jobs().filter(j => (j.st === 'ok' || j.st === 'bad') && Date.now() - (j.te || j.t) < 3 * 60e3);
     if (!p) { p = document.createElement('div'); p.id = 'opsPill'; document.body.appendChild(p); }
     if (act.length) { p.textContent = `⏳ Update: ${act.map(j => j.app + ' ' + (ST[j.st] || [''])[0]).join(' · ')}`; p.className = 'on'; }
@@ -559,6 +560,35 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
     for (const [a, r] of Object.entries(REPOS)) { try { const j = await gh(`/repos/${OW}/${r}`); ok.push(a + (j.permissions && j.permissions.push === false ? ' (nur lesen)' : ' ✓')); } catch (e) { ok.push(a + ' ✗'); } }
     tokMsg = ok.join(' · '); paint(); }
   setTimeout(() => { pill(); if (tok() && jobs().some(j => j.st === 'pushed' || j.st === 'run')) poll(); }, 800);
+})();
+</script><script>
+/* v43/v116/v34: „Mehr“ als kurze Liste – jeder Punkt öffnet seine eigene Seite (alle drei Apps gleich). Bei „Bilder für Claude“ bleibt alles aufgeklappt. */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = `.mhid{display:none!important}.mmenu{margin:4px 0 10px}.mmenu .mi{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;background:var(--card,#15181f);border:0;border-bottom:1px solid rgba(255,255,255,.06);color:var(--txt,#e6e9ef);font:inherit;font-size:15px;font-weight:650;padding:15px 16px;text-align:left;cursor:pointer}
+.mmenu .mi:first-child{border-radius:16px 16px 0 0}.mmenu .mi:last-child{border-radius:0 0 16px 16px;border-bottom:0}.mmenu .mi:only-child{border-radius:16px}.mmenu .mi::after{content:'›';color:var(--mut,#8b919c);font-size:20px;font-weight:400;margin-left:10px}
+.mback{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--acc,#60a5fa);font:inherit;font-size:15px;font-weight:700;padding:6px 2px 2px;cursor:pointer}`;
+  document.head.appendChild(css);
+  const SS = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } };
+  const title = el => (el.textContent || '').replace(/\s+/g, ' ').replace(/\s*i$/, '').trim();
+  let last = null;
+  // Abschnitte aus Überschriften: jede h2 samt allem bis zur nächsten h2 auf derselben Ebene
+  window.MORE_H2 = root => { const out = [];
+    root.querySelectorAll('h2').forEach(h => { if (h.closest('.mmenu')) return; const els = [h]; for (let n = h.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) els.push(n); out.push({t: title(h), els}); });
+    return out; };
+  // host: wo die Liste hinkommt · secs: [{t, els}] · key: je App eigener Merker
+  window.MORE_MENU = (host, secs, key) => { last = [host, secs, key]; if (!host) return;
+    const all = secs.flatMap(s => s.els); all.forEach(e => e.classList.remove('mhid'));
+    let menu = host.querySelector(':scope > .mmenu'); if (!menu) { menu = document.createElement('div'); menu.className = 'mmenu'; host.prepend(menu); }
+    if (SS('shots') === '1' || !secs.length) { menu.innerHTML = ''; return; }
+    const sel = SS('more_' + key), cur = secs.find(s => s.t === sel);
+    if (cur) { menu.innerHTML = `<button class="mback" data-mback="${key}">‹ Mehr</button>`; secs.forEach(s => { if (s !== cur) s.els.forEach(e => e.classList.add('mhid')); });
+      cur.els.forEach(e => { const d = e.matches('details') ? e : e.querySelector(':scope > details'); if (d && !d.open) d.open = true; }); }
+    else { menu.innerHTML = secs.map(s => `<button class="mi" data-mopen="${key}" data-mt="${s.t.replace(/"/g, '&quot;')}">${s.t}</button>`).join(''); all.forEach(e => e.classList.add('mhid')); } };
+  window.MORE_RE = () => { if (last && typeof window.MORE_REBUILD === 'function') window.MORE_REBUILD(); else if (last) window.MORE_MENU(...last); };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mopen],[data-mback]'); if (!b) return;
+    if (b.dataset.mopen) SS('more_' + b.dataset.mopen, b.dataset.mt); else SS('more_' + b.dataset.mback, null);
+    window.MORE_RE(); window.scrollTo(0, 0); const ov = b.closest('.ov,#detail,.detail'); if (ov) ov.scrollTop = 0; });
 })();
 </script><!--/GLOSS--><style>html.locked body>*:not(#lockov){visibility:hidden!important}</style><meta name="theme-color" content="#0b0c0f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -634,7 +664,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 33 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 34 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -900,12 +930,13 @@ function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 33</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 34</p>`; }
 // v26: Seiten für „Bilder für Claude“
 window.SHOT_STEPS = () => [{nm: 'Übersicht', go: async () => { tab = 'home'; render(); }}, {nm: 'Mehr', go: async () => { tab = 'more'; render(); }}];
 window.SHOT_DONE = async () => { tab = 'more'; render(); };
 function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'acc' && b.dataset.tab === 'home'))); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
-  $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main')); if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
+  $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main'));
+  if (window.MORE_MENU) { if (tab === 'home' || tab === 'acc' || tab === 'book') window.MORE_REBUILD = null; else { window.MORE_REBUILD = () => MORE_MENU($('main'), MORE_H2($('main')), 'hub'); MORE_REBUILD(); } } if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
 function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return null; const cs = getComputedStyle(document.documentElement);
   return L.createChart(el, {autoSize: true, layout: {background: {type: 'solid', color: 'transparent'}, textColor: cs.getPropertyValue('--mut').trim(), fontSize: 11}, grid: {vertLines: {visible: false}, horzLines: {color: cs.getPropertyValue('--line').trim()}},
     rightPriceScale: {borderVisible: false}, timeScale: {borderVisible: false, fixLeftEdge: true, fixRightEdge: true}, handleScroll: false, handleScale: false, crosshair: {mode: 0, vertLine: {labelVisible: false}},
