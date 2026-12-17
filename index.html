@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 41 – 14.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 41"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 42 – 14.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 42"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -711,7 +711,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 41 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 42 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -986,7 +986,7 @@ function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 41</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 42</p>`; }
 // v26: Seiten für „Bilder für Claude“
 window.SHOT_STEPS = () => [{nm: 'Übersicht', go: async () => { tab = 'home'; render(); }}, {nm: 'Mehr', go: async () => { tab = 'more'; render(); }}];
 window.SHOT_DONE = async () => { tab = 'more'; render(); };
@@ -1005,7 +1005,19 @@ function taxLots(){ const out = [], real = {}, TXA = J('ak_tx', {}) || {}, PA = 
   for (const [id, L] of Object.entries(PA)) { const r = AK.rows.find(x => x.id === id); if (!r) continue; const tf = r.art === 'A' ? 1 : (r.tf || 1), pot = r.art === 'A' ? 'A' : 'S', G = {};
     (L || []).forEach(t => { if (t.ref && TXA[id]) return; if (!(t.n > 0)) return; const bank = t.pv || 'eigene Eingabe', f = spF(r, t.d); (G[bank] = G[bank] || []).push({u: t.n * f, pu: t.p / f, d: t.d || ''}); });
     Object.entries(G).forEach(([bank, lots]) => { lots.sort((a, b) => String(a.d).localeCompare(String(b.d))); out.push({id, r, bank, tf, pot, lots}); }); }
+  // v42: Krypto-ETPs sind steuerlich Wertpapiere (Abgeltungsteuer, keine Jahresfrist) – hier bei ihrer Bank mitrechnen
+  if (KR) { const fx = KR.fx || 1; Object.entries(J('pos', {}) || {}).forEach(([sym, L]) => { const m = KR.coins.find(x => x.s === sym); if (!m) return; const G = {};
+    (L || []).forEach(e => { if (e.ty !== 'etp' || !(e.p > 0)) return; const r0 = krVal(e, m.p, fx); if (!(r0.c > 0)) return; const bank = e.pv || 'Scalable'; (G[bank] = G[bank] || []).push({u: r0.c, pu: 1, d: e.d || '', k: r0.v / r0.c}); });
+    Object.entries(G).forEach(([bank, lots]) => { lots.sort((a, b) => String(a.d).localeCompare(String(b.d))); const u = lots.reduce((s, l) => s + l.u, 0), v = lots.reduce((s, l) => s + l.u * l.k, 0);
+      // ETP-Stücke als „1 € Einstand je Einheit“, Kurs = Wert ÷ Einstand (Durchschnitt) – Stückzahl im Rechner deshalb in € Einstand
+      out.push({id: 'etp:' + sym, r: {n: sym + '-ETP', art: 'E', tf: 1, p: u ? v / u : 1}, bank, tf: 1, pot: 'S', lots: lots.map(l => ({u: l.u, pu: 1, d: l.d})), etp: 1}); }); }); }
   return {out, real}; }
+// v42: schon verbraucht automatisch – Dividenden/Zinsen aus der Scalable-Datei (Aktien-App) und Zinsen der Konten dieser Bank (Finanzen)
+function taxUsedAuto(bank){ const y = TXYEAR(); let div = 0, zin = 0;
+  Object.values(J('ak_inc', {}) || {}).forEach(x => { if (!x || String(x[0]).slice(0, 4) !== y) return; if (!new RegExp(String(x[3] || 'Scalable').split(' ')[0], 'i').test(bank)) return; if (x[1] === 'z') zin += +x[2] || 0; else div += +x[2] || 0; });
+  const key = bank.split(' ')[0].toLowerCase(), y0 = dnum(y + '-01-01');
+  (typeof ACC !== 'undefined' ? ACC : []).forEach(a => { if (!String(a.n || '').toLowerCase().includes(key)) return; try { const E = []; accWalk(a, dnum(T0), null, E); E.forEach(e => { if (e.k === 'z' && e.d >= y0) zin += e.v; }); } catch (e) {} });
+  return {div, zin, sum: div + zin}; }
 // Verkauf von n Stück nach FIFO: Erlös, Einstand, Gewinn (steuerpflichtiger Anteil = Gewinn × Teilfreistellungs-Faktor)
 const fifoSell = (P, n) => { let need = n, c = 0, q = 0; for (const l of P.lots) { if (need <= 1e-9) break; const k = Math.min(l.u, need); c += k * l.pu; q += k; need -= k; } const v = q * P.r.p; return {q, v, c, g: v - c, tx: (v - c) * P.tf}; };
 const units = P => P.lots.reduce((s, l) => s + l.u, 0);
@@ -1016,21 +1028,22 @@ function sharesFor(P, target, sign){ const N = units(P); let lo = 0, hi = N; if 
 function taxHtml(){ if (!AK) return `<h2>Steuern</h2><div class="card note">Aktien-Daten werden geladen …</div>`;
   const C = TAXC(), rate = C.rate / 100, {out: PL, real} = taxLots(), banks = [...new Set(PL.map(p => p.bank).concat(Object.keys(real), Object.keys(C.banks)))].filter(Boolean);
   const B = b => { const o = C.banks[b] = C.banks[b] || {}; o.fb = o.fb ?? 0; o.used = o.used ?? 0; o.fee = o.fee ?? (/scalable/i.test(b) ? 0.99 : /trade ?republic/i.test(b) ? 1 : 1); return o; };
-  const nm = P => esc(P.r.n) + (P.r.art === 'A' ? '' : ' <small class="mut">(ETF' + (P.tf < 1 ? ', ' + Math.round((1 - P.tf) * 100) + ' % steuerfrei' : '') + ')</small>');
+  const nm = P => esc(P.r.n) + (P.etp ? ' <small class="mut">(Krypto-ETP – Menge in € Einstand)</small>' : P.r.art === 'A' ? '' : ' <small class="mut">(ETF' + (P.tf < 1 ? ', ' + Math.round((1 - P.tf) * 100) + ' % steuerfrei' : '') + ')</small>');
   const fbSum = banks.reduce((s, b) => s + (+B(b).fb || 0), 0), num = v => (Math.round(v * 100) / 100).toLocaleString('de-DE');
   let h = `<h2>Steuern ${TXYEAR()}</h2><div class="card"><p class="note" style="margin-top:0">Rechenhilfe für Aktien und ETFs (Abgeltungsteuer ${num(C.rate)} % inkl. Soli) und Krypto – keine Steuerberatung. Positionen nach FIFO (die zuerst gekauften Stücke gelten als zuerst verkauft). Gewinne und Verluste werden nur innerhalb derselben Bank automatisch verrechnet.</p>
     <div class="txset"><label>Steuersatz %<input class="inp" type="number" step="any" inputmode="decimal" data-txs="rate" value="${C.rate}"></label><label>Spread je Order %<input class="inp" type="number" step="any" inputmode="decimal" data-txs="spread" value="${C.spread}"></label></div>
     ${fbSum > 1000.5 ? '<p class="note"><span class="warn">⚠ Freistellungsaufträge zusammen über 1.000 €</span> – als Single höchstens 1.000 € über alle Banken.</p>' : ''}</div>`;
   // 1) Freibetrag je Bank
   h += `<h2>Freibetrag nutzen</h2>`;
-  banks.forEach(b => { const o = B(b), R = real[b] || {A: 0, S: 0}, base = R.S + Math.max(0, R.A) + (R.A < 0 ? 0 : 0), used = +o.used || 0;
+  banks.forEach(b => { const o = B(b), R = real[b] || {A: 0, S: 0}, base = R.S + Math.max(0, R.A), AU = taxUsedAuto(b), used = (+o.used || 0) + AU.sum;
     const left = (+o.fb || 0) - used - Math.max(0, base), capS = Math.max(0, left) + (base < 0 ? -base : 0), capA = capS + (R.A < 0 ? -R.A : 0), taxed = Math.max(0, base + used - (+o.fb || 0));
     const P = PL.filter(p => p.bank === b), cand = [];
     P.forEach(p => { const cap = p.pot === 'A' ? capA : capS; if (cap < 5) return; const n = sharesFor(p, cap, 1); if (!n) return; const s = fifoSell(p, n), cost = 2 * (+o.fee || 0) + s.v * C.spread / 100 * 2;
       const free = Math.min(s.tx, cap); if (free * rate <= cost) return; cand.push({p, n, s, cost, free, over: Math.max(0, s.tx - cap), eff: free / Math.max(1, s.v)}); });
     cand.sort((x, y) => y.eff - x.eff);
-    h += `<div class="card"><div class="bxh"><b>${esc(b)}</b></div><div class="txset"><label>Freistellungsauftrag €<input class="inp" type="number" step="any" inputmode="decimal" data-txb="${esc(b)}|fb" value="${o.fb}"></label><label>schon verbraucht € <small class="mut">(Zinsen, Dividenden …)</small><input class="inp" type="number" step="any" inputmode="decimal" data-txb="${esc(b)}|used" value="${o.used}"></label><label>Gebühr je Order €<input class="inp" type="number" step="any" inputmode="decimal" data-txb="${esc(b)}|fee" value="${o.fee}"></label></div>
+    h += `<div class="card"><div class="bxh"><b>${esc(b)}</b></div><div class="txset"><label>Freistellungsauftrag €<input class="inp" type="number" step="any" inputmode="decimal" data-txb="${esc(b)}|fb" value="${o.fb}"></label><label>zusätzlich verbraucht € <small class="mut">(was die App nicht kennt)</small><input class="inp" type="number" step="any" inputmode="decimal" data-txb="${esc(b)}|used" value="${o.used}"></label><label>Gebühr je Order €<input class="inp" type="number" step="any" inputmode="decimal" data-txb="${esc(b)}|fee" value="${o.fee}"></label></div>
       <div class="ql"><span>Realisiert ${TXYEAR()}${/scalable/i.test(b) ? ' (aus den eingelesenen Umsätzen)' : ''}</span><b>Aktien ${eur2(R.A)} · Sonstige ${eur2(R.S)}</b></div>
+      <div class="ql"><span>Dividenden und Zinsen ${TXYEAR()} <small class="mut">(automatisch${AU.sum ? '' : ' – noch keine gefunden'})</small></span><b>${eur2(AU.div)} + ${eur2(AU.zin)}</b></div>
       <div class="ql"><span>Noch steuerfrei realisierbar</span><b class="up">${eur2(capS)}${capA > capS + 0.5 ? ` <small class="mut">(bei Aktien ${eur2(capA)} – Aktienverluste)</small>` : ''}</b></div>
       ${taxed > 0.5 ? `<div class="ql"><span>Schon versteuert ${TXYEAR()}</span><b class="dn">${eur2(taxed)} → ${eur2(taxed * rate)} Steuer</b></div>` : ''}
       ${!(+o.fb) ? '<p class="note">Trag den Freistellungsauftrag dieser Bank ein, dann rechnet die App, wie viel Gewinn du noch steuerfrei mitnehmen kannst.</p>'
@@ -1047,7 +1060,7 @@ function taxHtml(){ if (!AK) return `<h2>Steuern</h2><div class="card note">Akti
   const RS = C.calc || {}; const opts = PL.map((p, i) => `<option value="${i}"${RS.i == i ? ' selected' : ''}>${esc(p.r.n)} · ${esc(p.bank)}</option>`).join('');
   h += `<h2>Verkaufsrechner</h2><div class="card"><p class="note" style="margin-top:0">Du willst Geld entnehmen? Wähle die Position und den Betrag – die App rechnet die Steuer und schlägt Verlierer derselben Bank vor, die du mitverkaufst (und zurückkaufst), damit weniger Steuer anfällt.</p>
     <div class="txset"><label>Position<select class="inp" data-txc="i"><option value="">– wählen –</option>${opts}</select></label><label>Betrag €<input class="inp" type="number" step="any" inputmode="decimal" data-txc="amt" value="${RS.amt || ''}"></label></div>`;
-  const P0 = PL[RS.i]; if (P0 && +RS.amt > 0) { const o = B(P0.bank), R = real[P0.bank] || {A: 0, S: 0}, base = R.S + Math.max(0, R.A), left = Math.max(0, (+o.fb || 0) - (+o.used || 0) - Math.max(0, base)) + (base < 0 ? -base : 0) + (P0.pot === 'A' && R.A < 0 ? -R.A : 0);
+  const P0 = PL[RS.i]; if (P0 && +RS.amt > 0) { const o = B(P0.bank), R = real[P0.bank] || {A: 0, S: 0}, base = R.S + Math.max(0, R.A), left = Math.max(0, (+o.fb || 0) - (+o.used || 0) - taxUsedAuto(P0.bank).sum - Math.max(0, base)) + (base < 0 ? -base : 0) + (P0.pot === 'A' && R.A < 0 ? -R.A : 0);
     const n = Math.min(units(P0), Math.ceil(+RS.amt / P0.r.p)), s = fifoSell(P0, n), over = Math.max(0, s.tx - left), tax = over * rate;
     h += `<div class="ql"><span>${num(n)} Stück verkaufen</span><b>${eur2(s.v)}</b></div><div class="ql"><span>Gewinn (steuerpflichtig)</span><b>${eur2(s.tx)}</b></div><div class="ql"><span>davon noch im Freibetrag</span><b class="up">${eur2(Math.min(left, Math.max(0, s.tx)))}</b></div><div class="ql"><span>Steuer</span><b class="${tax > 0 ? 'dn' : ''}">${eur2(tax)}</b></div>`;
     if (over > 1) { const los = []; PL.filter(p => p.bank === P0.bank && p !== P0).forEach(p => { if (P0.pot === 'S' && p.pot === 'A') return; const all = fifoSell(p, units(p)); if (all.tx >= -1) return; const m = sharesFor(p, Math.min(over, -all.tx), -1) || units(p), x = fifoSell(p, m); if (x.tx >= 0) return;
@@ -1059,10 +1072,16 @@ function taxHtml(){ if (!AK) return `<h2>Steuern</h2><div class="card note">Akti
   const KP = J('pos', {}) || {}, fx = (KR && KR.fx) || 1, now = dnum(T0), KL = [];
   if (KR) Object.entries(KP).forEach(([sym, L]) => { const m = KR.coins.find(x => x.s === sym); if (!m) return; (L || []).forEach(e => { if (!(e.p > 0) || e.ty === 'fut' || e.ty === 'etp' || !e.d) return; const r = krVal(e, m.p, fx), age = now - dnum(e.d); KL.push({sym, pv: e.pv || '', d: e.d, age, g: r.v - r.c, v: r.v}); }); });
   const young = KL.filter(x => x.age <= 365), gY = young.filter(x => x.g > 0).reduce((s, x) => s + x.g, 0), lY = young.filter(x => x.g < 0).reduce((s, x) => s + x.g, 0);
-  h += `<h2>Krypto</h2><div class="card"><p class="note" style="margin-top:0">Coins sind nach mehr als 1 Jahr Haltedauer steuerfrei. Darunter gilt eine <b>Freigrenze</b> von 1.000 € im Jahr für alle privaten Verkäufe zusammen – 1 € darüber und alles ist steuerpflichtig (persönlicher Steuersatz). Verluste aus demselben Jahr dürfen gegengerechnet werden. Krypto-ETPs zählen wie Wertpapiere (oben), Futures sind hier nicht dabei.</p>
+  h += `<h2>Krypto</h2><div class="card"><p class="note" style="margin-top:0">Coins sind nach mehr als 1 Jahr Haltedauer steuerfrei. Darunter gilt eine <b>Freigrenze</b> von 1.000 € im Jahr für alle privaten Verkäufe zusammen – 1 € darüber und alles ist steuerpflichtig (persönlicher Steuersatz). Verluste aus demselben Jahr dürfen gegengerechnet werden. Krypto-ETPs zählen wie Wertpapiere und stehen oben bei ihrer Bank.</p>
     <div class="ql"><span>Stücke unter 1 Jahr: Gewinn</span><b class="up">${eur2(gY)}</b></div><div class="ql"><span>Stücke unter 1 Jahr: Verlust</span><b class="dn">${eur2(lY)}</b></div>
     ${young.length ? `<table class="txt"><tr><th>Coin</th><th class="v">gekauft</th><th class="v">steuerfrei ab</th><th class="v">Gewinn</th></tr>${young.sort((a, b) => b.age - a.age).slice(0, 12).map(x => `<tr><td>${esc(x.sym)}${x.pv ? ' <small class="mut">' + esc(x.pv) + '</small>' : ''}</td><td class="v">${new Date(dnum(x.d) * 864e5).toLocaleDateString('de-DE')}</td><td class="v${x.age > 335 ? ' up' : ''}">${new Date((dnum(x.d) + 366) * 864e5).toLocaleDateString('de-DE')}${x.age > 335 ? ' ⏳' : ''}</td><td class="v ${x.g >= 0 ? 'up' : 'dn'}">${eur2(x.g)}</td></tr>`).join('')}</table>` : '<p class="note">Keine Coins unter 1 Jahr Haltedauer.</p>'}
     <p class="note"><span class="warn">⚠ Rückkauf startet die Jahresfrist neu:</span> Verkaufst du einen Coin und kaufst ihn zurück, gilt er ab dem Rückkauf als neu gekauft. Bei Stücken kurz vor einem Jahr (⏳) lieber warten. Verluste realisieren lohnt sich bei Krypto nur, wenn du im selben Jahr steuerpflichtige Krypto-Gewinne verkauft hast.</p></div>`;
+  // v42: Futures (Bitget) – Termingeschäfte; ausländische Börse zieht keine Steuer ab → selbst in der Steuererklärung angeben
+  { const fx = (KR && KR.fx) || 1, y = TXYEAR(); let ys = 0, n = 0, all = 0; (J('kimp', []) || []).forEach(x => { if (typeof x !== 'string' || !x.startsWith('bgr:')) return; const f = x.slice(4).split('|'), v = +f[3]; if (!isFinite(v)) return; all += v / fx;
+      let d = String(f[1] || ''); if (/^\d{10,13}$/.test(d)) d = new Date(+d < 1e12 ? +d * 1000 : +d).toISOString(); else if (/^\d{1,2}\.\d{1,2}\.\d{4}/.test(d)) d = d.replace(/^(\d{1,2})\.(\d{1,2})\.(\d{4}).*/, '$3'); if (d.slice(0, 4) === y) { ys += v / fx; n++; } });
+    const open = []; Object.entries(J('pos', {}) || {}).forEach(([sym, L]) => (L || []).forEach(e => { if (e.ty === 'fut' && e.p > 0) open.push(sym + ' ' + (e.side === 'short' ? 'Short' : 'Long') + ' ' + (e.lev || 1) + '×'); }));
+    h += `<h2>Futures</h2><div class="card"><div class="ql"><span>Realisiert ${y} (Bitget)</span><b class="${ys >= 0 ? 'up' : 'dn'}">${eur2(ys)}</b></div>${open.length ? `<div class="ql"><span>Offen</span><b>${esc(open.slice(0, 6).join(' · '))}</b></div>` : ''}
+      <p class="note">Futures gelten in der Regel als Termingeschäfte (Abgeltungsteuer). Bitget ist eine ausländische Börse und zieht keine Steuer ab – Gewinne und Verluste musst du selbst in der Steuererklärung angeben (Anlage KAP). Sie werden nicht automatisch mit deinen Bank-Depots verrechnet. Wie genau sie behandelt werden, am besten mit einem Steuerberater klären.</p></div>`; }
   return h; }
 document.addEventListener('change', e => { const x = e.target; if (!x.dataset) return; const C = TAXC(), v = parseFloat(String(x.value).replace(',', '.'));
   if (x.dataset.txs) { C[x.dataset.txs] = isFinite(v) ? v : C[x.dataset.txs]; }
@@ -1187,7 +1206,7 @@ document.addEventListener('click', async e => { const g = s => e.target.closest(
   if ((b = g('[data-rdel]'))) { const [i, d] = b.dataset.rdel.split(':'); ACC[+i].r = ACC[+i].r.filter(e => e[0] !== d); accSave(); await buildCurve(); render(); return; }
   if ((b = g('[data-rok]'))) { ACC[+b.dataset.rok].ok = T0; accSave(); render(); toast('Bestätigt'); return; }
   if ((b = g('[data-bk]'))) { if (b.dataset.bk === 'load') { $('fBk').click(); return; }
-    const o = {app: 'Mein Vermögen', at: new Date().toISOString(), data: {}}; ['hub_acc', 'hub_set', 'hub_hist', 'hub_paths', 'ak_pos', 'ak_imp', 'ak_tx', 'ak_favs', 'pos', 'ksig', 'kimp'].forEach(k => { const v = LS(k); if (v != null) o.data[k] = v; });
+    const o = {app: 'Mein Vermögen', at: new Date().toISOString(), data: {}}; ['hub_acc', 'hub_set', 'hub_hist', 'hub_paths', 'ak_pos', 'ak_imp', 'ak_tx', 'ak_inc', 'ak_favs', 'pos', 'ksig', 'kimp'].forEach(k => { const v = LS(k); if (v != null) o.data[k] = v; });
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], {type: 'application/json'})); a.download = `vermoegen-sicherung-${today()}.json`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('Sicherung gespeichert'); } });
 document.addEventListener('input', e => { const t = e.target;
   if (t.dataset.an != null) { ACC[+t.dataset.an].n = t.value; accSave(); }
