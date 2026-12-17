@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 42 – 14.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 42"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 43 – 14.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 43"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -711,7 +711,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 42 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 43 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -986,7 +986,7 @@ function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 42</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 43</p>`; }
 // v26: Seiten für „Bilder für Claude“
 window.SHOT_STEPS = () => [{nm: 'Übersicht', go: async () => { tab = 'home'; render(); }}, {nm: 'Mehr', go: async () => { tab = 'more'; render(); }}];
 window.SHOT_DONE = async () => { tab = 'more'; render(); };
@@ -1045,7 +1045,8 @@ function taxHtml(){ if (!AK) return `<h2>Steuern</h2><div class="card note">Akti
       <div class="ql"><span>Realisiert ${TXYEAR()}${/scalable/i.test(b) ? ' (aus den eingelesenen Umsätzen)' : ''}</span><b>Aktien ${eur2(R.A)} · Sonstige ${eur2(R.S)}</b></div>
       <div class="ql"><span>Dividenden und Zinsen ${TXYEAR()} <small class="mut">(automatisch${AU.sum ? '' : ' – noch keine gefunden'})</small></span><b>${eur2(AU.div)} + ${eur2(AU.zin)}</b></div>
       <div class="ql"><span>Noch steuerfrei realisierbar</span><b class="up">${eur2(capS)}${capA > capS + 0.5 ? ` <small class="mut">(bei Aktien ${eur2(capA)} – Aktienverluste)</small>` : ''}</b></div>
-      ${taxed > 0.5 ? `<div class="ql"><span>Schon versteuert ${TXYEAR()}</span><b class="dn">${eur2(taxed)} → ${eur2(taxed * rate)} Steuer</b></div>` : ''}
+      ${taxed > 0.5 ? `<div class="ql"><span>Gewinn ${TXYEAR()} über dem Freibetrag</span><b>${eur2(taxed)}</b></div><div class="ql"><span>darauf von der Bank einbehaltene Steuer <small class="mut">(geschätzt, ${num(C.rate)} %)</small></span><b class="dn">${eur2(taxed * rate)}</b></div>
+        <p class="note">Heißt: Dieses Jahr hast du bei ${esc(b)} ${eur2(taxed)} mehr Gewinn gemacht, als dein Freibetrag abdeckt. Darauf hat die Bank etwa ${eur2(taxed * rate)} Steuer abgezogen. Einen Teil davon kannst du dir noch bis 31.12. zurückholen, indem du Verlierer verkaufst und gleich zurückkaufst (siehe unten).</p>` : ''}
       ${!(+o.fb) ? '<p class="note">Trag den Freistellungsauftrag dieser Bank ein, dann rechnet die App, wie viel Gewinn du noch steuerfrei mitnehmen kannst.</p>'
         : cand.length ? `<p class="note">Bis 31.12. verkaufen und sofort zurückkaufen – der Gewinn ist dann steuerfrei eingesammelt, dein Einstandspreis steigt (spätere Steuer sinkt):</p><table class="txt"><tr><th>Wert</th><th class="v">Stück</th><th class="v">steuerfrei</th><th class="v">spart später</th></tr>${cand.slice(0, 4).map(x => `<tr><td>${nm(x.p)}</td><td class="v">${num(x.n)}</td><td class="v up">${eur2(x.free)}${x.over > 0.5 ? `<br><small class="dn">+${eur2(x.over)} steuerpfl.</small>` : ''}</td><td class="v">${eur2(x.free * rate)}<small class="mut">Kosten ${eur2(x.cost)}</small></td></tr>`).join('')}</table><p class="note">Eine Zeile reicht – jede Zeile allein schöpft den Rest aus. Erste Zeile = kleinster Umsatz.</p>`
         : capS < 5 ? '<p class="note">Freibetrag ist ausgeschöpft.</p>' : '<p class="note">Keine Position mit genug Gewinn bei dieser Bank.</p>'}`;
