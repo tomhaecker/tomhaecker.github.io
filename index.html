@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 40 – 14.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 40"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 41 – 14.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 41"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -463,7 +463,7 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
   // ---------- Benachrichtigungen
   const NT = {
     Aktien: [['fail', 'Lauf fehlgeschlagen', 1], ['ver', 'Update fertig (neue Version online)', 1], ['zbd', 'Depotwert oder Favorit in der Kaufzone', 1], ['crash', 'Crash-Barometer „hoch“, Trendbruch, Welt-ETF unter 10-Monats-Linie', 1],
-      ['lb', 'Kauf-Limit erreicht oder nah (Depot und Favoriten)', 1], ['ls', 'Verkaufs-Limit erreicht oder nah (nur Depot)', 1], ['zba', 'Andere Aktie in der Kaufzone', 0], ['zs', 'Aktie in der Verkaufszone', 0], ['n3', 'Alle 3 Kauf-Hürden erfüllt', 0], ['week', 'Wochenbericht', 0]],
+      ['lb', 'Kauf-Limit erreicht oder nah (Depot und Favoriten)', 1], ['ls', 'Verkaufs-Limit erreicht oder nah (nur Depot, vorerst nur zur Info)', 0], ['zba', 'Andere Aktie in der Kaufzone', 0], ['zs', 'Aktie in der Verkaufszone', 0], ['n3', 'Alle 3 Kauf-Hürden erfüllt', 0], ['week', 'Wochenbericht', 0]],
     Krypto: [['fail', 'Lauf fehlgeschlagen', 1], ['ver', 'Update fertig (neue Version online)', 1], ['sig', 'Bitcoin-Signal der Haupt-Strategie (Kauf, Verkauf, Stop, Nachkauf)', 1], ['week', 'Wochenbericht', 0]]};
   const NC = {}, NS = {};   // geladene Einstellungen je Sparte, Speicher-Status
   async function nLoad(app){ if (!tok()) return; NS[app] = 'lädt …'; paint();
@@ -636,7 +636,8 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
   // Wer „Mehr“ über die Leiste verlässt, landet beim nächsten Mal wieder auf der Liste
   window.MORE_LEAVE = key => { SS('more_' + key, null); };
 })();
-</script><!--/GLOSS--><style>html.locked body>*:not(#lockov){visibility:hidden!important}</style><meta name="theme-color" content="#0b0c0f">
+</script><!--/GLOSS--><style>html.locked body>*:not(#lockov){visibility:hidden!important}.ql{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}.ql:last-child{border-bottom:0}.ql b{text-align:right}table.txt{min-width:0!important;font-size:12px;table-layout:auto}table.txt td,table.txt th{padding:5px 4px;vertical-align:top}table.txt td:first-child{min-width:104px;max-width:150px}table.txt td.v,table.txt th.v{white-space:nowrap}table.txt small{display:block}.txset{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0}.txset label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}.txset .inp{width:100%}td.v,th.v{text-align:right;white-space:nowrap}
+</style><meta name="theme-color" content="#0b0c0f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="finanzen-icon-192.png"><link rel="apple-touch-icon" href="finanzen-icon-192.png">
 <style>
 :root,html[data-theme=light]{--bg:#f6f7f9;--card:#fff;--card2:#f0f2f5;--line:rgba(16,24,40,.07);--line2:rgba(16,24,40,.13);--txt:#0d1117;--mut:#6b7280;--up:#0e9f6e;--dn:#e5484d;--acc:#0f9d8a;--acc2:#e6f6f3;--shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05)}
@@ -710,11 +711,12 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 40 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 41 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
   <button data-tab="book" class="bookb"><span class="bplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Buchung</button>
+  <button data-tab="tax"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l6-6"/><circle cx="9.5" cy="8.5" r="1.2"/><circle cx="14.5" cy="13.5" r="1.2"/><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/></svg>Steuern</button>
   <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mehr</button>
 </nav>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
@@ -984,13 +986,93 @@ function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 40</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 41</p>`; }
 // v26: Seiten für „Bilder für Claude“
 window.SHOT_STEPS = () => [{nm: 'Übersicht', go: async () => { tab = 'home'; render(); }}, {nm: 'Mehr', go: async () => { tab = 'more'; render(); }}];
 window.SHOT_DONE = async () => { tab = 'more'; render(); };
+// ---------- v41: Steuern – Freibetrag je Bank nutzen, Verluste gegenrechnen, Verkaufsrechner, Krypto-Haltefrist (Rechenhilfe, keine Steuerberatung)
+const TAXC = () => { SET.tax = SET.tax || {}; const t = SET.tax; t.rate = t.rate ?? 26.375; t.banks = t.banks || {}; t.spread = t.spread ?? 0.1; return t; };
+const TXYEAR = () => T0.slice(0, 4);
+// offene Lots je Wertpapier nach FIFO (das Finanzamt rechnet „first in, first out“) – Scalable aus den eingelesenen Umsätzen, sonst eigene Eingaben
+function taxLots(){ const out = [], real = {}, TXA = J('ak_tx', {}) || {}, PA = J('ak_pos', {}) || {}; if (!AK) return {out, real};
+  const spF = (r, d) => { let f = 1; if (!r || !r.sp || !d) return f; const k = dnum(d); for (const [day, x] of r.sp) if (day > k) f *= x; return f; };
+  const addReal = (bank, pot, v) => { const R = real[bank] = real[bank] || {A: 0, S: 0}; R[pot] += v; };
+  for (const [id, L] of Object.entries(TXA)) { const r = AK.rows.find(x => x.id === id); if (!r) continue; const tf = r.art === 'A' ? 1 : (r.tf || 1), pot = r.art === 'A' ? 'A' : 'S', lots = [];
+    (L || []).slice().sort((a, b) => String(a[0]).localeCompare(String(b[0])) || b[1] - a[1]).forEach(x => { const f = spF(r, x[0]), u = x[1] * f, pu = x[2] / f;
+      if (u > 0) lots.push({u, pu, d: x[0]}); else { let need = -u, c = 0; while (need > 1e-9 && lots.length) { const l = lots[0], q = Math.min(l.u, need); c += q * l.pu; l.u -= q; need -= q; if (l.u <= 1e-9) lots.shift(); }
+        if (String(x[0]).slice(0, 4) === TXYEAR()) addReal('Scalable', pot, (-x[1] * x[2] - c) * tf); } });
+    if (lots.length) out.push({id, r, bank: 'Scalable', tf, pot, lots}); }
+  for (const [id, L] of Object.entries(PA)) { const r = AK.rows.find(x => x.id === id); if (!r) continue; const tf = r.art === 'A' ? 1 : (r.tf || 1), pot = r.art === 'A' ? 'A' : 'S', G = {};
+    (L || []).forEach(t => { if (t.ref && TXA[id]) return; if (!(t.n > 0)) return; const bank = t.pv || 'eigene Eingabe', f = spF(r, t.d); (G[bank] = G[bank] || []).push({u: t.n * f, pu: t.p / f, d: t.d || ''}); });
+    Object.entries(G).forEach(([bank, lots]) => { lots.sort((a, b) => String(a.d).localeCompare(String(b.d))); out.push({id, r, bank, tf, pot, lots}); }); }
+  return {out, real}; }
+// Verkauf von n Stück nach FIFO: Erlös, Einstand, Gewinn (steuerpflichtiger Anteil = Gewinn × Teilfreistellungs-Faktor)
+const fifoSell = (P, n) => { let need = n, c = 0, q = 0; for (const l of P.lots) { if (need <= 1e-9) break; const k = Math.min(l.u, need); c += k * l.pu; q += k; need -= k; } const v = q * P.r.p; return {q, v, c, g: v - c, tx: (v - c) * P.tf}; };
+const units = P => P.lots.reduce((s, l) => s + l.u, 0);
+// kleinste Stückzahl, deren steuerpflichtiger Gewinn den Zielbetrag erreicht (ohne ihn zu überschreiten, wenn möglich)
+function sharesFor(P, target, sign){ const N = units(P); let lo = 0, hi = N; if (sign * fifoSell(P, N).tx <= 0) return null;
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (sign * fifoSell(P, m).tx < target) lo = m; else hi = m; }
+  const whole = Math.floor(hi + 1e-9), n = sign * fifoSell(P, whole).tx <= target * 1.0001 ? whole : Math.max(0, whole - 1); return n > 0 ? n : (hi <= N ? Math.min(N, Math.ceil(hi)) : null); }
+function taxHtml(){ if (!AK) return `<h2>Steuern</h2><div class="card note">Aktien-Daten werden geladen …</div>`;
+  const C = TAXC(), rate = C.rate / 100, {out: PL, real} = taxLots(), banks = [...new Set(PL.map(p => p.bank).concat(Object.keys(real), Object.keys(C.banks)))].filter(Boolean);
+  const B = b => { const o = C.banks[b] = C.banks[b] || {}; o.fb = o.fb ?? 0; o.used = o.used ?? 0; o.fee = o.fee ?? (/scalable/i.test(b) ? 0.99 : /trade ?republic/i.test(b) ? 1 : 1); return o; };
+  const nm = P => esc(P.r.n) + (P.r.art === 'A' ? '' : ' <small class="mut">(ETF' + (P.tf < 1 ? ', ' + Math.round((1 - P.tf) * 100) + ' % steuerfrei' : '') + ')</small>');
+  const fbSum = banks.reduce((s, b) => s + (+B(b).fb || 0), 0), num = v => (Math.round(v * 100) / 100).toLocaleString('de-DE');
+  let h = `<h2>Steuern ${TXYEAR()}</h2><div class="card"><p class="note" style="margin-top:0">Rechenhilfe für Aktien und ETFs (Abgeltungsteuer ${num(C.rate)} % inkl. Soli) und Krypto – keine Steuerberatung. Positionen nach FIFO (die zuerst gekauften Stücke gelten als zuerst verkauft). Gewinne und Verluste werden nur innerhalb derselben Bank automatisch verrechnet.</p>
+    <div class="txset"><label>Steuersatz %<input class="inp" type="number" step="any" inputmode="decimal" data-txs="rate" value="${C.rate}"></label><label>Spread je Order %<input class="inp" type="number" step="any" inputmode="decimal" data-txs="spread" value="${C.spread}"></label></div>
+    ${fbSum > 1000.5 ? '<p class="note"><span class="warn">⚠ Freistellungsaufträge zusammen über 1.000 €</span> – als Single höchstens 1.000 € über alle Banken.</p>' : ''}</div>`;
+  // 1) Freibetrag je Bank
+  h += `<h2>Freibetrag nutzen</h2>`;
+  banks.forEach(b => { const o = B(b), R = real[b] || {A: 0, S: 0}, base = R.S + Math.max(0, R.A) + (R.A < 0 ? 0 : 0), used = +o.used || 0;
+    const left = (+o.fb || 0) - used - Math.max(0, base), capS = Math.max(0, left) + (base < 0 ? -base : 0), capA = capS + (R.A < 0 ? -R.A : 0), taxed = Math.max(0, base + used - (+o.fb || 0));
+    const P = PL.filter(p => p.bank === b), cand = [];
+    P.forEach(p => { const cap = p.pot === 'A' ? capA : capS; if (cap < 5) return; const n = sharesFor(p, cap, 1); if (!n) return; const s = fifoSell(p, n), cost = 2 * (+o.fee || 0) + s.v * C.spread / 100 * 2;
+      const free = Math.min(s.tx, cap); if (free * rate <= cost) return; cand.push({p, n, s, cost, free, over: Math.max(0, s.tx - cap), eff: free / Math.max(1, s.v)}); });
+    cand.sort((x, y) => y.eff - x.eff);
+    h += `<div class="card"><div class="bxh"><b>${esc(b)}</b></div><div class="txset"><label>Freistellungsauftrag €<input class="inp" type="number" step="any" inputmode="decimal" data-txb="${esc(b)}|fb" value="${o.fb}"></label><label>schon verbraucht € <small class="mut">(Zinsen, Dividenden …)</small><input class="inp" type="number" step="any" inputmode="decimal" data-txb="${esc(b)}|used" value="${o.used}"></label><label>Gebühr je Order €<input class="inp" type="number" step="any" inputmode="decimal" data-txb="${esc(b)}|fee" value="${o.fee}"></label></div>
+      <div class="ql"><span>Realisiert ${TXYEAR()}${/scalable/i.test(b) ? ' (aus den eingelesenen Umsätzen)' : ''}</span><b>Aktien ${eur2(R.A)} · Sonstige ${eur2(R.S)}</b></div>
+      <div class="ql"><span>Noch steuerfrei realisierbar</span><b class="up">${eur2(capS)}${capA > capS + 0.5 ? ` <small class="mut">(bei Aktien ${eur2(capA)} – Aktienverluste)</small>` : ''}</b></div>
+      ${taxed > 0.5 ? `<div class="ql"><span>Schon versteuert ${TXYEAR()}</span><b class="dn">${eur2(taxed)} → ${eur2(taxed * rate)} Steuer</b></div>` : ''}
+      ${!(+o.fb) ? '<p class="note">Trag den Freistellungsauftrag dieser Bank ein, dann rechnet die App, wie viel Gewinn du noch steuerfrei mitnehmen kannst.</p>'
+        : cand.length ? `<p class="note">Bis 31.12. verkaufen und sofort zurückkaufen – der Gewinn ist dann steuerfrei eingesammelt, dein Einstandspreis steigt (spätere Steuer sinkt):</p><table class="txt"><tr><th>Wert</th><th class="v">Stück</th><th class="v">steuerfrei</th><th class="v">spart später</th></tr>${cand.slice(0, 4).map(x => `<tr><td>${nm(x.p)}</td><td class="v">${num(x.n)}</td><td class="v up">${eur2(x.free)}${x.over > 0.5 ? `<br><small class="dn">+${eur2(x.over)} steuerpfl.</small>` : ''}</td><td class="v">${eur2(x.free * rate)}<small class="mut">Kosten ${eur2(x.cost)}</small></td></tr>`).join('')}</table><p class="note">Eine Zeile reicht – jede Zeile allein schöpft den Rest aus. Erste Zeile = kleinster Umsatz.</p>`
+        : capS < 5 ? '<p class="note">Freibetrag ist ausgeschöpft.</p>' : '<p class="note">Keine Position mit genug Gewinn bei dieser Bank.</p>'}`;
+    // 2) Verluste – nur sinnvoll, wenn schon Steuer bezahlt wurde
+    if (taxed > 0.5) { const los = []; P.forEach(p => { const all = fifoSell(p, units(p)); if (all.tx >= -1) return; const need = Math.min(-all.tx, taxed); const n = sharesFor(p, need, -1) || units(p); const s = fifoSell(p, n); if (s.tx >= 0) return;
+        if (p.pot === 'A' && R.A <= 0 && R.S <= 0) return; const back = Math.min(-s.tx, taxed) * rate, cost = 2 * (+o.fee || 0) + s.v * C.spread / 100 * 2; if (back <= cost) return; los.push({p, n, s, back, cost}); });
+      los.sort((x, y) => (y.back - y.cost) - (x.back - x.cost));
+      h += los.length ? `<p class="note"><b>Verluste gegenrechnen:</b> du hast ${TXYEAR()} schon Steuer gezahlt. Diese Verkäufe (mit sofortigem Rückkauf) holen sie zurück. Aktienverluste zählen nur gegen Aktiengewinne.</p><table class="txt"><tr><th>Wert</th><th class="v">Stück</th><th class="v">Verlust</th><th class="v">Steuer zurück</th></tr>${los.slice(0, 4).map(x => `<tr><td>${nm(x.p)}</td><td class="v">${num(x.n)}</td><td class="v dn">${eur2(x.s.tx)}</td><td class="v up">${eur2(x.back)}<small class="mut">Kosten ${eur2(x.cost)}</small></td></tr>`).join('')}</table>` : '<p class="note">Keine Verlust-Position, die sich zum Gegenrechnen lohnt.</p>'; }
+    h += `</div>`; });
+  if (!banks.length) h += `<div class="card note">Noch keine Aktien-Positionen – in der Aktien-App eintragen oder die Scalable-Datei einlesen.</div>`;
+  // 3) Verkaufsrechner: gewünschte Entnahme → Steuer, und welche Verlierer derselben Bank sie senken
+  const RS = C.calc || {}; const opts = PL.map((p, i) => `<option value="${i}"${RS.i == i ? ' selected' : ''}>${esc(p.r.n)} · ${esc(p.bank)}</option>`).join('');
+  h += `<h2>Verkaufsrechner</h2><div class="card"><p class="note" style="margin-top:0">Du willst Geld entnehmen? Wähle die Position und den Betrag – die App rechnet die Steuer und schlägt Verlierer derselben Bank vor, die du mitverkaufst (und zurückkaufst), damit weniger Steuer anfällt.</p>
+    <div class="txset"><label>Position<select class="inp" data-txc="i"><option value="">– wählen –</option>${opts}</select></label><label>Betrag €<input class="inp" type="number" step="any" inputmode="decimal" data-txc="amt" value="${RS.amt || ''}"></label></div>`;
+  const P0 = PL[RS.i]; if (P0 && +RS.amt > 0) { const o = B(P0.bank), R = real[P0.bank] || {A: 0, S: 0}, base = R.S + Math.max(0, R.A), left = Math.max(0, (+o.fb || 0) - (+o.used || 0) - Math.max(0, base)) + (base < 0 ? -base : 0) + (P0.pot === 'A' && R.A < 0 ? -R.A : 0);
+    const n = Math.min(units(P0), Math.ceil(+RS.amt / P0.r.p)), s = fifoSell(P0, n), over = Math.max(0, s.tx - left), tax = over * rate;
+    h += `<div class="ql"><span>${num(n)} Stück verkaufen</span><b>${eur2(s.v)}</b></div><div class="ql"><span>Gewinn (steuerpflichtig)</span><b>${eur2(s.tx)}</b></div><div class="ql"><span>davon noch im Freibetrag</span><b class="up">${eur2(Math.min(left, Math.max(0, s.tx)))}</b></div><div class="ql"><span>Steuer</span><b class="${tax > 0 ? 'dn' : ''}">${eur2(tax)}</b></div>`;
+    if (over > 1) { const los = []; PL.filter(p => p.bank === P0.bank && p !== P0).forEach(p => { if (P0.pot === 'S' && p.pot === 'A') return; const all = fifoSell(p, units(p)); if (all.tx >= -1) return; const m = sharesFor(p, Math.min(over, -all.tx), -1) || units(p), x = fifoSell(p, m); if (x.tx >= 0) return;
+        const save = Math.min(-x.tx, over) * rate, cost = 2 * (+o.fee || 0) + x.v * C.spread / 100 * 2; if (save > cost) los.push({p, n: m, x, save, cost}); });
+      los.sort((a, b) => (b.save - b.cost) - (a.save - a.cost));
+      h += los.length ? `<p class="note">Mitverkaufen (und zurückkaufen) senkt die Steuer:</p><table class="txt"><tr><th>Wert</th><th class="v">Stück</th><th class="v">Verlust</th><th class="v">spart</th></tr>${los.slice(0, 4).map(x => `<tr><td>${nm(x.p)}</td><td class="v">${num(x.n)}</td><td class="v dn">${eur2(x.x.tx)}</td><td class="v up">${eur2(x.save)}<small class="mut">Kosten ${eur2(x.cost)}</small></td></tr>`).join('')}</table><p class="note">Aktienverluste zählen nur gegen Aktiengewinne. Die gesparte Steuer ist meist nur verschoben: der zurückgekaufte Verlierer hat danach einen niedrigeren Einstand.</p>` : '<p class="note">Keine passenden Verlierer bei dieser Bank.</p>'; } }
+  h += `</div>`;
+  // 4) Krypto: Haltefrist 1 Jahr, Freigrenze 1.000 € (private Veräußerungsgeschäfte, persönlicher Steuersatz)
+  const KP = J('pos', {}) || {}, fx = (KR && KR.fx) || 1, now = dnum(T0), KL = [];
+  if (KR) Object.entries(KP).forEach(([sym, L]) => { const m = KR.coins.find(x => x.s === sym); if (!m) return; (L || []).forEach(e => { if (!(e.p > 0) || e.ty === 'fut' || e.ty === 'etp' || !e.d) return; const r = krVal(e, m.p, fx), age = now - dnum(e.d); KL.push({sym, pv: e.pv || '', d: e.d, age, g: r.v - r.c, v: r.v}); }); });
+  const young = KL.filter(x => x.age <= 365), gY = young.filter(x => x.g > 0).reduce((s, x) => s + x.g, 0), lY = young.filter(x => x.g < 0).reduce((s, x) => s + x.g, 0);
+  h += `<h2>Krypto</h2><div class="card"><p class="note" style="margin-top:0">Coins sind nach mehr als 1 Jahr Haltedauer steuerfrei. Darunter gilt eine <b>Freigrenze</b> von 1.000 € im Jahr für alle privaten Verkäufe zusammen – 1 € darüber und alles ist steuerpflichtig (persönlicher Steuersatz). Verluste aus demselben Jahr dürfen gegengerechnet werden. Krypto-ETPs zählen wie Wertpapiere (oben), Futures sind hier nicht dabei.</p>
+    <div class="ql"><span>Stücke unter 1 Jahr: Gewinn</span><b class="up">${eur2(gY)}</b></div><div class="ql"><span>Stücke unter 1 Jahr: Verlust</span><b class="dn">${eur2(lY)}</b></div>
+    ${young.length ? `<table class="txt"><tr><th>Coin</th><th class="v">gekauft</th><th class="v">steuerfrei ab</th><th class="v">Gewinn</th></tr>${young.sort((a, b) => b.age - a.age).slice(0, 12).map(x => `<tr><td>${esc(x.sym)}${x.pv ? ' <small class="mut">' + esc(x.pv) + '</small>' : ''}</td><td class="v">${new Date(dnum(x.d) * 864e5).toLocaleDateString('de-DE')}</td><td class="v${x.age > 335 ? ' up' : ''}">${new Date((dnum(x.d) + 366) * 864e5).toLocaleDateString('de-DE')}${x.age > 335 ? ' ⏳' : ''}</td><td class="v ${x.g >= 0 ? 'up' : 'dn'}">${eur2(x.g)}</td></tr>`).join('')}</table>` : '<p class="note">Keine Coins unter 1 Jahr Haltedauer.</p>'}
+    <p class="note"><span class="warn">⚠ Rückkauf startet die Jahresfrist neu:</span> Verkaufst du einen Coin und kaufst ihn zurück, gilt er ab dem Rückkauf als neu gekauft. Bei Stücken kurz vor einem Jahr (⏳) lieber warten. Verluste realisieren lohnt sich bei Krypto nur, wenn du im selben Jahr steuerpflichtige Krypto-Gewinne verkauft hast.</p></div>`;
+  return h; }
+document.addEventListener('change', e => { const x = e.target; if (!x.dataset) return; const C = TAXC(), v = parseFloat(String(x.value).replace(',', '.'));
+  if (x.dataset.txs) { C[x.dataset.txs] = isFinite(v) ? v : C[x.dataset.txs]; }
+  else if (x.dataset.txb) { const [b, k] = x.dataset.txb.split('|'); C.banks[b] = C.banks[b] || {}; C.banks[b][k] = isFinite(v) ? v : 0; }
+  else if (x.dataset.txc) { C.calc = C.calc || {}; C.calc[x.dataset.txc] = x.dataset.txc === 'i' ? (x.value === '' ? null : +x.value) : (isFinite(v) ? v : 0); }
+  else return; setSave(); const y = window.scrollY; render(); window.scrollTo(0, y); });
+
 function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'acc' && b.dataset.tab === 'home'))); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
-  $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main'));
-  if (window.MORE_MENU) { if (tab === 'home' || tab === 'acc' || tab === 'book') { window.MORE_REBUILD = null; if (window.MORE_LEAVE) MORE_LEAVE('hub'); } else { window.MORE_REBUILD = () => MORE_MENU($('main'), MORE_H2($('main')), 'hub'); MORE_REBUILD(); } } if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
+  $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : tab === 'tax' ? taxHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main'));
+  if (window.MORE_MENU) { if (tab === 'home' || tab === 'acc' || tab === 'book' || tab === 'tax') { window.MORE_REBUILD = null; if (window.MORE_LEAVE) MORE_LEAVE('hub'); } else { window.MORE_REBUILD = () => MORE_MENU($('main'), MORE_H2($('main')), 'hub'); MORE_REBUILD(); } } if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
 function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return null; const cs = getComputedStyle(document.documentElement);
   return L.createChart(el, {autoSize: true, layout: {background: {type: 'solid', color: 'transparent'}, textColor: cs.getPropertyValue('--mut').trim(), fontSize: 11}, grid: {vertLines: {visible: false}, horzLines: {color: cs.getPropertyValue('--line').trim()}},
     rightPriceScale: {borderVisible: false}, timeScale: {borderVisible: false, fixLeftEdge: true, fixRightEdge: true}, handleScroll: false, handleScale: false, crosshair: {mode: 0, vertLine: {labelVisible: false}},
