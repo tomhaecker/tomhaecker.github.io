@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 44 – 14.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 44"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 45 – 14.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 45"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -522,14 +522,49 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
         out.push(app + ': ergänzt ✓ (Secret-Zeile, Zeitlimit 60 Min. – startet einen Lauf)'); }
       catch (e) { out.push(app + ': ' + errTxt(e)); } }
     ymlMsg = out.join(' · '); paint(); }
-  async function pushTest(){ try { const reg = await navigator.serviceWorker.getRegistration('/'); if (!reg) throw new Error('erst einrichten');
-      await reg.showNotification('Test', {body: 'So sieht eine App-Benachrichtigung aus.', icon: '/finanzen-icon-192.png'}); pushMsg = 'Testmeldung gezeigt (nur auf diesem Handy, ohne GitHub).'; }
-    catch (e) { pushMsg = String(e.message || e).slice(0, 120); } paint(); }
+  // v63/131/45: Test mit Prüfbericht – zeigt, woran es auf dem Handy hängt (Erlaubnis, Dienst, sw.js-Version, Anmeldung)
+  async function pushTest(){ const d = []; pushMsg = 'prüfe …'; paint();
+    try { d.push('Erlaubnis: ' + ({granted: 'ja', denied: 'BLOCKIERT', default: 'noch nicht gefragt'}[Notification.permission] || Notification.permission));
+      const reg = await navigator.serviceWorker.getRegistration('/'); if (!reg) throw new Error('kein Hintergrund-Dienst – erst „Einrichten“ tippen');
+      try { await reg.update(); } catch (x) {}
+      const sv = await fetch('/sw.js', {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(t => (t.match(/Version (\d+)/) || [])[1] || '?').catch(() => '?');
+      d.push('sw.js ' + sv + (reg.active ? '' : ' (noch nicht aktiv)'));
+      const sub = await reg.pushManager.getSubscription(); d.push(sub ? 'Handy angemeldet' : 'Handy NICHT angemeldet – „Erneut anmelden“');
+      if (Notification.permission !== 'granted') throw new Error('Benachrichtigungen erlauben: Chrome → ⋮ → Einstellungen → Website-Einstellungen → Benachrichtigungen');
+      const nm = /Aktien-Dashboard/i.test(location.pathname) ? 'Aktien' : /Krypto-Dashboard/i.test(location.pathname) ? 'Krypto' : 'Finanzen';
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      if (reg.active && +sv >= 3) { reg.active.postMessage({test: 1, title: 'Test · ' + nm, url: location.pathname}); await wait(1200); }
+      let n = await reg.getNotifications({tag: 'test'});
+      if (!n.length) { await reg.showNotification('Test · ' + nm, {body: 'So sieht eine App-Benachrichtigung aus.', icon: '/finanzen-icon-192.png', tag: 'test'}); await wait(500); n = await reg.getNotifications({tag: 'test'}); }
+      d.push(n.length ? 'Meldung erzeugt ✓ – siehst du sie nicht, blockiert Android sie: Handy-Einstellungen → Apps → Chrome (bzw. Finanzen) → Benachrichtigungen, und „Nicht stören“ prüfen' : 'Meldung konnte nicht erzeugt werden');
+      pushMsg = d.join(' · '); }
+    catch (e) { pushMsg = d.concat([String(e.message || e).slice(0, 160)]).join(' · '); } paint(); }
 
   // ---------- Darstellung
   let showKey = false, tokMsg = '';
   const etaTxt = j => { if (j.st !== 'run' || !j.dur || !j.rs) return ''; const left = (j.rs + j.dur * 1000 - Date.now()) / 60000;
     return left > 1.5 ? `noch ca. ${Math.round(left)} Min.` : left > -Math.max(3, j.dur / 60 * 0.25) ? 'gleich fertig' : 'dauert länger als üblich'; };
+  // v62/130/45: Kursarchiv – eigene Steuerdatei kurse.yml in beiden Repos, sammelt täglich Minutenkurse in den Zweig „kurse“
+  const KURSE_YML = "# Kursarchiv – Minutenkurse sammeln (eigener kleiner Lauf, getrennt vom großen) – Stand v63/v131\nname: Kursarchiv\n\non:\n  schedule:\n    - cron: \"41 6 * * *\"   # täglich früh (UTC), nach US-Börsenschluss\n  workflow_dispatch:\n\npermissions:\n  contents: write\n\nconcurrency:\n  group: kurse\n  cancel-in-progress: false\n\njobs:\n  archiv:\n    runs-on: ubuntu-latest\n    timeout-minutes: 340\n    steps:\n      - name: Code holen\n        uses: actions/checkout@v4\n        with:\n          path: code\n      - name: Archiv-Zweig vorbereiten (nur die Liste, ohne die Dateien herunterzuladen)\n        env:\n          TOKEN: ${{ github.token }}\n        run: |\n          URL=\"https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}\"\n          if git ls-remote --exit-code --heads \"$URL\" kurse >/dev/null 2>&1; then\n            git clone -q --depth 1 --filter=blob:none --no-checkout --branch kurse \"$URL\" data\n            cd data && git reset -q\n            git ls-tree -r -l HEAD > ../vorhanden.txt\n            git checkout HEAD -- m1/status.json 2>/dev/null || true\n            git checkout HEAD -- k1m/status.json 2>/dev/null || true\n          else\n            mkdir data && cd data && git init -q -b kurse && git remote add origin \"$URL\" && : > ../vorhanden.txt\n          fi\n          git config user.name \"Kursarchiv\"\n          git config user.email \"kursarchiv@users.noreply.github.com\"\n      - name: Minutenkurse holen und speichern\n        env:\n          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}\n          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}\n          ARCHIV_MIN: \"300\"\n        run: python3 code/update.py --archiv data\n";
+  let arcMsg = '', arcSt = {};
+  async function arcSetup(){ arcMsg = 'richte ein …'; paint(); const out = [];
+    for (const app of ['Aktien', 'Krypto']) { const repo = REPOS[app], path = '.github/workflows/kurse.yml';
+      try { let sha; try { const j = await gh(`/repos/${OW}/${repo}/contents/${path}`); sha = j.sha; if (ub64(j.content) === KURSE_YML) { out.push(app + ': schon aktuell ✓'); continue; } } catch (e) { if (e.status !== 404) throw e; }
+        await gh(`/repos/${OW}/${repo}/contents/${path}`, {method: 'PUT', body: Object.assign({message: 'Kursarchiv: Steuerdatei kurse.yml', content: b64(KURSE_YML)}, sha ? {sha} : {})});
+        out.push(app + ': eingerichtet ✓'); }
+      catch (e) { out.push(app + ': ' + errTxt(e)); } }
+    arcMsg = out.join(' · ') + ' – läuft täglich gegen 7:41 Uhr, oder jetzt mit „Jetzt sammeln“.'; paint(); arcLoad(); }
+  async function arcRun(){ const out = [];
+    for (const app of ['Aktien', 'Krypto']) { try { await gh(`/repos/${OW}/${REPOS[app]}/actions/workflows/kurse.yml/dispatches`, {method: 'POST', body: {ref: 'main'}}); out.push(app + ': gestartet ✓'); }
+      catch (e) { out.push(app + ': ' + (e.status === 403 ? 'Schlüssel darf keine Läufe starten (Recht „Actions: Read and write“ fehlt) – läuft dann morgen früh von selbst' : errTxt(e))); } }
+    arcMsg = out.join(' · '); paint(); }
+  async function arcLoad(){ if (!tok()) return;
+    for (const [app, base] of [['Aktien', 'm1'], ['Krypto', 'k1m']]) { try { const j = await gh(`/repos/${OW}/${REPOS[app]}/contents/${base}/status.json?ref=kurse`); arcSt[app] = JSON.parse(ub64(j.content)); }
+      catch (e) { arcSt[app] = e.status === 404 ? {none: 1} : {e: errTxt(e)}; } }
+    paint(); }
+  const arcLine = app => { const s = arcSt[app]; if (!s) return 'lädt …'; if (s.none) return 'noch nichts gesammelt'; if (s.e) return s.e;
+    const a = s.alpaca, al = !a ? '' : a.info ? ' · Alpaca: ' + a.info : ` · Alpaca-Historie: ${a.done} von ${a.syms} Werten${a.more ? ' (geht morgen weiter)' : ' ✓'}, ${String(a.mb || 0).replace('.', ',')} MB`;
+    return `zuletzt ${s.run} · ${s.files} Dateien, ${String(s.mb).replace('.', ',')} MB${s.more ? ' · holt noch Historie nach' : ''}${al}${s.err && s.err.length ? ' · ' + s.err.length + ' Hinweis(e): ' + s.err.slice(0, 2).join(' / ') : ''}`; };
   window.OPS_ETA = etaTxt;
   function jobRow(j){ const s0 = ST[j.st] || ['', ''], et = etaTxt(j), s = et ? [s0[0] + ' · ' + et, s0[1]] : s0; const age = Math.round((Date.now() - (j.te || j.t)) / 60000);
     return `<div class="orow"><div class="grow"><b>${E(j.app)}</b> · ${E(j.what)}<small>${new Date(j.t).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}${j.msg ? ' · ' + E(j.msg) : ''}${j.url ? ` · <a href="${E(j.url)}" target="_blank" rel="noopener">Lauf ansehen</a>` : ''}</small></div><span class="ost ${s[1]}">${s[0]}</span></div>`; }
@@ -561,7 +596,11 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
           <div class="obar"><button class="obtn" data-opyml>Steuerdateien ergänzen</button></div>${ymlMsg ? `<p class="note">${E(ymlMsg)}</p>` : ''}
           <p class="note">Android kann App-Benachrichtigungen im Stromsparmodus verzögern – Telegram läuft deshalb vorerst parallel weiter.</p>` : ''}`}
     </div>`;
-    return `<div id="opsbox">${up}${no}</div>`; }
+    const arc = has ? `<h2>Kursarchiv</h2><div class="card ops"><p class="note" style="margin-top:0">Sammelt jeden Tag Minutenkurse in einem eigenen kleinen Lauf – Aktien täglich über Yahoo, US-Aktien zusätzlich ab 2016 über Alpaca nachgeholt (Secrets ALPACA_KEY und ALPACA_SECRET im Aktien-Repo), Bitcoin und Ethereum ab 2017, die 10 größten Coins ab jetzt. Liegt im Zweig „kurse“ der Repos, der große Lauf wird dadurch nicht langsamer. Nur öffentliche Kurse.</p>
+      <div class="orow"><div class="grow"><b>Aktien</b><small>${E(arcLine('Aktien'))}</small></div></div><div class="orow"><div class="grow"><b>Krypto</b><small>${E(arcLine('Krypto'))}</small></div></div>
+      <div class="obar"><button class="obtn pri" data-oparc>Einrichten</button><button class="obtn" data-oparcrun>Jetzt sammeln</button></div>${arcMsg ? `<p class="note">${E(arcMsg)}</p>` : ''}</div>` : '';
+    if (has && !arcSt.Aktien && !arcLoad._t) { arcLoad._t = 1; setTimeout(arcLoad, 300); }
+    return `<div id="opsbox">${up}${no}${arc}</div>`; }
   function paint(){ if (window.__opsPicking && Date.now() - window.__opsPicking < 120000) return; const b = document.getElementById('opsbox'); if (b) { const y = window.scrollY; b.outerHTML = html(); window.scrollTo(0, y);
       if (tok()) ['Aktien', 'Krypto'].forEach(a => { if (!NC[a] && NS[a] == null) setTimeout(() => nLoad(a), 0); }); if (window.MORE_RE) window.MORE_RE(); } pill(); }
   // v49/121/39: keine Statusleiste mehr auf allen Seiten – was läuft, steht nur unter „Mehr“ → „Update einspielen“
@@ -579,7 +618,7 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
       i.addEventListener('change', () => { window.__opsPicking = 0; if (i.files && i.files.length) onFiles([...i.files]); i.value = ''; }); document.body.appendChild(i); } return i; };
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-opspick]')) { window.__opsPicking = Date.now(); fin().click(); } });
   window.addEventListener('focus', () => setTimeout(() => { window.__opsPicking = 0; }, 1500));
-  document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-opsgo],[data-opsclr],[data-opsjc],[data-opssave],[data-opsdel],[data-opschk],[data-ont],[data-onsave],[data-opush],[data-optest],[data-opkey],[data-opcopy],[data-opyml]'); if (!t || !t.closest('.ops')) return;
+  document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-opsgo],[data-opsclr],[data-opsjc],[data-opssave],[data-opsdel],[data-opschk],[data-ont],[data-onsave],[data-opush],[data-optest],[data-opkey],[data-opcopy],[data-opyml],[data-oparc],[data-oparcrun]'); if (!t || !t.closest('.ops')) return;
     const d = t.dataset;
     if (d.opsgo != null) upload();
     else if (d.opsclr != null) { pick = []; paint(); }
@@ -592,6 +631,8 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
     else if (d.onsave) nSave(d.onsave);
     else if (d.opush != null) pushSetup();
     else if (d.optest != null) pushTest();
+    else if (d.oparc != null) arcSetup();
+    else if (d.oparcrun != null) arcRun();
     else if (d.opyml != null) ymlPatch();
     else if (d.opkey != null) { showKey = !showKey; paint(); }
     else if (d.opcopy != null) { const K = JSON.parse(LG('ops_vapid') || 'null'); try { await navigator.clipboard.writeText(K.d); pushMsg = 'Wert kopiert – jetzt bei GitHub als Secret VAPID_PRIVATE einfügen.'; } catch (x) { showKey = true; pushMsg = 'Kopieren ging nicht – Wert wird angezeigt.'; } paint(); }
@@ -640,6 +681,16 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
   window.MORE_POP = e => { if (!last) return false; const key = last[2]; if (!SS('more_' + key)) return false; if (e && e.state && e.state.moreSub === key) return false;
     SS('more_' + key, null); window.MORE_RE(); window.scrollTo(0, 0); return true; };
   window.addEventListener('popstate', e => { if (!window.MORE_POP_EXT) window.MORE_POP(e); });
+  // v62/130/45: Die Zurück-Taste bleibt in der App. Ganz unten im Verlauf liegt ein eigener Stopp („appR“), darüber ein Schutz-Schritt („appG“).
+  // Zurück auf der Startebene landet auf dem Stopp und wechselt nicht in eine andere App. Chrome zählt Verlaufsschritte nur, wenn sie nach
+  // einer Berührung entstehen – darum wird bei der ersten Berührung „scharf“ gestellt, und auch eine nach Neustart noch offene Unterseite bekommt dann ihren Schritt.
+  let armed = false;
+  const arm = () => { if (armed) return; armed = true; try { const st = history.state || {};
+      if (!st.appG && !st.moreSub) { history.replaceState(Object.assign({}, st, {appR: 1}), ''); history.pushState({appG: 1}, ''); }
+      const key = last && last[2]; if (key && SS('more_' + key) && !((history.state || {}).moreSub === key)) history.pushState(Object.assign({}, history.state || {}, {moreSub: key}), '');
+    } catch (x) {} };
+  document.addEventListener('touchend', arm, true); document.addEventListener('click', arm, true);
+  window.addEventListener('popstate', e => { if (e.state && e.state.appR) armed = false; });
   // Wer „Mehr“ über die Leiste verlässt, landet beim nächsten Mal wieder auf der Liste
   window.MORE_LEAVE = key => { SS('more_' + key, null); };
 })();
@@ -718,7 +769,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 44 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 45 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -993,7 +1044,7 @@ function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 44</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 45</p>`; }
 // v26: Seiten für „Bilder für Claude“
 window.SHOT_STEPS = () => [{nm: 'Übersicht', go: async () => { tab = 'home'; render(); }}, {nm: 'Mehr', go: async () => { tab = 'more'; render(); }}];
 window.SHOT_DONE = async () => { tab = 'more'; render(); };
@@ -1292,12 +1343,13 @@ html,body{overflow-x:hidden;max-width:100%}html{touch-action:pan-x pan-y;-webkit
   if (inc) { ib.classList.add('on'); document.documentElement.classList.add('incog'); ib.title = 'Inkognito an – tippen zum Ausschalten'; }
   ib.onclick = () => { try { sessionStorage.setItem('incog', inc ? '0' : '1'); } catch (e) {} location.reload(); };
   const nav = document.querySelector(document.documentElement.dataset.nav || '#nav'); if (!nav) return;
-  const go = d => { const k = ORD[(ORD.indexOf(me) + d + 3) % 3]; nav.style.transform = `translateX(${-d * 30}%)`; nav.style.opacity = '0'; setTimeout(() => { location.href = href(k); }, 140); };
+  const go = d => { const k = ORD[(ORD.indexOf(me) + d + 3) % 3]; nav.style.transform = `translateX(${-d * 30}%)`; nav.style.opacity = '0'; setTimeout(() => { location.replace(href(k)); }, 140); };   // v62/130/45: App-Wechsel ohne Verlaufsschritt – Zurück wechselt nie die App
   let x0 = null, y0 = 0, dx = 0, sw = false;
   nav.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; sw = false; nav.classList.remove('navswipe'); }, {passive: true});
   nav.addEventListener('touchmove', e => { if (x0 == null) return; dx = e.touches[0].clientX - x0; const dy = e.touches[0].clientY - y0; if (sw || (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4)) { sw = true; nav.style.transform = `translateX(${dx * .35}px)`; nav.style.opacity = String(Math.max(.4, 1 - Math.abs(dx) / 400)); } }, {passive: true});
   nav.addEventListener('touchend', () => { if (x0 == null) return; x0 = null; nav.classList.add('navswipe'); if (sw && Math.abs(dx) > 55) go(dx < 0 ? 1 : -1); else { nav.style.transform = ''; nav.style.opacity = ''; } });
   nav.addEventListener('click', e => { if (sw) { e.preventDefault(); e.stopPropagation(); sw = false; } }, true);
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#appsw a'); if (!a || e.defaultPrevented) return; e.preventDefault(); if (!a.classList.contains('on')) location.replace(a.href); });
   addEventListener('pageshow', () => { nav.style.transform = ''; nav.style.opacity = ''; });
 } catch (e) {} })();
 /* Banking-Ansicht am PC: Abschnitte (Überschrift + Karten) nebeneinander */
