@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 47 – 14.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 47"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 48 – 14.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 48"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -317,6 +317,10 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
         // v45/118: auch keine feste Höhe – sonst ragt die Tabelle über den Text darunter (Krypto „Meine Transaktionen“)
         if (cs.maxHeight !== 'none') n.style.setProperty('max-height', 'none', 'important'); if (n.style.height || /px$/.test(cs.height) && n.scrollHeight > n.clientHeight + 2) n.style.setProperty('height', 'auto', 'important');
         undo.push(() => { n.style.overflow = o0; n.style.maxWidth = m0; n.style.maxHeight = h0; n.style.height = hh; }); } } }); }
+    // v74/v136/v48: Charts (Canvas) vorher als Bild einsetzen – sonst fehlen sie auf dem Bild
+    el.querySelectorAll('canvas').forEach(cv => { try { const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return; const url = cv.toDataURL('image/png'); if (!url || url.length < 200) return;
+      const im = document.createElement('img'); im.src = url; im.style.cssText = cv.style.cssText; im.style.width = r.width + 'px'; im.style.height = r.height + 'px'; im.width = cv.width; im.height = cv.height;
+      cv.before(im); const d0 = cv.style.display; cv.style.display = 'none'; undo.push(() => { im.remove(); cv.style.display = d0; }); } catch (e) {} });
     try { await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     const H = full ? document.documentElement.scrollHeight : el.scrollHeight, W = (full ? document.documentElement.clientWidth : el.clientWidth) + Math.min(900, ex);
     const pr = Math.max(0.6, Math.min(1.5, 15000 / Math.max(1, H)));
@@ -335,6 +339,7 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
         ov.style.visibility = ''; }
       try { const s0 = (window.SHOT_DONE || (() => {})); await s0(); } catch (e) {}
     } catch (e) { out.push({nm: 'Start', err: String(e && e.message || e)}); }
+    for (const x of out) { if (x.url) { try { x.blob = await (await fetch(x.url)).blob(); x.burl = URL.createObjectURL(x.blob); } catch (e) {} } }   // v74/v136/v48: Speichern über Blob – große Bilder klappen so auch am PC
     const ok = out.filter(x => x.url), ts = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
     const app = (document.title || 'App').split(/[ ·–-]/)[0].toLowerCase();
     ov.innerHTML = `<b style="font-size:17px">Bilder für Claude</b>
@@ -343,10 +348,10 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
         <button id="shsh" style="padding:10px 14px;border-radius:12px;border:0;background:#60a5fa;color:#071018;font-weight:700">Teilen</button>
         <button id="shsv" style="padding:10px 14px;border-radius:12px;border:1px solid #333a46;background:#1c1f26;color:#e6e9ef;font-weight:700">Speichern</button>
         <button id="shcl" style="padding:10px 14px;border-radius:12px;border:1px solid #333a46;background:#1c1f26;color:#e6e9ef;font-weight:700">Schließen</button></div>
-      ${out.map((x, i) => `<p style="margin:14px 0 6px"><b>${i + 1}. ${x.nm}</b>${x.err ? ` <span style="color:#ef4444">– fehlgeschlagen: ${x.err.replace(/</g, '&lt;')}</span>` : ''}</p>${x.url ? `<img src="${x.url}" style="width:100%;border:1px solid #333a46;border-radius:10px"><a href="${x.url}" download="${app}-${ts}-${i + 1}.png" style="display:inline-block;margin:6px 0 0;color:#60a5fa;font-weight:700">⤓ Dieses Bild speichern</a>` : ''}`).join('')}`;
-    const files = async () => Promise.all(ok.map(async (x, i) => new File([await (await fetch(x.url)).blob()], `${app}-${ts}-${i + 1}.png`, {type: 'image/png'})));
+      ${out.map((x, i) => `<p style="margin:14px 0 6px"><b>${i + 1}. ${x.nm}</b>${x.err ? ` <span style="color:#ef4444">– fehlgeschlagen: ${x.err.replace(/</g, '&lt;')}</span>` : ''}</p>${x.url ? `<img src="${x.url}" style="width:100%;border:1px solid #333a46;border-radius:10px"><a href="${x.burl || x.url}" download="${app}-${ts}-${i + 1}.png" style="display:inline-block;margin:6px 0 0;color:#60a5fa;font-weight:700">⤓ Dieses Bild speichern</a>` : ''}`).join('')}`;
+    const files = async () => Promise.all(ok.map(async (x, i) => new File([x.blob || await (await fetch(x.url)).blob()], `${app}-${ts}-${i + 1}.png`, {type: 'image/png'})));
     document.getElementById('shsh').onclick = async () => { try { const f = await files(); if (navigator.canShare && navigator.canShare({files: f})) await navigator.share({files: f, title: 'Bilder für Claude'}); else alert('Teilen geht hier nicht – bitte „Speichern“.'); } catch (e) {} };
-    document.getElementById('shsv').onclick = async () => { for (const [i, x] of ok.entries()) { const a = document.createElement('a'); a.href = x.url; a.download = `${app}-${ts}-${i + 1}.png`; document.body.appendChild(a); a.click(); a.remove(); await sleep(450); } };
+    document.getElementById('shsv').onclick = async () => { for (const [i, x] of ok.entries()) { const a = document.createElement('a'); a.href = x.burl || x.url; a.download = `${app}-${ts}-${i + 1}.png`; document.body.appendChild(a); a.click(); a.remove(); await sleep(450); } };
     document.getElementById('shcl').onclick = () => { const p = SS('shots_prev'); SS('incog', p === '1' ? '1' : null); SS('shots_prev', null); location.reload(); }; }
   window.addEventListener('load', () => { if (SS('shots') !== '1') return; SS('shots', null); setTimeout(run, 2500); });
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-shots]')) window.claudeShots(); });
@@ -769,7 +774,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 47 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 48 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -1044,7 +1049,7 @@ function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 47</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 48</p>`; }
 // v26: Seiten für „Bilder für Claude“
 window.SHOT_STEPS = () => [{nm: 'Übersicht', go: async () => { tab = 'home'; render(); }}, {nm: 'Mehr', go: async () => { tab = 'more'; render(); }}];
 window.SHOT_DONE = async () => { tab = 'more'; render(); };
