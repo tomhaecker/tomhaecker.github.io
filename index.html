@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 48 – 14.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 48"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 49 – 14.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 49"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -289,6 +289,8 @@ a#tv-attr-logo,.tv-lightweight-charts a[href*="tradingview"]{display:none!import
     idle(); return {idle}; };
 })();
 </script><script>
+/* v74/v136/v48: Sicherheitsabfrage vor allem, was Daten, Schlüssel oder Verbindungen löscht – alle drei Apps gleich */
+window.sure = m => { try { return window.confirm(m + '\n\nDas lässt sich nicht rückgängig machen.'); } catch (e) { return false; } };
 /* v35/v108/v26: „Bilder für Claude“ – alle drei Apps gleich. Schaltet Inkognito ein (Beträge als Punkte), geht die wichtigsten Seiten durch,
    macht von jeder ein Bild und zeigt sie zuerst als Vorschau. Die Bilder entstehen nur auf diesem Gerät; erst „Teilen“ oder „Speichern“ gibt sie heraus. */
 (function(){
@@ -630,7 +632,7 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
     else if (d.opsjc != null) { saveJobs(jobs().filter(j => (j.st === 'up' && Date.now() - j.t < 5 * 60e3) || j.st === 'pushed' || j.st === 'run')); }   // v62/130/45: hängengebliebene Uploads mit wegräumen
     else if (d.opssave != null) { const v = (document.querySelector('[data-opstok]') || {}).value || ''; if (!/^(github_pat_|ghp_)/.test(v.trim())) { tokMsg = 'Das sieht nicht wie ein GitHub-Schlüssel aus (beginnt mit „github_pat_“).'; paint(); return; }
       LP('gh_tok', v.trim()); tokMsg = 'gespeichert – prüfe …'; paint(); check(); }
-    else if (d.opsdel != null) { if (confirm('GitHub-Schlüssel aus diesem Browser löschen?')) { LP('gh_tok', null); tokMsg = 'gelöscht'; paint(); } }
+    else if (d.opsdel != null) { if (sure('GitHub-Schlüssel aus diesem Browser löschen? Danach musst du ihn neu eingeben.')) { LP('gh_tok', null); tokMsg = 'gelöscht'; paint(); } }
     else if (d.opschk != null) check();
     else if (d.ont) { const [app, k] = d.ont.split('|'); nSet(app, k, !nGet(app, k)); }
     else if (d.onsave) nSave(d.onsave);
@@ -774,7 +776,7 @@ nav#nav{bottom:0;padding:7px 6px calc(6px + env(safe-area-inset-bottom));touch-a
 .hl{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}.hl:last-child{border-bottom:0}.hl button{border:0;background:none;color:var(--mut);cursor:pointer}
 .warn{color:#b45309;font-weight:700}.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
 </style></head><body>
-<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 48 · <span id="st">lädt …</span></div></div></div></div></header>
+<header><div class="hrow"><div class="brand"><span class="bi" style="width:36px;height:36px;border-radius:11px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span><div><h1>Finanzen</h1><div class="ver">Version 49 · <span id="st">lädt …</span></div></div></div></div></header>
 <div class="wrap" id="main"></div>
 <nav id="nav">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Übersicht</button>
@@ -1049,7 +1051,7 @@ function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für
     <div class="btnrow"><button class="chip on" data-bk="save">Sichern</button><button class="chip" data-bk="load">Wiederherstellen</button></div><input type="file" id="fBk" accept=".json,application/json" hidden></div>
     <h2>Dashboards</h2><div class="card"><p class="note" style="margin-top:0">Gefundene Adressen (werden automatisch gesucht, lassen sich aber ändern):</p>
     <label class="note">Aktien-Seite<input class="inp" data-path="ak" value="${esc(PATHS.ak || '')}" placeholder="/Aktien-Dashboard/"></label><br><label class="note">Krypto-Seite<input class="inp" data-path="kr" value="${esc(PATHS.kr || '')}" placeholder="/Krypto-Dashboard/"></label></div>
-    <p class="note" style="text-align:center">Finanzen · Version 48</p>`; }
+    <p class="note" style="text-align:center">Finanzen · Version 49</p>`; }
 // v26: Seiten für „Bilder für Claude“
 window.SHOT_STEPS = () => [{nm: 'Übersicht', go: async () => { tab = 'home'; render(); }}, {nm: 'Mehr', go: async () => { tab = 'more'; render(); }}];
 window.SHOT_DONE = async () => { tab = 'more'; render(); };
@@ -1240,12 +1242,12 @@ function drawAcc(){ const el = $('ac'), a = ACC[accSel]; if (!el || !a) return; 
 document.addEventListener('click', async e => { const g = s => e.target.closest(s); let b;
   if ((b = g('[data-tab]'))) { tab = b.dataset.tab; render(); window.scrollTo(0, 0); return; }
   if ((b = g('[data-go]'))) { const p = await findPath(b.dataset.go); if (p) location.href = p; else { toast('Seite nicht gefunden – Adresse unter „Mehr“ eintragen'); tab = 'more'; render(); } return; }
-  if ((b = g('[data-lk]'))) { const S = window.HubLock; if (!S) return; try { if (b.dataset.lk === 'on') { b.textContent = 'Fingerabdruck auflegen …'; await S.setup(); } else { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Wirklich ausschalten?'; return; } await S.off(); toast('Sperre aus'); } } catch (x) { toast(x && x.name === 'NotAllowedError' ? 'Abgebrochen' : (x.message || 'Hat nicht geklappt')); } render(); return; }
+  if ((b = g('[data-lk]'))) { const S = window.HubLock; if (!S) return; try { if (b.dataset.lk === 'on') { b.textContent = 'Fingerabdruck auflegen …'; await S.setup(); } else { if (!sure('Fingerabdruck-Sperre wirklich ausschalten?')) return; await S.off(); toast('Sperre aus'); } } catch (x) { toast(x && x.name === 'NotAllowedError' ? 'Abgebrochen' : (x.message || 'Hat nicht geklappt')); } render(); return; }
   if ((b = g('[data-sy]'))) { const S = window.HubSync, k = b.dataset.sy;
     if (k === 'con') { const t = $('syT').value.trim(), p = $('syP').value; if (t.length < 20) { toast('Bitte GitHub-Schlüssel einfügen'); return; } if (p.length < 8) { toast('Passwort: mindestens 8 Zeichen'); return; }
       b.textContent = 'Verbinde …'; b.disabled = true; const r = await S.connect(t, p); if (r.ok) { toast(r.applied && r.applied.length ? 'Verbunden – Daten vom anderen Gerät übernommen' : 'Verbunden'); setTimeout(() => location.reload(), 900); } else render(); return; }
     if (k === 'now') { b.textContent = 'Gleiche ab …'; await S.now(); render(); return; }
-    if (k === 'off') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Wirklich ausschalten?'; return; } S.off(); render(); return; } }
+    if (k === 'off') { if (!sure('Abgleich wirklich ausschalten? Der Abgleich-Schlüssel wird auf diesem Gerät gelöscht und muss danach neu eingegeben werden.')) return; S.off(); render(); return; } }
   if ((b = g('[data-acc]'))) { e.preventDefault(); accSel = +b.dataset.acc; tab = 'acc'; render(); window.scrollTo(0, 0); return; }
   if ((b = g('[data-bty]'))) { bookTy = b.dataset.bty; const keep = {a: ($('bA') || {}).value, v: ($('bV') || {}).value, d: ($('bD') || {}).value}; render(); if (keep.a != null && $('bA')) $('bA').value = keep.a; if (keep.v && $('bV')) $('bV').value = keep.v; if (keep.d && $('bD')) $('bD').value = keep.d; return; }
   if ((b = g('[data-bsave]'))) { const fixed = b.dataset.bsave !== '', ia = fixed ? +b.dataset.bsave : +($('bA') || {}).value, v = parseFloat(String(($('bV') || {}).value || '').replace(',', '.')), d = ($('bD') || {}).value || T0, note = (($('bN') || {}).value || '').trim();
@@ -1256,7 +1258,7 @@ document.addEventListener('click', async e => { const g = s => e.target.closest(
     else { const ib = +($('bB') || {}).value, B = ACC[ib]; if (!B || ib === ia) { toast('Bitte Zielkonto wählen'); return; } const id = 't' + Date.now().toString(36);
       A.tx.push([d, -v, 'Überweisung an ' + B.n + (note ? ' · ' + note : ''), id]); B.tx.push([d, v, 'Überweisung von ' + A.n + (note ? ' · ' + note : ''), id]); }
     accSave(); await buildCurve(); toast(TYN[bookTy] + ' gespeichert'); if (!fixed) { tab = 'home'; } render(); return; }
-  if ((b = g('[data-edel]'))) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'löschen?'; return; } const [i, k, x] = b.dataset.edel.split(':'), A = ACC[+i];
+  if ((b = g('[data-edel]'))) { if (!sure('Diesen Eintrag wirklich löschen?')) return; const [i, k, x] = b.dataset.edel.split(':'), A = ACC[+i];
     if (k === 'h') A.h = A.h.filter(e => e[0] !== x); else { const t = A.tx[+x]; if (t && t[3]) ACC.forEach(o => o.tx = (o.tx || []).filter(e => e[3] !== t[3])); else A.tx.splice(+x, 1); }
     accSave(); await buildCurve(); render(); return; }
   if ((b = g('[data-stk]'))) { const k = b.dataset.stk, x = $('st_' + k); SET.st = SET.st || {}; if (b.dataset.stm === '0') { delete SET.st[k]; setSave(); render(); return; }
@@ -1264,10 +1266,10 @@ document.addEventListener('click', async e => { const g = s => e.target.closest(
   if ((b = g('[data-setup]'))) { if (b.dataset.setup === '0') delete SET.setup; else { const v = $('setupD').value; if (!v) { toast('Bitte ein Datum wählen'); return; } SET.setup = v; } setSave(); toast('Gespeichert'); render(); return; }
   if ((b = g('[data-res]'))) { const v = parseFloat(String($('resV').value || '0').replace(',', '.')); SET.res = v > 0 ? v : 0; setSave(); toast('Notreserve gespeichert'); render(); return; }
   if ((b = g('[data-aadd]'))) { ACC.push({n: 'Neues Konto', h: [], r: [[T0, 0]], tx: [], ok: T0}); accSel = ACC.length - 1; tab = 'acc'; accSave(); render(); return; }
-  if ((b = g('[data-adel]'))) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Wirklich löschen?'; return; } ACC.splice(+b.dataset.adel, 1); accSel = -1; tab = 'home'; accSave(); await buildCurve(); render(); return; }
+  if ((b = g('[data-adel]'))) { if (!sure('Dieses Konto mit allen Einträgen wirklich löschen?')) return; ACC.splice(+b.dataset.adel, 1); accSel = -1; tab = 'home'; accSave(); await buildCurve(); render(); return; }
   if ((b = g('[data-radd]'))) { const i = +b.dataset.radd, d = $('rd').value || T0, v = parseFloat(String($('rv').value).replace(',', '.')); if (!isFinite(v)) { toast('Bitte Zinssatz eintragen'); return; }
     const a = ACC[i]; a.r = (a.r || []).filter(e => e[0] !== d); a.r.push([d, v]); a.ok = T0; accSave(); await buildCurve(); render(); toast('Zinssatz gespeichert'); return; }
-  if ((b = g('[data-rdel]'))) { const [i, d] = b.dataset.rdel.split(':'); ACC[+i].r = ACC[+i].r.filter(e => e[0] !== d); accSave(); await buildCurve(); render(); return; }
+  if ((b = g('[data-rdel]'))) { if (!sure('Diesen Zinssatz wirklich löschen?')) return; const [i, d] = b.dataset.rdel.split(':'); ACC[+i].r = ACC[+i].r.filter(e => e[0] !== d); accSave(); await buildCurve(); render(); return; }
   if ((b = g('[data-rok]'))) { ACC[+b.dataset.rok].ok = T0; accSave(); render(); toast('Bestätigt'); return; }
   if ((b = g('[data-bk]'))) { if (b.dataset.bk === 'load') { $('fBk').click(); return; }
     const o = {app: 'Mein Vermögen', at: new Date().toISOString(), data: {}}; ['hub_acc', 'hub_set', 'hub_hist', 'hub_paths', 'ak_pos', 'ak_imp', 'ak_tx', 'ak_inc', 'ak_favs', 'pos', 'ksig', 'kimp'].forEach(k => { const v = LS(k); if (v != null) o.data[k] = v; });
@@ -1279,7 +1281,7 @@ document.addEventListener('input', e => { const t = e.target;
 
   if (t.dataset.path) { let v = t.value.trim(); if (v && !v.startsWith('/')) v = '/' + v; if (v && !v.endsWith('/')) v += '/'; if (v) PATHS[t.dataset.path] = v; else delete PATHS[t.dataset.path]; LS('hub_paths', JSON.stringify(PATHS)); } });
 document.addEventListener('change', e => { if (e.target.id !== 'fBk' || !e.target.files[0]) return; const fr = new FileReader();
-  fr.onload = () => { try { const o = JSON.parse(fr.result); Object.entries(o.data || {}).forEach(([k, v]) => LS(k, v)); ACC = J('hub_acc', ACC); ACC.forEach(a => { a.tx = a.tx || []; }); SET = J('hub_set', {}) || {}; PATHS = J('hub_paths', {}); toast('Wiederhergestellt'); render(); } catch (x) { toast('Datei nicht erkannt'); } }; fr.readAsText(e.target.files[0]); e.target.value = ''; });
+  fr.onload = () => { try { const o = JSON.parse(fr.result); if (!sure('Sicherung wirklich einspielen? Alle Konten und Einträge auf diesem Gerät werden durch die Sicherung ersetzt.')) return; Object.entries(o.data || {}).forEach(([k, v]) => LS(k, v)); ACC = J('hub_acc', ACC); ACC.forEach(a => { a.tx = a.tx || []; }); SET = J('hub_set', {}) || {}; PATHS = J('hub_paths', {}); toast('Wiederhergestellt'); render(); } catch (x) { toast('Datei nicht erkannt'); } }; fr.readAsText(e.target.files[0]); e.target.value = ''; });
 (async () => { render(); [AK, KR] = await Promise.all([loadAk(), loadKr()]); await buildCurve(); try { ['ak', 'kr'].forEach(k => { const a = document.querySelector(`#appbar a[data-app=${k}]`); if (a && PATHS[k]) a.href = PATHS[k]; }); } catch (e) {}
   $('st').textContent = AK || KR ? 'Stand ' + new Date().toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) + ' Uhr' : 'Dashboards nicht gefunden'; render(); })();
 </script><!--APPBAR-->
