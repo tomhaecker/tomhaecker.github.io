@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 53 – 14.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 53"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 54 – 21.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 54"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -585,7 +585,7 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
       o[a] = x; }
     RS = o; RSt = Date.now(); RSbusy = false; paint(); }
   const rsRow = a => { const x = (RS || {})[a]; if (!x) return `<div class="orow"><div class="grow"><b>${a}</b><small>lädt …</small></div></div>`; const R = x.run, when = R && R.t ? new Date(R.t).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '';
-    return `<div class="orow"><div class="grow"><b>${a}</b> · ${x.v ? 'Version ' + x.v : E(x.err || '–')}<small>${R ? (R.st !== 'completed' ? 'Lauf läuft gerade' : R.c === 'success' ? 'letzter Lauf erfolgreich' : 'letzter Lauf: ' + E(R.c || '?')) + ' · ' + when + ' · ' + E(R.nm || '') : a === 'Finanzen' ? 'Seite ohne eigenen Lauf' : ''}</small></div><span class="ost ${R && R.st === 'completed' && R.c !== 'success' ? 'bad' : 'ok'}">${R && R.st === 'completed' && R.c === 'success' ? '✓' : R && R.st !== 'completed' ? '…' : R ? '✗' : ''}</span></div>`; };
+    return `<div class="orow"><div class="grow"><b>${a}</b> · ${x.v ? 'Version ' + x.v : E(x.err || '–')}<small>${R ? (R.st !== 'completed' ? 'Lauf läuft gerade' : R.c === 'success' ? 'letzter Lauf erfolgreich' : 'letzter Lauf: ' + E(R.c || '?')) + ' · ' + when + ' · ' + E(R.nm || '') : a === 'Finanzen' ? 'Seite ohne eigenen Lauf · online' : ''}</small></div>${R ? `<span class="ost ${R.st === 'completed' && R.c !== 'success' ? 'bad' : 'ok'}">${R.st === 'completed' && R.c === 'success' ? '✓' : R.st !== 'completed' ? '…' : '✗'}</span>` : x.v ? '<span class="ost ok">✓</span>' : ''}</div>`; };
   function html(){ const has = !!tok(), J = jobs().slice().reverse(), K = JSON.parse(LG('ops_vapid') || 'null'); if (has) setTimeout(repoStat, 0);
     const up = `<h2>Update einspielen</h2><div class="card ops">
       ${has ? `<p class="note" style="margin-top:0">Neue Dateien von Claude hier auswählen – auch mehrere auf einmal. Die App erkennt an der ersten Zeile, wohin jede Datei gehört, und lädt nur neuere Versionen hoch.</p>
