@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 57 – 27.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 57"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 58 – 27.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 58"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -409,7 +409,7 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
   const JK = 'ops_jobs';
   const jobs = () => { try { return JSON.parse(LG(JK) || '[]').filter(j => !(['up', 'pushed', 'run', 'wait'].includes(j.st) && Date.now() - (j.t || 0) > 60 * 60e3)); } catch (e) { return []; } };   // v55: über 1 Stunde „läuft“ = nicht mehr verfolgt → weg
   const saveJobs = J => { LP(JK, JSON.stringify(J.slice(-12))); paint(); };
-  const ST = {wait: ['erkannt', ''], up: ['wird hochgeladen …', 'run'], pushed: ['hochgeladen · Lauf startet …', 'run'], run: ['GitHub-Lauf läuft …', 'run'], ok: ['fertig ✓', 'ok'], bad: ['Fehler ✗', 'bad'], skip: ['schon drauf', ''], old: ['älter – nicht hochgeladen', 'bad']};
+  const ST = {wait: ['erkannt', ''], up: ['wird hochgeladen …', 'run'], pushed: ['hochgeladen · Lauf startet …', 'run'], run: ['GitHub-Lauf läuft …', 'run'], queue: ['Lauf wartet …', 'run'], pub: ['wird veröffentlicht …', 'run'], ok: ['fertig ✓', 'ok'], bad: ['Fehler ✗', 'bad'], skip: ['schon drauf', ''], old: ['älter – nicht hochgeladen', 'bad']};
   let pick = [];   // ausgewählte Dateien, noch nicht hochgeladen
 
   async function onFiles(list){ pick = []; paint();
@@ -450,6 +450,45 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
     poll(); }
   function setJob(id, o){ const J = jobs(), j = J.find(x => x.id === id); if (j) Object.assign(j, o); saveJobs(J); }
 
+  // Übliche Dauer in Sekunden: Median der letzten 10 erfolgreichen Läufe derselben Art (gleicher Ablauf, gleicher Auslöser –
+  // sonst zählen bei Krypto die kurzen Stundenläufe mit)
+  const secs = x => (Date.parse(x.updated_at) - Date.parse(x.run_started_at || x.created_at)) / 1000;
+  async function durOf(repo, run){ try { const k = [repo, run.workflow_id, run.event].join('|'), C = JSON.parse(LG('ops_dur') || '{}'); let d = C[k];
+      if (!d || Date.now() - d.at > 6 * 3600e3) { const q = await gh(`/repos/${OW}/${repo}/actions/workflows/${run.workflow_id}/runs?status=success&event=${run.event}&per_page=10`);
+        const L = (q.workflow_runs || []).map(secs).filter(x => x > 20 && x < 6 * 3600).sort((a, b) => a - b), n = L.length;
+        d = {s: n ? (L[(n - 1) >> 1] + L[n >> 1]) / 2 : null, at: Date.now()}; C[k] = d; LP('ops_dur', JSON.stringify(C)); }
+      return d.s; } catch (e) { return null; } }
+
+  // Läufe nach dem Zusammenführen in GitHub: stehen in derselben Liste wie die Uploads. Nur Zusammenführen/Hochladen („push“) und
+  // per Hand gestartete Läufe – keine regelmäßigen und keine, die ein Ablauf selbst nachstartet (Bot). Finanzen: Veröffentlichung der Seite.
+  let RL = [], rlT = 0, rlBusy = false, rlTm = null;
+  const rlBox = () => !document.hidden && !!document.getElementById('opsbox');
+  async function verAt(app, repo, sha){ const k = repo + '|' + sha; let C = {}; try { C = JSON.parse(LG('ops_rver') || '{}'); } catch (e) {} if (C[k]) return C[k];
+    try { const c = ident(await gh(`/repos/${OW}/${repo}/contents/${app === 'Finanzen' ? 'index.html' : 'update.py'}?ref=${sha}`, {raw: true})); if (!c || !c.v) return null;
+      C[k] = c.v; LP('ops_rver', JSON.stringify(Object.fromEntries(Object.entries(C).slice(-20)))); return c.v; } catch (e) { return null; } }
+  async function runsLoad(){ if (rlBusy || !tok() || Date.now() - rlT < 8000) return; rlBusy = true; clearTimeout(rlTm); const old = RL, out = [];
+    for (const [app, repo] of Object.entries(REPOS)) { try { let W = [];
+        for (const ev of app === 'Finanzen' ? ['dynamic'] : ['push', 'workflow_dispatch']) W = W.concat((await gh(`/repos/${OW}/${repo}/actions/runs?event=${ev}&per_page=5`)).workflow_runs || []);
+        for (const x of W) { const done = x.status === 'completed', te = done ? Date.parse(x.updated_at) : null;
+          if (done && Date.now() - te > 60 * 60e3) continue;
+          if (app === 'Finanzen' ? !/pages/i.test(x.path || x.name || '') : /\[bot\]$/.test((x.triggering_actor || {}).login || '')) continue;
+          const main = app === 'Finanzen' || /update\.ya?ml$/.test(x.path || ''), v = main ? await verAt(app, repo, x.head_sha) : null;
+          const o = {rid: x.id, repo, app, sha: x.head_sha, ev: x.event, url: x.html_url, t: Date.parse(x.created_at), rs: Date.parse(x.run_started_at || x.created_at), te, what: main ? (app === 'Finanzen' ? 'index.html' : 'update.py') + (v ? ' ' + v : '') : x.name,
+            st: done ? (x.conclusion === 'success' ? 'ok' : 'bad') : x.status === 'in_progress' ? (app === 'Finanzen' ? 'pub' : 'run') : 'queue',
+            msg: done && x.conclusion !== 'success' ? (x.conclusion === 'cancelled' ? 'von GitHub abgebrochen' : 'Lauf: ' + x.conclusion) : app === 'Finanzen' ? 'neue Version im Repo' : x.event === 'workflow_dispatch' ? 'per Hand gestartet' : ''};
+          if (!done) o.dur = await durOf(repo, x);
+          out.push(o); }
+      } catch (e) { out.push(...old.filter(o => o.app === app)); } }   // kein Netz: letzten Stand behalten
+    if (out.some(o => o.te && !old.some(q => q.rid === o.rid && q.te))) RSt = 0;   // gerade fertig → „Stand im Repo“ neu holen
+    const chg = JSON.stringify(out) !== JSON.stringify(old); RL = out; rlT = Date.now(); rlBusy = false;
+    if ((chg || runRows().some(j => !j.te)) && rlBox()) paint();
+    rlNext(); }
+  function rlNext(){ clearTimeout(rlTm); if (rlBox()) rlTm = setTimeout(runsLoad, RL.some(o => !o.te) ? 15000 : 60000); }
+  // Uploads aus der App verfolgt schon poll() – deren Lauf hier nicht doppelt zeigen; „Liste leeren“ merkt sich die höchste Lauf-Nummer
+  function runRows(){ const J = jobs(), hid = +LG('ops_rhide') || 0;
+    return RL.filter(o => o.rid > hid && !(o.te && Date.now() - o.te > 60 * 60e3) && !(o.ev !== 'workflow_dispatch' && J.some(j => j.repo === o.repo && (j.sha ? j.sha === o.sha : j.st === 'up' && o.t >= j.t - 60e3)))); }
+  document.addEventListener('visibilitychange', () => { if (rlBox() && tok()) runsLoad(); });
+
   let pt = null;
   async function poll(){ clearTimeout(pt); const J = jobs(), act = J.filter(j => j.sha && (j.st === 'pushed' || j.st === 'run'));
     if (!act.length || !tok()) return;
@@ -460,12 +499,7 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
         if (run && run.status === 'completed' && run.conclusion === 'cancelled') { setJob(j.id, {st: 'bad', url: run.html_url, msg: 'von GitHub abgebrochen – unter „Daten neu holen“ bzw. bei GitHub neu starten', te: Date.now()}); continue; }
         if (!run) { if (Date.now() - (j.tp || j.t) > 6 * 60e3) setJob(j.id, {st: 'ok', msg: 'kein Lauf nötig'}); continue; }
         if (run.status !== 'completed') { const o = {st: 'run', url: run.html_url, rs: Date.parse(run.run_started_at || run.created_at) || null};
-          // v47/120/38: geschätzte Restzeit aus der Dauer der letzten erfolgreichen Läufe desselben Ablaufs (Median)
-          try { const k = j.repo + '|' + run.workflow_id, C = JSON.parse(LG('ops_dur') || '{}'); let d = C[k];
-            if (!d || Date.now() - d.at > 6 * 3600e3) { const q = await gh(`/repos/${OW}/${j.repo}/actions/workflows/${run.workflow_id}/runs?status=success&per_page=8`);
-              const L = (q.workflow_runs || []).map(x => (Date.parse(x.updated_at) - Date.parse(x.run_started_at || x.created_at)) / 1000).filter(x => x > 20 && x < 4 * 3600).sort((a, b) => a - b);
-              d = {s: L.length ? L[Math.floor(L.length / 2)] : null, at: Date.now()}; C[k] = d; localStorage.setItem('ops_dur', JSON.stringify(C)); }
-            if (d && d.s) o.dur = d.s; } catch (e) {}
+          const dur = await durOf(j.repo, run); if (dur) o.dur = dur;   // v47/120/38: geschätzte Restzeit
           setJob(j.id, o); }
         else setJob(j.id, {st: run.conclusion === 'success' ? 'ok' : 'bad', url: run.html_url, msg: run.conclusion === 'success' ? '' : 'Lauf: ' + run.conclusion, te: Date.now()});
       } catch (e) {} }
@@ -554,8 +588,8 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
 
   // ---------- Darstellung
   let showKey = false, tokMsg = '';
-  const etaTxt = j => { if (j.st !== 'run' || !j.dur || !j.rs) return ''; const left = (j.rs + j.dur * 1000 - Date.now()) / 60000;
-    return left > 1.5 ? `noch ca. ${Math.round(left)} Min.` : left > -Math.max(3, j.dur / 60 * 0.25) ? 'gleich fertig' : 'dauert länger als üblich'; };
+  const etaTxt = j => { if (!['run', 'pub', 'queue'].includes(j.st) || !j.dur || !j.rs) return ''; const left = (j.rs + j.dur * 1000 - Date.now()) / 60000;
+    return left > 0 ? `noch ca. ${Math.max(1, Math.round(left))} Min.` : 'dauert länger als sonst'; };
   // v62/130/45: Kursarchiv – eigene Steuerdatei kurse.yml in beiden Repos, sammelt täglich Minutenkurse in den Zweig „kurse“
   const KURSE_YML = "# Kursarchiv – Minutenkurse sammeln (eigener kleiner Lauf, getrennt vom großen) – Stand v63/v131 · Finanzen 46: macht von selbst weiter, bis die Historie komplett ist · Finanzen 55: 240 Min statt 300, damit GitHub den Lauf nicht abbricht\nname: Kursarchiv\n\non:\n  schedule:\n    - cron: \"41 6 * * *\"   # täglich früh (UTC), nach US-Börsenschluss\n  workflow_dispatch:\n\npermissions:\n  contents: write\n  actions: write      # nur um sich selbst noch einmal zu starten, solange Historie fehlt\n\nconcurrency:\n  group: kurse\n  cancel-in-progress: false\n\njobs:\n  archiv:\n    runs-on: ubuntu-latest\n    timeout-minutes: 340\n    steps:\n      - name: Code holen\n        uses: actions/checkout@v4\n        with:\n          path: code\n      - name: Archiv-Zweig vorbereiten (nur die Liste, ohne die Dateien herunterzuladen)\n        env:\n          TOKEN: ${{ github.token }}\n        run: |\n          URL=\"https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}\"\n          if git ls-remote --exit-code --heads \"$URL\" kurse >/dev/null 2>&1; then\n            git clone -q --depth 1 --filter=blob:none --no-checkout --branch kurse \"$URL\" data\n            cd data && git reset -q\n            git ls-tree -r -l HEAD > ../vorhanden.txt\n            git checkout HEAD -- m1/status.json 2>/dev/null || true\n            git checkout HEAD -- k1m/status.json 2>/dev/null || true\n          else\n            mkdir data && cd data && git init -q -b kurse && git remote add origin \"$URL\" && : > ../vorhanden.txt\n          fi\n          git config user.name \"Kursarchiv\"\n          git config user.email \"kursarchiv@users.noreply.github.com\"\n      - name: Minutenkurse holen und speichern\n        env:\n          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}\n          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}\n          ARCHIV_MIN: \"240\"\n        run: python3 code/update.py --archiv data\n      - name: Weitermachen, falls noch Historie fehlt\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          python3 -c \"import json,os,sys;L=[json.load(open(p)) for p in ('data/m1/status.json','data/k1m/status.json') if os.path.exists(p)];s=L[0] if L else {};m=s.get('more') or (s.get('alpaca') or {}).get('more');sys.exit(0 if m and s.get('new',0)>0 else 1)\" && gh workflow run kurse.yml --ref main -R \"$GITHUB_REPOSITORY\" && echo \"nächster Lauf gestartet\" || echo \"fertig – kein weiterer Lauf nötig\"\n";
   let arcMsg = '', arcSt = {};
@@ -579,8 +613,8 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
     const ageD = s.run ? (Date.now() - Date.parse(String(s.run).replace(' UTC', 'Z').replace(' ', 'T'))) / 864e5 : 0, stale = ageD > 2 ? `⚠ seit ${Math.floor(ageD)} Tagen kein Lauf mehr fertig geworden – bei GitHub unter Actions → Kursarchiv nachsehen (grau = abgebrochen) · ` : '';
     return `${stale}zuletzt ${s.run} · ${s.files} Dateien, ${String(s.mb).replace('.', ',')} MB${s.more ? ' · holt noch Historie nach' : ''}${al}${s.err && s.err.length ? ' · ' + s.err.length + ' Hinweis(e): ' + s.err.slice(0, 2).join(' / ') : ''}`; };
   window.OPS_ETA = etaTxt;
-  function jobRow(j){ const s0 = ST[j.st] || ['', ''], et = etaTxt(j), s = et ? [s0[0] + ' · ' + et, s0[1]] : s0; const age = Math.round((Date.now() - (j.te || j.t)) / 60000);
-    return `<div class="orow"><div class="grow"><b>${E(j.app)}</b> · ${E(j.what)}<small>${new Date(j.t).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}${j.msg ? ' · ' + E(j.msg) : ''}${j.url ? ` · <a href="${E(j.url)}" target="_blank" rel="noopener">Lauf ansehen</a>` : ''}</small></div><span class="ost ${s[1]}">${s[0]}</span></div>`; }
+  function jobRow(j){ const s = ST[j.st] || ['', ''], et = etaTxt(j); const age = Math.round((Date.now() - (j.te || j.t)) / 60000);
+    return `<div class="orow"><div class="grow"><b>${E(j.app)}</b> · ${E(j.what)}<small>${et ? '<b>' + et + '</b> · ' : ''}${new Date(j.t).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}${j.msg ? ' · ' + E(j.msg) : ''}${j.url ? ` · <a href="${E(j.url)}" target="_blank" rel="noopener">Lauf ansehen</a>` : ''}</small></div><span class="ost ${s[1]}">${s[0]}</span></div>`; }
   // v87 (Hub 53): Stand im Repo – Version und letzter Lauf je App direkt von GitHub (auch auf Geräten ohne eigene Upload-Liste)
   let RS = null, RSt = 0, RSbusy = false;
   async function repoStat(){ if (RSbusy || !tok() || (RS && Date.now() - RSt < 5 * 60e3)) return; RSbusy = true; const o = {};
@@ -591,14 +625,14 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
     RS = o; RSt = Date.now(); RSbusy = false; paint(); }
   const rsRow = a => { const x = (RS || {})[a]; if (!x) return `<div class="orow"><div class="grow"><b>${a}</b><small>lädt …</small></div></div>`; const R = x.run, when = R && R.t ? new Date(R.t).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '';
     return `<div class="orow"><div class="grow"><b>${a}</b> · ${x.v ? 'Version ' + x.v : E(x.err || '–')}<small>${R ? (R.st !== 'completed' ? 'Lauf läuft gerade' : R.c === 'success' ? 'letzter Lauf erfolgreich' : 'letzter Lauf: ' + E(R.c || '?')) + ' · ' + when + ' · ' + E(R.nm || '') : a === 'Finanzen' ? 'Seite ohne eigenen Lauf · online' : ''}</small></div>${R ? `<span class="ost ${R.st === 'completed' && R.c !== 'success' ? 'bad' : 'ok'}">${R.st === 'completed' && R.c === 'success' ? '✓' : R.st !== 'completed' ? '…' : '✗'}</span>` : x.v ? '<span class="ost ok">✓</span>' : ''}</div>`; };
-  function html(){ const has = !!tok(), J = jobs().slice().reverse(), K = JSON.parse(LG('ops_vapid') || 'null'); if (has) setTimeout(repoStat, 0);
+  function html(){ const has = !!tok(), J = jobs().concat(runRows()).sort((a, b) => b.t - a.t), K = JSON.parse(LG('ops_vapid') || 'null'); if (has) setTimeout(repoStat, 0);
     const up = `<h2>Update einspielen</h2><div class="card ops">
       ${has ? `<p class="note" style="margin-top:0">Neue Dateien von Claude hier auswählen – auch mehrere auf einmal. Die App erkennt an der ersten Zeile, wohin jede Datei gehört, und lädt nur neuere Versionen hoch.</p>
         <div class="obar"><button class="obtn pri" data-opspick>Dateien auswählen</button></div>
         ${pick.length ? pick.map(p => `<div class="orow"><div class="grow"><b>${E(p.app || p.name)}</b>${p.what ? ' · ' + E(p.what) : ''}<small>${E(p.name)}</small></div><span class="ost ${p.bad || p.err || (p.cur && p.v <= p.cur) ? 'bad' : p.go ? 'ok' : ''}">${E(p.bad || p.chk || '')}</span></div>`).join('')
           + `<div class="obar"><button class="obtn pri" data-opsgo ${pick.some(p => p.go) ? '' : 'disabled'}>Hochladen (${pick.filter(p => p.go).length})</button><button class="obtn" data-opsclr>Abbrechen</button></div>` : ''}
         <div class="ohd">Stand im Repo</div>${['Finanzen', 'Aktien', 'Krypto'].map(rsRow).join('')}
-        ${J.length ? `<div class="ohd">Uploads von diesem Gerät</div>${J.slice(0, 6).map(jobRow).join('')}<div class="obar"><button class="obtn" data-opsjc>Liste leeren</button></div>` : ''}`
+        ${J.length ? `<div class="ohd">Uploads und Läufe</div>${J.slice(0, 6).map(jobRow).join('')}<div class="obar"><button class="obtn" data-opsjc>Liste leeren</button></div>` : ''}`
       : `<p class="note" style="margin-top:0">Dafür braucht die App einmal einen eigenen GitHub-Schlüssel („Fine-grained token“). Er bleibt nur in diesem Browser.</p>`}
       <div class="ohd">GitHub-Schlüssel</div>
       ${has ? `<div class="orow"><div class="grow">Schlüssel gespeichert<small>gilt in allen drei Apps · ${E(tokMsg)}</small></div><button class="obtn" data-opschk>Prüfen</button><button class="obtn" data-opsdel>Löschen</button></div>`
@@ -635,7 +669,7 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
     else if (rec.length) { p.textContent = rec.map(j => `${j.st === 'ok' ? '✅' : '❌'} ${j.app} ${j.st === 'ok' ? 'fertig' : 'Fehler'}`).join(' · '); p.className = 'on'; }
     else p.className = ''; }
   window.OPS_AVDSYNC = async () => { if (!tok()) return false; if (!NC.Aktien) await nLoad('Aktien'); if (!NC.Aktien) return false; await nSave('Aktien'); return /gespeichert/.test(NS.Aktien || ''); };
-  window.OPS_HTML = () => { setTimeout(() => { if (tok()) { ['Aktien', 'Krypto'].forEach(a => { if (!NC[a] && !NS[a]) nLoad(a); }); poll(); } }, 0); return html(); };
+  window.OPS_HTML = () => { setTimeout(() => { if (tok()) { ['Aktien', 'Krypto'].forEach(a => { if (!NC[a] && !NS[a]) nLoad(a); }); poll(); runsLoad(); rlNext(); } }, 0); return html(); };
 
   // v46/119/37: das Auswahlfeld liegt fest außerhalb des Bereichs, der alle 10 s neu gezeichnet wird – sonst geht die Auswahl verloren, während ein Upload läuft
   const fin = () => { let i = document.getElementById('opsFileG'); if (!i) { i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.id = 'opsFileG'; i.setAttribute('data-opsfile', '');
@@ -647,7 +681,7 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
     const d = t.dataset;
     if (d.opsgo != null) upload();
     else if (d.opsclr != null) { pick = []; paint(); }
-    else if (d.opsjc != null) { saveJobs(jobs().filter(j => j.st === 'up' && Date.now() - j.t < 5 * 60e3)); }   // v55: alles weg außer einem Upload, der gerade wirklich läuft   // v62/130/45: hängengebliebene Uploads mit wegräumen
+    else if (d.opsjc != null) { LP('ops_rhide', String(Math.max(+LG('ops_rhide') || 0, ...RL.map(o => o.rid)))); saveJobs(jobs().filter(j => j.st === 'up' && Date.now() - j.t < 5 * 60e3)); }   // v55: alles weg außer einem Upload, der gerade wirklich läuft   // v62/130/45: hängengebliebene Uploads mit wegräumen
     else if (d.opssave != null) { const v = (document.querySelector('[data-opstok]') || {}).value || ''; if (!/^(github_pat_|ghp_)/.test(v.trim())) { tokMsg = 'Das sieht nicht wie ein GitHub-Schlüssel aus (beginnt mit „github_pat_“).'; paint(); return; }
       LP('gh_tok', v.trim()); tokMsg = 'gespeichert – prüfe …'; paint(); check(); }
     else if (d.opsdel != null) { if (sure('GitHub-Schlüssel aus diesem Browser löschen? Danach musst du ihn neu eingeben.')) { LP('gh_tok', null); tokMsg = 'gelöscht'; paint(); } }
