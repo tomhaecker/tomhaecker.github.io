@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 59 – 28.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 59"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 60 – 28.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 60"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -461,6 +461,7 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
 
   // Läufe nach dem Zusammenführen in GitHub: stehen in derselben Liste wie die Uploads. Nur Zusammenführen/Hochladen („push“) und
   // per Hand gestartete Läufe – keine regelmäßigen und keine, die ein Ablauf selbst nachstartet (Bot). Finanzen: Veröffentlichung der Seite.
+  const hlRun = r => /hyperliquid\.ya?ml/.test(r.path || '');      // v153/Krypto: Dauerschleife von Krypto (läuft fast immer) – zählt nirgends als Update-Lauf
   let RL = [], rlT = 0, rlBusy = false, rlTm = null;
   const rlBox = () => !document.hidden && !!document.getElementById('opsbox');
   async function verAt(app, repo, sha){ const k = repo + '|' + sha; let C = {}; try { C = JSON.parse(LG('ops_rver') || '{}'); } catch (e) {} if (C[k]) return C[k];
@@ -468,8 +469,8 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
       C[k] = c.v; LP('ops_rver', JSON.stringify(Object.fromEntries(Object.entries(C).slice(-20)))); return c.v; } catch (e) { return null; } }
   async function runsLoad(){ if (rlBusy || !tok() || Date.now() - rlT < 8000) return; rlBusy = true; clearTimeout(rlTm); const old = RL, out = [];
     for (const [app, repo] of Object.entries(REPOS)) { try { let W = [];
-        for (const ev of app === 'Finanzen' ? ['dynamic'] : ['push', 'workflow_dispatch']) W = W.concat((await gh(`/repos/${OW}/${repo}/actions/runs?event=${ev}&per_page=5`)).workflow_runs || []);
-        for (const x of W) { const done = x.status === 'completed', te = done ? Date.parse(x.updated_at) : null;
+        for (const ev of app === 'Finanzen' ? ['dynamic'] : ['push', 'workflow_dispatch']) W = W.concat((await gh(`/repos/${OW}/${repo}/actions/runs?event=${ev}&per_page=${app === 'Krypto' ? 15 : 5}`)).workflow_runs || []);
+        for (const x of W.filter(x => !hlRun(x))) { const done = x.status === 'completed', te = done ? Date.parse(x.updated_at) : null;
           if (done && Date.now() - te > 60 * 60e3) continue;
           if (app === 'Finanzen' ? !/pages/i.test(x.path || x.name || '') : /\[bot\]$/.test((x.triggering_actor || {}).login || '')) continue;
           const main = app === 'Finanzen' || /update\.ya?ml$/.test(x.path || ''), v = main ? await verAt(app, repo, x.head_sha) : null;
@@ -492,7 +493,7 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
   let pt = null;
   async function poll(){ clearTimeout(pt); const J = jobs(), act = J.filter(j => j.sha && (j.st === 'pushed' || j.st === 'run'));
     if (!act.length || !tok()) return;
-    for (const j of act) { try { const r = await gh(`/repos/${OW}/${j.repo}/actions/runs?head_sha=${j.sha}&per_page=10`), RR = r.workflow_runs || [];
+    for (const j of act) { try { const r = await gh(`/repos/${OW}/${j.repo}/actions/runs?head_sha=${j.sha}&per_page=10`), RR = (r.workflow_runs || []).filter(x => !hlRun(x));
         // v52/124/40: alle Abläufe zu diesem Upload beachten – der Hauptlauf (update.yml) zählt; „fertig“ erst, wenn keiner mehr läuft
         const main = RR.find(x => /update\.ya?ml$/.test(x.path || '')) || RR.find(x => !/pages/i.test(x.name || '')) || RR[0], busy = RR.find(x => x.status !== 'completed');
         let run = main; if (run && run.status === 'completed' && busy) run = Object.assign({}, busy);
@@ -508,7 +509,7 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
   // ---------- Benachrichtigungen
   const NT = {
     Aktien: [['fail', 'Lauf fehlgeschlagen', 1], ['ver', 'Update fertig (neue Version online)', 1], ['zbd', 'Depotwert oder Favorit in der Kaufzone', 1], ['crash', 'Crash-Barometer „hoch“, Trendbruch, Welt-ETF unter 10-Monats-Linie', 1],
-      ['avd', 'Altersvorsorge: umschichten (gewählte Strategie)', 1], ['lb', 'Kauf-Limit erreicht oder nah (Depot und Favoriten)', 1], ['ls', 'Verkaufs-Limit erreicht oder nah (nur Depot, vorerst nur zur Info)', 0], ['zba', 'Andere Aktie in der Kaufzone', 0], ['zs', 'Aktie in der Verkaufszone', 0], ['n3', 'Alle 3 Kauf-Hürden erfüllt', 0], ['week', 'Wochenbericht', 0]],
+      ['avd', 'Altersvorsorge: umschichten (gewählte Strategie)', 1], ['lb', 'Kauf-Limit erreicht oder nah (Depot und Favoriten)', 1], ['ls', 'Verkaufs-Limit erreicht oder nah (nur Depot, vorerst nur zur Info)', 0], ['zba', 'Andere Aktie in der Kaufzone', 0], ['zs', 'Aktie in der Verkaufszone', 0], ['n3', 'Alle 3 Kauf-Hürden erfüllt', 0], ['cot', 'COT-Bericht: große Spekulanten drehen oder sind extrem (Gold, Silber, S&P 500)', 0], ['week', 'Wochenbericht', 0]],
     Krypto: [['fail', 'Lauf fehlgeschlagen', 1], ['ver', 'Update fertig (neue Version online)', 1], ['sig', 'Bitcoin-Signal der Haupt-Strategie (Kauf, Verkauf, Stop, Nachkauf)', 1], ['hl', 'Top-Trader (Hyperliquid) wechseln stark die Seite bei Bitcoin oder Ether', 1], ['hlaus', 'Hyperliquid-Lauf fällt aus', 1], ['week', 'Wochenbericht', 0]]};
   const NC = {}, NS = {};   // geladene Einstellungen je Sparte, Speicher-Status
   async function nLoad(app){ if (!tok()) return; NS[app] = 'lädt …'; paint();
@@ -591,12 +592,16 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
   const etaTxt = j => { if (!['run', 'pub', 'queue'].includes(j.st) || !j.dur || !j.rs) return ''; const left = (j.rs + j.dur * 1000 - Date.now()) / 60000;
     return left > 0 ? `noch ca. ${Math.max(1, Math.round(left))} Min.` : 'dauert länger als sonst'; };
   // v62/130/45: Kursarchiv – eigene Steuerdatei kurse.yml in beiden Repos, sammelt täglich Minutenkurse in den Zweig „kurse“
-  const KURSE_YML = "# Kursarchiv – Minutenkurse sammeln (eigener kleiner Lauf, getrennt vom großen) – Stand v63/v131 · Finanzen 46: macht von selbst weiter, bis die Historie komplett ist · Finanzen 55: 240 Min statt 300, damit GitHub den Lauf nicht abbricht\nname: Kursarchiv\n\non:\n  schedule:\n    - cron: \"41 6 * * *\"   # täglich früh (UTC), nach US-Börsenschluss\n  workflow_dispatch:\n\npermissions:\n  contents: write\n  actions: write      # nur um sich selbst noch einmal zu starten, solange Historie fehlt\n\nconcurrency:\n  group: kurse\n  cancel-in-progress: false\n\njobs:\n  archiv:\n    runs-on: ubuntu-latest\n    timeout-minutes: 340\n    steps:\n      - name: Code holen\n        uses: actions/checkout@v4\n        with:\n          path: code\n      - name: Archiv-Zweig vorbereiten (nur die Liste, ohne die Dateien herunterzuladen)\n        env:\n          TOKEN: ${{ github.token }}\n        run: |\n          URL=\"https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}\"\n          if git ls-remote --exit-code --heads \"$URL\" kurse >/dev/null 2>&1; then\n            git clone -q --depth 1 --filter=blob:none --no-checkout --branch kurse \"$URL\" data\n            cd data && git reset -q\n            git ls-tree -r -l HEAD > ../vorhanden.txt\n            git checkout HEAD -- m1/status.json 2>/dev/null || true\n            git checkout HEAD -- k1m/status.json 2>/dev/null || true\n          else\n            mkdir data && cd data && git init -q -b kurse && git remote add origin \"$URL\" && : > ../vorhanden.txt\n          fi\n          git config user.name \"Kursarchiv\"\n          git config user.email \"kursarchiv@users.noreply.github.com\"\n      - name: Minutenkurse holen und speichern\n        env:\n          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}\n          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}\n          ARCHIV_MIN: \"240\"\n        run: python3 code/update.py --archiv data\n      - name: Weitermachen, falls noch Historie fehlt\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          python3 -c \"import json,os,sys;L=[json.load(open(p)) for p in ('data/m1/status.json','data/k1m/status.json') if os.path.exists(p)];s=L[0] if L else {};m=s.get('more') or (s.get('alpaca') or {}).get('more');sys.exit(0 if m and s.get('new',0)>0 else 1)\" && gh workflow run kurse.yml --ref main -R \"$GITHUB_REPOSITORY\" && echo \"nächster Lauf gestartet\" || echo \"fertig – kein weiterer Lauf nötig\"\n";
+  const KURSE_YML = "# Kursarchiv – Minutenkurse sammeln (eigener kleiner Lauf, getrennt vom großen) – Stand v63/v131 · Finanzen 46: macht von selbst weiter, bis die Historie komplett ist · Finanzen 55: 240 Min statt 300, damit GitHub den Lauf nicht abbricht · Aktien 94: Liste ohne Dateigrößen (sonst lädt git jede Datei einzeln und der Lauf hängt stundenlang) · Aktien 95: Secret DATEN_KEY für das eigene Daten-Repo, Vorbereiten höchstens 20 Minuten\nname: Kursarchiv\n\non:\n  schedule:\n    - cron: \"41 6 * * *\"   # täglich früh (UTC), nach US-Börsenschluss\n  workflow_dispatch:\n\npermissions:\n  contents: write\n  actions: write      # nur um sich selbst noch einmal zu starten, solange Historie fehlt\n\nconcurrency:\n  group: kurse\n  cancel-in-progress: false\n\njobs:\n  archiv:\n    runs-on: ubuntu-latest\n    timeout-minutes: 340\n    steps:\n      - name: Code holen\n        uses: actions/checkout@v4\n        with:\n          path: code\n      - name: Archiv-Zweig vorbereiten (nur die Liste, ohne die Dateien herunterzuladen)\n        timeout-minutes: 20\n        env:\n          TOKEN: ${{ github.token }}\n        run: |\n          URL=\"https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}\"\n          if git ls-remote --exit-code --heads \"$URL\" kurse >/dev/null 2>&1; then\n            git clone -q --depth 1 --filter=blob:none --no-checkout --branch kurse \"$URL\" data\n            cd data && git reset -q\n            git ls-tree -r HEAD > ../vorhanden.txt\n            git checkout HEAD -- m1/status.json 2>/dev/null || true\n            git checkout HEAD -- k1m/status.json 2>/dev/null || true\n          else\n            mkdir data && cd data && git init -q -b kurse && git remote add origin \"$URL\" && : > ../vorhanden.txt\n          fi\n          git config user.name \"Kursarchiv\"\n          git config user.email \"kursarchiv@users.noreply.github.com\"\n      - name: Minutenkurse holen und speichern\n        env:\n          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}\n          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}\n          DATEN_KEY: ${{ secrets.DATEN_KEY }}\n          ARCHIV_MIN: \"240\"\n        run: python3 code/update.py --archiv data\n      - name: Weitermachen, falls noch Historie fehlt\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          python3 -c \"import json,os,sys;L=[json.load(open(p)) for p in ('data/m1/status.json','data/k1m/status.json') if os.path.exists(p)];s=L[0] if L else {};m=s.get('more') or (s.get('alpaca') or {}).get('more');sys.exit(0 if m and s.get('new',0)>0 else 1)\" && gh workflow run kurse.yml --ref main -R \"$GITHUB_REPOSITORY\" && echo \"nächster Lauf gestartet\" || echo \"fertig – kein weiterer Lauf nötig\"\n";
   let arcMsg = '', arcSt = {};
+  // Finanzen 60: „Einrichten“ überschreibt nie eine neuere oder fremde Fassung im Repo. Krypto rechnet seine Speichergrenze aus den Dateigrößen
+  // („ls-tree -r -l“) – die Fassung ohne Größen würde sie dort abschalten. Bis Krypto umgestellt ist, wird dort nur angelegt, was ganz fehlt.
+  const ymlKopf = t => String(t).split('\n')[0].trim(), ymlFuer = app => app === 'Krypto' ? KURSE_YML.replace('ls-tree -r HEAD', 'ls-tree -r -l HEAD') : KURSE_YML;
+  const ymlAlt = (app, t) => app !== 'Krypto' && ymlKopf(KURSE_YML).startsWith(ymlKopf(t));
   async function arcSetup(){ arcMsg = 'richte ein …'; paint(); const out = [];
     for (const app of ['Aktien', 'Krypto']) { const repo = REPOS[app], path = '.github/workflows/kurse.yml';
-      try { let sha; try { const j = await gh(`/repos/${OW}/${repo}/contents/${path}`); sha = j.sha; if (ub64(j.content) === KURSE_YML) { out.push(app + ': schon aktuell ✓'); continue; } } catch (e) { if (e.status !== 404) throw e; }
-        await gh(`/repos/${OW}/${repo}/contents/${path}`, {method: 'PUT', body: Object.assign({message: 'Kursarchiv: Steuerdatei kurse.yml', content: b64(KURSE_YML)}, sha ? {sha} : {})});
+      try { let sha; try { const j = await gh(`/repos/${OW}/${repo}/contents/${path}`); sha = j.sha; const t = ub64(j.content); if (t === ymlFuer(app)) { out.push(app + ': schon aktuell ✓'); continue; } if (!ymlAlt(app, t)) { out.push(app + ': bleibt, wie sie ist ✓ (im Repo liegt eine eigene oder neuere Fassung)'); continue; } } catch (e) { if (e.status !== 404) throw e; }
+        await gh(`/repos/${OW}/${repo}/contents/${path}`, {method: 'PUT', body: Object.assign({message: 'Kursarchiv: Steuerdatei kurse.yml', content: b64(ymlFuer(app))}, sha ? {sha} : {})});
         out.push(app + ': eingerichtet ✓'); }
       catch (e) { out.push(app + ': ' + errTxt(e)); } }
     arcMsg = out.join(' · ') + ' – läuft täglich gegen 7:41 Uhr, oder jetzt mit „Jetzt sammeln“.'; paint(); arcLoad(); }
@@ -606,12 +611,22 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
     arcMsg = out.join(' · '); paint(); }
   async function arcLoad(){ if (!tok()) return;
     for (const [app, base] of [['Aktien', 'm1'], ['Krypto', 'k1m']]) { try { const j = await gh(`/repos/${OW}/${REPOS[app]}/contents/${base}/status.json?ref=kurse`); arcSt[app] = JSON.parse(ub64(j.content)); }
-      catch (e) { arcSt[app] = e.status === 404 ? {none: 1} : {e: errTxt(e)}; } }
+      catch (e) { arcSt[app] = e.status === 404 ? {none: 1} : {e: errTxt(e)}; }
+      // v95: Daten-Repo der App (Krypto führt dort einen eigenen Stand, bei Aktien steht alles im Stand oben)
+      if (!arcSt[app].orte) { try { const j = await gh(`/repos/${OW}/${app}-Kurse/contents/${base}/status.json?ref=kurse`); arcSt[app].zwei = JSON.parse(ub64(j.content)); } catch (e) {} } }
     paint(); }
-  const arcLine = app => { const s = arcSt[app]; if (!s) return 'lädt …'; if (s.none) return 'noch nichts gesammelt'; if (s.e) return s.e;
-    const a = s.alpaca, al = !a ? '' : a.info ? ' · Alpaca: ' + a.info : ` · Alpaca-Historie: ${a.done} von ${a.syms} Werten${a.more ? ' (läuft weiter)' : ' ✓'}, ${String(a.mb || 0).replace('.', ',')} MB`;
-    const ageD = s.run ? (Date.now() - Date.parse(String(s.run).replace(' UTC', 'Z').replace(' ', 'T'))) / 864e5 : 0, stale = ageD > 2 ? `⚠ seit ${Math.floor(ageD)} Tagen kein Lauf mehr fertig geworden – bei GitHub unter Actions → Kursarchiv nachsehen (grau = abgebrochen) · ` : '';
-    return `${stale}zuletzt ${s.run} · ${s.files} Dateien, ${String(s.mb).replace('.', ',')} MB${s.more ? ' · holt noch Historie nach' : ''}${al}${s.err && s.err.length ? ' · ' + s.err.length + ' Hinweis(e): ' + s.err.slice(0, 2).join(' / ') : ''}`; };
+  // v95: Kursarchiv – letzter fertiger Lauf, Größe je Speicherort, Warnung ab 800 MB, Umzug ins Daten-Repo. Für Aktien und Krypto gleich aufgebaut.
+  const arcT = x => { const t = Date.parse(String(x || '').replace(' UTC', 'Z').replace(' ', 'T')); return isNaN(t) ? 0 : t; }, arcD = x => { const t = arcT(x); return t ? new Date(t).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) + ' Uhr' : '–'; }, arcN = v => Math.round(v || 0).toLocaleString('de-DE');
+  const arcOrte = (app, s) => Object.entries(s.orte || Object.assign({[REPOS[app]]: [s.mb, s.files]}, s.zwei ? {[app + '-Kurse']: [s.zwei.mb, s.zwei.files]} : {}));
+  function arcHtml(app){ const s = arcSt[app], L = [], P = (t, w) => L.push(`<small${w ? ' style="color:#f59e0b"' : ''}>${E(t)}</small>`); if (!s || s.none || s.e) { P(!s ? 'lädt …' : s.e || 'noch nichts gesammelt'); return L.join(''); }
+    const st = s.laeuft ? arcT(s.laeuft === 1 ? s.run : s.laeuft) : 0, ja = st && Date.now() - st < 6 * 36e5, fe = s.fertig || (s.laeuft ? null : s.run), alt = (Date.now() - arcT(fe || s.run)) / 864e5;
+    P('Letzter fertiger Lauf: ' + (fe ? arcD(fe) : 'unbekannt'), alt > 2); if (ja) P(`Läuft gerade, seit ${arcD(s.laeuft === 1 ? s.run : s.laeuft)}`); else if (st) P(`⚠ Der Lauf vom ${arcD(s.laeuft === 1 ? s.run : s.laeuft)} ist abgebrochen.`, 1);
+    if (alt > 2 && !ja) P(`⚠ Seit ${Math.floor(alt)} Tagen kein Lauf mehr fertig. Bei GitHub unter Actions → Kursarchiv nachsehen (grau = abgebrochen).`, 1);
+    arcOrte(app, s).forEach(([r, v]) => { P(`Speicher ${r}: ${arcN(v[0])} MB, ${arcN(v[1])} Dateien`, v[0] >= 800); if (v[0] >= 800) P(`⚠ ${r} ist bald voll (Richtwert 1.000 MB).${r === 'Aktien-Kurse' ? ` Bitte öffentliches Repo „Aktien-Kurse-${new Date().getFullYear() + (new Date().getMonth() > 10 ? 1 : 0)}“ leer anlegen und im Daten-Key erlauben.` : ''}`, 1); });
+    const a = s.alpaca; if (a) P(a.info ? 'Alpaca: ' + a.info : `Alpaca-Historie: ${a.done} von ${a.syms} Werten${a.more ? ' (läuft weiter)' : ' ✓'}`); if (s.more) P('Holt noch Historie nach');
+    const u = s.umzug; if (u) P(u.gesamt ? `Umzug nach Aktien-Kurse fertig am ${u.gesamt.am.split('-').reverse().join('.')}: ${arcN(u.gesamt.dateien[1])} Dateien, ${arcN(u.gesamt.zeilen[1])} Zeilen, nichts verloren ✓` : u.ok ? `Umzug nach Aktien-Kurse: alles kopiert und geprüft (${arcN(u.dateien[1])} Dateien, ${arcN(u.zeilen[1])} Zeilen) ✓. Aufgeräumt wird beim nächsten Lauf ab morgen.` : u.streit ? `⚠ Umzug nach Aktien-Kurse: ${arcN(u.streit)} Dateien passen nicht zusammen. Es wurde nichts gelöscht, bitte Claude Bescheid sagen.` : `Umzug nach Aktien-Kurse läuft: noch ${arcN(u.offen)} Dateien. Es wird nichts gelöscht, bevor alles geprüft ist.`);
+    if (s.daten && s.daten !== 'ok') P(s.daten === 'kein Schlüssel' ? 'Hinweis: Noch kein eigenes Daten-Repo. Öffentliches Repo „Aktien-Kurse“ leer anlegen, im Daten-Key erlauben (Contents: Read and write) und den Schlüssel im Aktien-Dashboard als Secret DATEN_KEY speichern. Bis dahin läuft alles wie bisher.' : `⚠ Daten-Repo Aktien-Kurse: ${s.daten}. Bitte prüfen, ob es das Repo gibt und ob der Daten-Key es mit „Contents: Read and write“ erlaubt. Bis dahin läuft alles wie bisher.`, s.daten !== 'kein Schlüssel');
+    if (s.err && s.err.length) P(`${s.err.length} Hinweis(e): ${s.err.slice(0, 2).join(' / ')}`); return L.join(''); }
   window.OPS_ETA = etaTxt;
   function jobRow(j){ const s = ST[j.st] || ['', ''], et = etaTxt(j); const age = Math.round((Date.now() - (j.te || j.t)) / 60000);
     return `<div class="orow"><div class="grow"><b>${E(j.app)}</b> · ${E(j.what)}<small>${et ? '<b>' + et + '</b> · ' : ''}${new Date(j.t).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}${j.msg ? ' · ' + E(j.msg) : ''}${j.url ? ` · <a href="${E(j.url)}" target="_blank" rel="noopener">Lauf ansehen</a>` : ''}</small></div><span class="ost ${s[1]}">${s[0]}</span></div>`; }
@@ -620,11 +635,12 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
   async function repoStat(){ if (RSbusy || !tok() || (RS && Date.now() - RSt < 5 * 60e3)) return; RSbusy = true; const o = {};
     for (const [a, r] of Object.entries(REPOS)) { const x = {};
       try { const c = ident(await gh(`/repos/${OW}/${r}/contents/${a === 'Finanzen' ? 'index.html' : 'update.py'}`, {raw: true})); x.v = c && c.v; } catch (e) { x.err = 'Version nicht lesbar'; }
-      if (a !== 'Finanzen') try { const j = await gh(`/repos/${OW}/${r}/actions/runs?per_page=1`); const w = (j.workflow_runs || [])[0]; if (w) x.run = {st: w.status, c: w.conclusion, t: w.updated_at, nm: w.name, url: w.html_url}; } catch (e) {}
+      if (a !== 'Finanzen') try { const j = await gh(`/repos/${OW}/${r}/actions/runs?per_page=30`); const w = (j.workflow_runs || []).filter(x => !hlRun(x))[0]; if (w) x.run = {st: w.status, c: w.conclusion, t: w.updated_at, nm: w.name, url: w.html_url}; } catch (e) {}
+      if (a === 'Krypto') try { const L = (JSON.parse(await gh(`/repos/${OW}/${r}/contents/data/hl/runs.json?ref=hl-daten`, {raw: true})).r || []).filter(y => y.ok && !/^keine /.test(y.err || '')); x.hl = L.length ? L[L.length - 1].t * 1000 : null; } catch (e) {}      // v153
       o[a] = x; }
     RS = o; RSt = Date.now(); RSbusy = false; paint(); }
   const rsRow = a => { const x = (RS || {})[a]; if (!x) return `<div class="orow"><div class="grow"><b>${a}</b><small>lädt …</small></div></div>`; const R = x.run, when = R && R.t ? new Date(R.t).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '';
-    return `<div class="orow"><div class="grow"><b>${a}</b> · ${x.v ? 'Version ' + x.v : E(x.err || '–')}<small>${R ? (R.st !== 'completed' ? 'Lauf läuft gerade' : R.c === 'success' ? 'letzter Lauf erfolgreich' : 'letzter Lauf: ' + E(R.c || '?')) + ' · ' + when + ' · ' + E(R.nm || '') : a === 'Finanzen' ? 'Seite ohne eigenen Lauf · online' : ''}</small></div>${R ? `<span class="ost ${R.st === 'completed' && R.c !== 'success' ? 'bad' : 'ok'}">${R.st === 'completed' && R.c === 'success' ? '✓' : R.st !== 'completed' ? '…' : '✗'}</span>` : x.v ? '<span class="ost ok">✓</span>' : ''}</div>`; };
+    return `<div class="orow"><div class="grow"><b>${a}</b> · ${x.v ? 'Version ' + x.v : E(x.err || '–')}<small>${R ? (R.st !== 'completed' ? 'Lauf läuft gerade' : R.c === 'success' ? 'letzter Lauf erfolgreich' : 'letzter Lauf: ' + E(R.c || '?')) + ' · ' + when + ' · ' + E(R.nm || '') : a === 'Finanzen' ? 'Seite ohne eigenen Lauf · online' : ''}${x.hl ? `<br>Hyperliquid zuletzt: ${new Date(x.hl).toLocaleString('de-DE', Object.assign(Date.now() - x.hl > 20 * 3600e3 ? {day: '2-digit', month: '2-digit'} : {}, {hour: '2-digit', minute: '2-digit'}))}` : ''}</small></div>${R ? `<span class="ost ${R.st === 'completed' && R.c !== 'success' ? 'bad' : 'ok'}">${R.st === 'completed' && R.c === 'success' ? '✓' : R.st !== 'completed' ? '…' : '✗'}</span>` : x.v ? '<span class="ost ok">✓</span>' : ''}</div>`; };
   function html(){ const has = !!tok(), J = jobs().concat(runRows()).sort((a, b) => b.t - a.t), K = JSON.parse(LG('ops_vapid') || 'null'); if (has) setTimeout(repoStat, 0);
     const up = `<h2>Update einspielen</h2><div class="card ops">
       ${has ? `<p class="note" style="margin-top:0">Neue Dateien von Claude hier auswählen – auch mehrere auf einmal. Die App erkennt an der ersten Zeile, wohin jede Datei gehört, und lädt nur neuere Versionen hoch.</p>
@@ -654,8 +670,8 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
           <div class="obar"><button class="obtn" data-opyml>Steuerdateien ergänzen</button></div>${ymlMsg ? `<p class="note">${E(ymlMsg)}</p>` : ''}
           <p class="note">Android kann App-Benachrichtigungen im Stromsparmodus verzögern – Telegram läuft deshalb vorerst parallel weiter.</p>` : ''}`}
     </div>`;
-    const arc = has ? `<h2>Kursarchiv</h2><div class="card ops"><p class="note" style="margin-top:0">Sammelt jeden Tag Minutenkurse in einem eigenen kleinen Lauf – Aktien täglich über Yahoo, US-Aktien zusätzlich ab 2016 über Alpaca nachgeholt (Secrets ALPACA_KEY und ALPACA_SECRET im Aktien-Repo), Bitcoin und Ethereum ab 2017, die 10 größten Coins ab jetzt. Liegt im Zweig „kurse“ der Repos, der große Lauf wird dadurch nicht langsamer. Nur öffentliche Kurse.</p>
-      <div class="orow"><div class="grow"><b>Aktien</b><small>${E(arcLine('Aktien'))}</small></div></div><div class="orow"><div class="grow"><b>Krypto</b><small>${E(arcLine('Krypto'))}</small></div></div>
+    const arc = has ? `<h2>Kursarchiv</h2><div class="card ops"><p class="note" style="margin-top:0">Sammelt jeden Tag Minutenkurse in einem eigenen kleinen Lauf – Aktien täglich über Yahoo, US-Aktien zusätzlich ab 2016 über Alpaca nachgeholt (Secrets ALPACA_KEY und ALPACA_SECRET im Aktien-Repo), Bitcoin und Ethereum ab 2017, die 10 größten Coins ab jetzt. Liegt im Zweig „kurse“ der Repos und in den Daten-Repos Aktien-Kurse und Krypto-Kurse, der große Lauf wird dadurch nicht langsamer. Nur öffentliche Kurse.</p>
+      ${['Aktien', 'Krypto'].map(a => `<div class="orow"><div class="grow"><b>${a}</b>${arcHtml(a)}</div></div>`).join('')}
       <div class="obar"><button class="obtn pri" data-oparc>Einrichten</button><button class="obtn" data-oparcrun>Jetzt sammeln</button></div>${arcMsg ? `<p class="note">${E(arcMsg)}</p>` : ''}</div>` : '';
     if (has && !arcSt.Aktien && !arcLoad._t) { arcLoad._t = 1; setTimeout(arcLoad, 300); }
     return `<div id="opsbox">${up}${no}${arc}</div>`; }
@@ -940,6 +956,23 @@ async function buildCurve(){ const S = stockPos(), K = cryptoPos(), dates = [];
   ACC.forEach(a => accWalk(a, end, (d, v, dep) => { if (d >= start) { parts[2][d - start] += v; inv[2][d - start] += dep; } }));
   for (let d = 0; d < N; d++) tot[d] = parts[0][d] + parts[1][d] + parts[2][d];
   CURVE = {start, tot, parts, inv, cash0, undated: undS || K.some(x => x.L.some(t => !t.d))}; }
+// ---------- v60: Vermögensstand je Tag festhalten – nur auf Toms Geräten (hub_hist: im Tresor verschlüsselt, im verschlüsselten Abgleich, in der Sicherung), nie im Repo.
+// Je Tag [Gesamt, Aktien & ETFs, Krypto, Konten, Notreserve, eingesetzt Aktien, eingesetzt Krypto, Uhrzeit]. Einträge von Anfang Dezember haben nur die ersten vier Werte.
+function histSave(){ try {
+  if (window.HubLock && (HubLock.locked() || !HubLock.ready())) return; const d = today(); if (d !== T0) return;   // gesperrt oder über Mitternacht offen: nichts schreiben
+  const has = k => Object.values(J(k, {}) || {}).some(L => L && L.length); if ((has('ak_pos') && !AK) || (has('pos') && !KR)) return;   // Kurse fehlen: lieber kein Stand als ein falscher
+  const x = sums(), r = v => Math.round(v * 100) / 100, res = Math.min(Math.max(0, +SET.res || 0), Math.max(0, x.sA)), N = [x.tot, x.sS, x.sK, x.sA, res, x.cS, x.cK].map(r);
+  if (!N.every(isFinite) || !N.some(v => v)) return;
+  const H = J('hub_hist', {}) || {}, o = H[d], t = Date.now();
+  if (o && o.length > 7) { const eig = [3, 4, 5, 6].some(i => o[i] !== N[i]), neu = N.some((v, i) => v !== o[i]); if (!neu || (!eig && t - o[7] < 3 * 36e5)) return; }   // reine Kursänderung höchstens alle 3 Stunden, sonst gleicht der Abgleich ständig ab
+  H[d] = N.concat(t); LS('hub_hist', JSON.stringify(H)); } catch (e) {} }
+// erst den Abgleich abwarten, damit der Stand vom anderen Gerät schon da ist
+let histOk = false;
+async function histStart(){ const t0 = performance.timeOrigin || Date.now(), S = window.HubSync; for (let i = 0; i < 20 && S && S.on() && !(((S.status() || {}).at || 0) >= t0); i++) await new Promise(r => setTimeout(r, 500)); histOk = true; histSave(); }
+function histHtml(){ const H = J('hub_hist', {}) || {}, D = Object.keys(H).sort().reverse(), dt = d => new Date(d + 'T12:00:00').toLocaleDateString('de-DE');
+  const row = (d, i) => { const h = H[d], p = H[D[i + 1]], g = p ? h[0] - p[0] : null; return `<div class="hl"><span>${dt(d)}<br><small class="mut">Aktien ${eur(h[1])} · Krypto ${eur(h[2])} · Konten ${eur(h[3])}</small></span><span style="text-align:right"><b>${eur(h[0])}</b>${g == null ? '' : `<br><small class="${cls(g)}">${sg(g)}</small>`}</span></div>`; };
+  return `<p class="note" style="margin-top:0">An jedem Tag, an dem du Finanzen öffnest, merkt sich die App deinen Vermögensstand. Nur auf deinen Geräten, nie öffentlich. Der Abgleich und „Sichern“ nehmen ihn mit. Die Kurve auf der Übersicht wird weiter aus Käufen und Kursen berechnet.</p>
+    ${D.length ? `<p class="note"><b>${D.length} ${D.length === 1 ? 'Tag' : 'Tage'}</b> gespeichert, seit ${dt(D[D.length - 1])}. Die Veränderung enthält auch Ein- und Auszahlungen.</p>${D.slice(0, 10).map(row).join('')}${D.length > 10 ? `<details><summary class="note" style="cursor:pointer">${D.length - 10} ältere anzeigen</summary>${D.slice(10).map((d, i) => row(d, i + 10)).join('')}</details>` : ''}` : '<p class="note">Noch kein Stand gespeichert.</p>'}`; }
 // ---------- Seiten
 let tab = 'home', chart = null, accSel = -1, bookTy = 'in';
 const ICS = {s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
@@ -1074,7 +1107,7 @@ function accHtml(){ const i = accSel, a = ACC[i]; if (!a) { tab = 'home'; return
       <div class="btnrow"><button class="chip" data-adel="${i}">Konto löschen</button></div></div>`; }
 function syncHtml(){ const S = window.HubSync; if (!S) return '<p class="note">Nicht verfügbar.</p>'; const x = S.status();
   if (S.on()) return `<p style="margin:0"><span class="pill">eingeschaltet</span></p><p class="note">${x ? `${x.ok ? '✓' : '<span class="warn">!</span>'} ${esc(x.m)} · ${new Date(x.at).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'})}` : 'Noch kein Abgleich.'}</p>
-    <p class="note">Abgeglichen werden Konten, Notreserve, Aktien- und Krypto-Positionen und Favoriten – verschlüsselt mit deinem Passwort. Das passiert beim Öffnen jeder Seite und alle 15 Sekunden, wenn sich etwas geändert hat.</p>
+    <p class="note">Abgeglichen werden Konten, Notreserve, Vermögensstände, Aktien- und Krypto-Positionen und Favoriten – verschlüsselt mit deinem Passwort. Das passiert beim Öffnen jeder Seite und alle 15 Sekunden, wenn sich etwas geändert hat.</p>
     <div class="btnrow"><button class="chip on" data-sy="now">Jetzt abgleichen</button><button class="chip" data-sy="off">Ausschalten</button></div>`;
   return `<p class="note" style="margin-top:0">Damit Handy und PC immer dieselben Daten haben. Deine Daten werden <b>auf dem Gerät</b> mit deinem Passwort verschlüsselt und dann in einem geheimen Speicher (Gist) in deinem GitHub-Konto abgelegt. Ohne Passwort kann niemand etwas damit anfangen – auch GitHub nicht.</p>
     <p class="note"><b>1.</b> <a href="https://github.com/settings/tokens/new?scopes=gist&description=Finanzen%20Abgleich" target="_blank" rel="noopener">GitHub-Schlüssel erstellen</a> (Häkchen nur bei „gist“, Ablauf „No expiration“) und den Schlüssel kopieren.<br><b>2.</b> Hier einfügen, Passwort wählen, „Verbinden“. Auf dem zweiten Gerät denselben Schlüssel und dasselbe Passwort.</p>
@@ -1095,6 +1128,7 @@ function moreHtml(){ return `${window.OPS_HTML ? OPS_HTML() : ''}<h2>Bilder für
       ${[['core', 'Kern mindestens', 'z. B. 60'], ['stk', 'Einzelaktie höchstens', 'z. B. 5'], ['kr', 'Krypto insgesamt höchstens', 'z. B. 10'], ['sec', 'Ein Sektor höchstens', 'z. B. 20']].map(([k, l, ph]) => `<div class="strow"><b>${l}</b><span class="suf"><input class="inp" type="number" inputmode="decimal" min="0" max="100" step="any" data-rule="${k}" value="${(SET.rules || {})[k] ?? ''}" placeholder="${ph}" style="width:90px"> %</span></div>`).join('')}
       <p class="note">Breite ETFs wie All-World zählen zu keinem Sektor – die Sektor-Grenze gilt für Einzelaktien und Branchen-ETFs.</p>
       <p class="note"><b>Kern</b> = breite Welt-ETFs (All-World, ACWI, MSCI World). <b>Satelliten</b> = Einzelaktien, Länder-, Branchen- und Themen-ETFs, Rohstoffe und Krypto. Gerechnet vom investierten Geld – Konten und Notreserve zählen nicht mit.</p></div>
+    <h2>Vermögensstand</h2><div class="card">${histHtml()}</div>
     <h2>Start der Kurven</h2><div class="card"><p class="note" style="margin-top:0">Für jede Linie im Chart: ab Beginn oder ab einem bestimmten Tag (z. B. ab dem Tag, an dem alle Konten eingetragen waren). Davor wird die Linie nicht gezeigt; in der %-Ansicht startet sie an diesem Tag bei 0 %.</p>
       ${[['g', 'Gesamt'], ['c', 'Verfügbares Kapital'], ['a', 'Aktien & ETFs'], ['k', 'Krypto'], ['r', 'Notreserve']].map(([k, l]) => { const v = (SET.st || {})[k] || ''; return `<div class="strow"><b>${l}</b><span class="pseg"><button data-stk="${k}" data-stm="0" class="${v ? '' : 'on'}">von Beginn</button><button data-stk="${k}" data-stm="1" class="${v ? 'on' : ''}">ab Datum</button></span><input class="inp" type="date" id="st_${k}" value="${esc(v)}" max="${T0}"${v ? '' : ' hidden'}></div>`; }).join('')}</div>
     <h2>Fingerabdruck-Sperre</h2><div class="card">${lockHtml()}</div>
@@ -1207,7 +1241,7 @@ document.addEventListener('change', e => { const x = e.target; if (!x.dataset) r
   else if (x.dataset.txc) { C.calc = C.calc || {}; C.calc[x.dataset.txc] = x.dataset.txc === 'i' ? (x.value === '' ? null : +x.value) : (isFinite(v) ? v : 0); }
   else return; setSave(); const y = window.scrollY; render(); window.scrollTo(0, y); });
 
-function render(){ document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'acc' && b.dataset.tab === 'home'))); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
+function render(){ if (histOk) histSave(); document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab || (tab === 'acc' && b.dataset.tab === 'home'))); if (chart) { try { chart.remove(); } catch (e) {} chart = null; }
   $('main').innerHTML = tab === 'home' ? homeHtml() : tab === 'acc' ? accHtml() : tab === 'book' ? bookHtml() : tab === 'tax' ? taxHtml() : moreHtml(); if (window.deskGroup) deskGroup($('main'));
   if (window.MORE_MENU) { if (tab === 'home' || tab === 'acc' || tab === 'book' || tab === 'tax') { window.MORE_REBUILD = null; if (window.MORE_LEAVE) MORE_LEAVE('hub'); } else { window.MORE_REBUILD = () => MORE_MENU($('main'), MORE_H2($('main')), 'hub'); MORE_REBUILD(); } } if (tab === 'home') drawChart(); if (tab === 'acc') drawAcc(); }
 function mkChart(el){ const L = window.LightweightCharts; if (!L || !el) return null; const cs = getComputedStyle(document.documentElement);
@@ -1335,7 +1369,7 @@ document.addEventListener('input', e => { const t = e.target;
 document.addEventListener('change', e => { if (e.target.id !== 'fBk' || !e.target.files[0]) return; const fr = new FileReader();
   fr.onload = () => { try { const o = JSON.parse(fr.result); if (!sure('Sicherung wirklich einspielen? Alle Konten und Einträge auf diesem Gerät werden durch die Sicherung ersetzt.')) return; Object.entries(o.data || {}).forEach(([k, v]) => LS(k, v)); ACC = J('hub_acc', ACC); ACC.forEach(a => { a.tx = a.tx || []; }); SET = J('hub_set', {}) || {}; PATHS = J('hub_paths', {}); toast('Wiederhergestellt'); render(); } catch (x) { toast('Datei nicht erkannt'); } }; fr.readAsText(e.target.files[0]); e.target.value = ''; });
 (async () => { render(); [AK, KR] = await Promise.all([loadAk(), loadKr()]); await buildCurve(); try { ['ak', 'kr'].forEach(k => { const a = document.querySelector(`#appbar a[data-app=${k}]`); if (a && PATHS[k]) a.href = PATHS[k]; }); } catch (e) {}
-  $('st').textContent = AK || KR ? 'Stand ' + new Date().toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) + ' Uhr' : 'Dashboards nicht gefunden'; render(); })();
+  $('st').textContent = AK || KR ? 'Stand ' + new Date().toLocaleString('de-DE', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) + ' Uhr' : 'Dashboards nicht gefunden'; render(); histStart(); })();
 </script><!--APPBAR-->
 <style>
 /* Bereichs-Wechsler oben rechts – auf allen drei Seiten an derselben Stelle */
@@ -1496,8 +1530,12 @@ window.deskGroup = function(el){ try { if (!el) return; el.classList.remove('dgr
         try { const d = await dec(c.p, txt); R = (d.data && d.data.data) || {}; salt = d.salt; } catch (e) { throw new Error('Passwort passt nicht zu den gespeicherten Daten'); } }
       else salt = b64(crypto.getRandomValues(new Uint8Array(16)));
       const M = {}, applied = [];
+      // Finanzen 60: Vermögensstände (hub_hist) beider Geräte Tag für Tag zusammenführen; am selben Tag zählt der spätere Stand
+      const tage = (l, r) => { try { const a = JSON.parse(l) || {}, b = JSON.parse(r) || {}, o = Object.assign({}, b); Object.keys(a).forEach(d => { if (!o[d] || (a[d][7] || 0) > (o[d][7] || 0)) o[d] = a[d]; });
+        return JSON.stringify(Object.fromEntries(Object.keys(o).sort().map(d => [d, o[d]]))); } catch (e) { return l; } };
       SK.forEach(k => { const l = loc[k], r = R ? (R[k] == null ? null : R[k]) : null;
         if (!R) M[k] = l; else if (first) M[k] = r != null ? r : l; else if (h(l) !== base[k]) M[k] = l; else if (h(r) !== base[k]) M[k] = r; else M[k] = l;
+        if (k === 'hub_hist' && l != null && r != null && l !== r) M[k] = tage(l, r);
         if (M[k] !== l) applied.push(k); });
       applied.forEach(k => { if (M[k] == null) LS.removeItem(k); else LS.setItem(k, M[k]); });
       const push = !R || SK.some(k => (M[k] == null ? null : M[k]) !== (R[k] == null ? null : R[k]));
@@ -1506,7 +1544,7 @@ window.deskGroup = function(el){ try { if (!el) return; el.classList.remove('dgr
         else { const n = await gh(c, '/gists', {method: 'POST', body: JSON.stringify({description: 'Mein Vermögen – verschlüsselter Abgleich (nur mit deinem Passwort lesbar)', public: false, files: {[FN]: {content}}})}); c.id = n.id; } }
       const nb = {}; SK.forEach(k => nb[k] = h(M[k])); LS.setItem('sync_base', JSON.stringify(nb)); await HubLock.set('sync_cfg', c);
       st(applied.length ? 'Neuer Stand vom anderen Gerät übernommen' : push ? 'Änderungen gespeichert' : 'Alles aktuell', true);
-      if (applied.length && !o.noReload) { const t = +sessionStorage.getItem('sync_rl') || 0; if (Date.now() - t > 15000) { sessionStorage.setItem('sync_rl', Date.now()); location.reload(); } }
+      if (applied.some(k => k !== 'hub_hist') && !o.noReload) { const t = +sessionStorage.getItem('sync_rl') || 0; if (Date.now() - t > 15000) { sessionStorage.setItem('sync_rl', Date.now()); location.reload(); } }
       return {ok: true, applied};
     } catch (e) { st(e.message || 'Abgleich fehlgeschlagen', false); return {ok: false, err: e.message}; } finally { busy = false; } }
   const dirty = () => { let b = null; try { b = JSON.parse(LS.getItem('sync_base') || 'null'); } catch (e) {} return !b || SK.some(k => h(LS.getItem(k)) !== b[k]); };
