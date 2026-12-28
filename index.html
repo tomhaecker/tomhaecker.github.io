@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Finanzen – Startseite – Version 60 – 28.12.2026 -->
-<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 60"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Finanzen – Startseite – Version 61 – 28.12.2026 -->
+<html lang="de" data-theme="dark" data-app="hub"><head><meta charset="utf-8"><meta name="app-version" content="Finanzen Version 61"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Finanzen</title><script>(function(){try{var LS=localStorage,SS=sessionStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,V=['pos','ksig','kimp','hub_acc','hub_set','hub_hist','sync_cfg','sync_base','bg_cfg','bg_st'];
 var isV=function(k){k=String(k);return V.indexOf(k)>=0||k.indexOf('ak_')===0};window.__LSraw={g:function(k){return g.call(LS,k)},s:function(k,v){return s.call(LS,k,v)},r:function(k){return r.call(LS,k)},isV:isV};
 var lk=g.call(LS,'lock_cfg'),unl=g.call(SS,'unl')==='1',on=!!(lk&&g.call(LS,'vault'));window.__VON=on;if(lk&&!unl)document.documentElement.classList.add('locked');if(!on)return;
@@ -380,9 +380,11 @@ html.shotwide *{overflow-x:visible!important}html.shotwide .wrap{max-width:none!
 .ops .vrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;font-size:13.5px;color:var(--txt,#e6e9ef);cursor:pointer}.ops .vrow+.vrow{border-top:1px solid rgba(255,255,255,.06)}.ops .vrow small{display:block;color:var(--mut,#8b919c);font-size:11.5px}.ops a{color:var(--acc,#60a5fa)}
 #opsPill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:60;background:#1c2230;border:1px solid rgba(255,255,255,.14);color:#e6e9ef;border-radius:999px;padding:7px 13px;font:700 12.5px/1.2 Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45);display:none;white-space:nowrap}
 #opsPill.on{display:block}
-/* Knöpfe sichtbar drücken – in allen drei Apps gleich */
-button, .chip, .obtn, [role="button"] { transition: filter .3s ease, transform .3s ease, background-color .3s ease; -webkit-tap-highlight-color: transparent; }
-button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brightness(1.35); transform: scale(.97); transition: none; }`;
+/* Knöpfe sichtbar drücken – in allen drei Apps gleich: heller, minimal kleiner, 0,3 s Nachleuchten. Der helle Schein liegt innen über dem Hintergrund, damit auch graue (durchsichtige) Knöpfe deutlich heller werden */
+button, .btn, .chip, .obtn, .pic, .pbt, [role="button"] { transition: filter .3s ease, transform .3s ease, background-color .3s ease, box-shadow .3s ease; -webkit-tap-highlight-color: transparent; }
+button:active, .btn:active, .chip:active, .obtn:active, .pic:active, .pbt:active, [role="button"]:active { filter: brightness(1.35); transform: scale(.97); box-shadow: inset 0 0 0 99px rgba(255,255,255,.16); transition: none; }
+@keyframes oglow{from{filter:brightness(1.35);box-shadow:inset 0 0 0 99px rgba(255,255,255,.16)}to{filter:none;box-shadow:inset 0 0 0 99px rgba(255,255,255,0)}}.ops .obtn.oglow{animation:oglow .45s ease both}
+.ops details.orsd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.ops details.orsd>summary::-webkit-details-marker{display:none}.ops details.orsd>summary::before{content:'▸'}.ops details.orsd[open]>summary::before{content:'▾'}.ops .orsk{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600}`;
   document.head.appendChild(css);
   document.addEventListener('touchstart', () => {}, {passive: true});   // leer: damit :active auch beim Antippen am Handy greift
 
@@ -407,7 +409,7 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
 
   // ---------- Aufträge (bleiben gespeichert, damit jede App den Stand zeigt)
   const JK = 'ops_jobs';
-  const jobs = () => { try { return JSON.parse(LG(JK) || '[]').filter(j => !(['up', 'pushed', 'run', 'wait'].includes(j.st) && Date.now() - (j.t || 0) > 60 * 60e3)); } catch (e) { return []; } };   // v55: über 1 Stunde „läuft“ = nicht mehr verfolgt → weg
+  const jobs = () => { try { return JSON.parse(LG(JK) || '[]').filter(j => !(['up', 'pushed', 'run', 'wait'].includes(j.st) && Date.now() - (j.t || 0) > 60 * 60e3) && !(j.st === 'ok' && Date.now() - (j.te || j.t || 0) > 60 * 60e3)); } catch (e) { return []; } };   // v55: über 1 Stunde „läuft“ = nicht mehr verfolgt → weg; fertige nach 60 Minuten ausblenden
   const saveJobs = J => { LP(JK, JSON.stringify(J.slice(-12))); paint(); };
   const ST = {wait: ['erkannt', ''], up: ['wird hochgeladen …', 'run'], pushed: ['hochgeladen · Lauf startet …', 'run'], run: ['GitHub-Lauf läuft …', 'run'], queue: ['Lauf wartet …', 'run'], pub: ['wird veröffentlicht …', 'run'], ok: ['fertig ✓', 'ok'], bad: ['Fehler ✗', 'bad'], skip: ['schon drauf', ''], old: ['älter – nicht hochgeladen', 'bad']};
   let pick = [];   // ausgewählte Dateien, noch nicht hochgeladen
@@ -451,16 +453,18 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
   function setJob(id, o){ const J = jobs(), j = J.find(x => x.id === id); if (j) Object.assign(j, o); saveJobs(J); }
 
   // Übliche Dauer in Sekunden: Median der letzten 10 erfolgreichen Läufe derselben Art (gleicher Ablauf, gleicher Auslöser –
-  // sonst zählen bei Krypto die kurzen Stundenläufe mit)
+  // sonst zählen bei Krypto die kurzen Stundenläufe mit). Von Hand gestartet und noch keine 3 Läufe: Wert der Uploads nehmen.
   const secs = x => (Date.parse(x.updated_at) - Date.parse(x.run_started_at || x.created_at)) / 1000;
-  async function durOf(repo, run){ try { const k = [repo, run.workflow_id, run.event].join('|'), C = JSON.parse(LG('ops_dur') || '{}'); let d = C[k];
-      if (!d || Date.now() - d.at > 6 * 3600e3) { const q = await gh(`/repos/${OW}/${repo}/actions/workflows/${run.workflow_id}/runs?status=success&event=${run.event}&per_page=10`);
-        const L = (q.workflow_runs || []).map(secs).filter(x => x > 20 && x < 6 * 3600).sort((a, b) => a - b), n = L.length;
-        d = {s: n ? (L[(n - 1) >> 1] + L[n >> 1]) / 2 : null, at: Date.now()}; C[k] = d; LP('ops_dur', JSON.stringify(C)); }
-      return d.s; } catch (e) { return null; } }
+  async function durOf(repo, run){ try { const C = JSON.parse(LG('ops_dur') || '{}'), one = async ev => { const k = [repo, run.workflow_id, ev].join('|'); let d = C[k];
+        if (!d || d.n == null || Date.now() - d.at > 6 * 3600e3) { const q = await gh(`/repos/${OW}/${repo}/actions/workflows/${run.workflow_id}/runs?status=success&event=${ev}&per_page=10`);
+          const L = (q.workflow_runs || []).map(secs).filter(x => x > 5 && x < 6 * 3600).sort((a, b) => a - b), n = L.length;
+          d = {s: n ? (L[(n - 1) >> 1] + L[n >> 1]) / 2 : null, n, at: Date.now()}; C[k] = d; LP('ops_dur', JSON.stringify(C)); }
+        return d; };
+      let d = await one(run.event || 'push'); if (run.event === 'workflow_dispatch' && d.n < 3) { const p = await one('push'); if (p.s) d = p; } return d.s; } catch (e) { return null; } }
 
   // Läufe nach dem Zusammenführen in GitHub: stehen in derselben Liste wie die Uploads. Nur Zusammenführen/Hochladen („push“) und
   // per Hand gestartete Läufe – keine regelmäßigen und keine, die ein Ablauf selbst nachstartet (Bot). Finanzen: Veröffentlichung der Seite.
+  // Nur ansehen: keine Meldung über neue Vorschläge und kein Zusammenführen-Knopf (von Tom so gewollt). Dieser Teil ist in allen drei Apps wortgleich.
   const hlRun = r => /hyperliquid\.ya?ml/.test(r.path || '');      // v153/Krypto: Dauerschleife von Krypto (läuft fast immer) – zählt nirgends als Update-Lauf
   let RL = [], rlT = 0, rlBusy = false, rlTm = null;
   const rlBox = () => !document.hidden && !!document.getElementById('opsbox');
@@ -470,8 +474,10 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
   async function runsLoad(){ if (rlBusy || !tok() || Date.now() - rlT < 8000) return; rlBusy = true; clearTimeout(rlTm); const old = RL, out = [];
     for (const [app, repo] of Object.entries(REPOS)) { try { let W = [];
         for (const ev of app === 'Finanzen' ? ['dynamic'] : ['push', 'workflow_dispatch']) W = W.concat((await gh(`/repos/${OW}/${repo}/actions/runs?event=${ev}&per_page=${app === 'Krypto' ? 15 : 5}`)).workflow_runs || []);
-        for (const x of W.filter(x => !hlRun(x))) { const done = x.status === 'completed', te = done ? Date.parse(x.updated_at) : null;
+        W = W.filter(x => !hlRun(x) && !/bitget/i.test(x.path || '') && (app === 'Finanzen' || /^(main|master)$/.test(x.head_branch || 'main')));
+        for (const x of W) { const done = x.status === 'completed', te = done ? Date.parse(x.updated_at) : null;
           if (done && Date.now() - te > 60 * 60e3) continue;
+          if (done && x.conclusion === 'cancelled' && W.some(y => y.workflow_id === x.workflow_id && y.id > x.id)) continue;      // von einem neueren Lauf abgelöst
           if (app === 'Finanzen' ? !/pages/i.test(x.path || x.name || '') : /\[bot\]$/.test((x.triggering_actor || {}).login || '')) continue;
           const main = app === 'Finanzen' || /update\.ya?ml$/.test(x.path || ''), v = main ? await verAt(app, repo, x.head_sha) : null;
           const o = {rid: x.id, repo, app, sha: x.head_sha, ev: x.event, url: x.html_url, t: Date.parse(x.created_at), rs: Date.parse(x.run_started_at || x.created_at), te, what: main ? (app === 'Finanzen' ? 'index.html' : 'update.py') + (v ? ' ' + v : '') : x.name,
@@ -647,8 +653,8 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
         <div class="obar"><button class="obtn pri" data-opspick>Dateien auswählen</button></div>
         ${pick.length ? pick.map(p => `<div class="orow"><div class="grow"><b>${E(p.app || p.name)}</b>${p.what ? ' · ' + E(p.what) : ''}<small>${E(p.name)}</small></div><span class="ost ${p.bad || p.err || (p.cur && p.v <= p.cur) ? 'bad' : p.go ? 'ok' : ''}">${E(p.bad || p.chk || '')}</span></div>`).join('')
           + `<div class="obar"><button class="obtn pri" data-opsgo ${pick.some(p => p.go) ? '' : 'disabled'}>Hochladen (${pick.filter(p => p.go).length})</button><button class="obtn" data-opsclr>Abbrechen</button></div>` : ''}
-        <div class="ohd">Stand im Repo</div>${['Finanzen', 'Aktien', 'Krypto'].map(rsRow).join('')}
-        ${J.length ? `<div class="ohd">Uploads und Läufe</div>${J.slice(0, 6).map(jobRow).join('')}<div class="obar"><button class="obtn" data-opsjc>Liste leeren</button></div>` : ''}`
+        <div><details class="orsd" data-opsrs ${LG('ops_rszu') === '1' ? '' : 'open'}><summary class="ohd">Stand im Repo<span class="orsk">${RS ? ['Finanzen', 'Aktien', 'Krypto'].map(a => (RS[a] || {}).v || '–').join(' · ') : ''}</span></summary>${['Finanzen', 'Aktien', 'Krypto'].map(rsRow).join('')}</details></div>
+        ${J.length ? `<div class="ohd">Uploads und Läufe</div>${J.slice(0, 8).map(jobRow).join('')}<div class="obar"><button class="obtn" data-opsjc>Liste leeren</button></div>` : ''}`
       : `<p class="note" style="margin-top:0">Dafür braucht die App einmal einen eigenen GitHub-Schlüssel („Fine-grained token“). Er bleibt nur in diesem Browser.</p>`}
       <div class="ohd">GitHub-Schlüssel</div>
       ${has ? `<div class="orow"><div class="grow">Schlüssel gespeichert<small>gilt in allen drei Apps · ${E(tokMsg)}</small></div><button class="obtn" data-opschk>Prüfen</button><button class="obtn" data-opsdel>Löschen</button></div>`
@@ -676,7 +682,11 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
     if (has && !arcSt.Aktien && !arcLoad._t) { arcLoad._t = 1; setTimeout(arcLoad, 300); }
     return `<div id="opsbox">${up}${no}${arc}</div>`; }
   function paint(){ if (window.__opsPicking && Date.now() - window.__opsPicking < 120000) return; const b = document.getElementById('opsbox'); if (b) { const y = window.scrollY; b.outerHTML = html(); window.scrollTo(0, y);
-      if (tok()) ['Aktien', 'Krypto'].forEach(a => { if (!NC[a] && NS[a] == null) setTimeout(() => nLoad(a), 0); }); if (window.MORE_RE) window.MORE_RE(); } pill(); }
+      if (tok()) ['Aktien', 'Krypto'].forEach(a => { if (!NC[a] && NS[a] == null) setTimeout(() => nLoad(a), 0); }); if (window.MORE_RE) window.MORE_RE(); glowRe(); } pill(); }
+  // Der Bereich wird beim Drücken oft sofort neu gezeichnet – dann leuchtet der neue Knopf an derselben Stelle zu Ende nach
+  let glow = null;
+  function glowRe(){ if (!glow) return; const el = Date.now() - glow.t, b = el < 450 && [...document.querySelectorAll('#opsbox .obtn')].find(x => x.getAttribute(glow.k) === glow.v); if (!b) return; b.style.animationDelay = -el + 'ms'; b.classList.add('oglow'); }
+  document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.opsrs != null && d.isConnected) LP('ops_rszu', d.open ? null : '1'); }, true);
   // v49/121/39: keine Statusleiste mehr auf allen Seiten – was läuft, steht nur unter „Mehr“ → „Update einspielen“
   function pill(){ const q = document.getElementById('opsPill'); if (q) q.remove(); return; }
   function pill0(){ let p = document.getElementById('opsPill'); const act = jobs().filter(j => j.st === 'up' || j.st === 'pushed' || j.st === 'run'), rec = jobs().filter(j => (j.st === 'ok' || j.st === 'bad') && Date.now() - (j.te || j.t) < 3 * 60e3);
@@ -694,7 +704,8 @@ button:active, .chip:active, .obtn:active, [role="button"]:active { filter: brig
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-opspick]')) { window.__opsPicking = Date.now(); fin().click(); } });
   window.addEventListener('focus', () => setTimeout(() => { window.__opsPicking = 0; }, 1500));
   document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-opsgo],[data-opsclr],[data-opsjc],[data-opssave],[data-opsdel],[data-opschk],[data-ont],[data-onsave],[data-opush],[data-optest],[data-opkey],[data-opcopy],[data-opyml],[data-oparc],[data-oparcrun]'); if (!t || !t.closest('.ops')) return;
-    const d = t.dataset;
+    const d = t.dataset, gk = [...t.attributes].map(x => x.name).find(x => /^data-op|^data-on/.test(x)); glow = gk ? {k: gk, v: t.getAttribute(gk), t: Date.now()} : null;
+    if (d.opsjc != null) await new Promise(r => setTimeout(r, 300));      // erst nachleuchten, dann verschwindet die Liste samt Knopf
     if (d.opsgo != null) upload();
     else if (d.opsclr != null) { pick = []; paint(); }
     else if (d.opsjc != null) { LP('ops_rhide', String(Math.max(+LG('ops_rhide') || 0, ...RL.map(o => o.rid)))); saveJobs(jobs().filter(j => j.st === 'up' && Date.now() - j.t < 5 * 60e3)); }   // v55: alles weg außer einem Upload, der gerade wirklich läuft   // v62/130/45: hängengebliebene Uploads mit wegräumen
@@ -902,18 +913,25 @@ function isCred(ip, d){ if (ip.f === 'd') return true; const x = new Date(d * 86
   const md = (y - s0.getUTCFullYear()) * 12 + m - s0.getUTCMonth(); return ip.f === 'm' ? true : ip.f === 'q' ? ((md % 3) + 3) % 3 === 0 : ((md % 12) + 12) % 12 === 0; }
 function nextCred(a){ const ip = IPD(a); for (let d = dnum(T0) + 1; d < dnum(T0) + 400; d++) if (isCred(ip, d)) return d; return null; }
 // Kontostand Tag für Tag: Zinsen laufen täglich auf und werden im eingestellten Takt gutgeschrieben; ein eingetragener Kontostand setzt den Stand (Abgleich)
+// v61: a.f = eingelesene Datei: {R: [[von, bis], …], D: [[Datum, Summe des Tages, davon eigenes Geld (fehlt, wenn gleich)], …]}. In diesem Zeitraum gelten nur die echten Buchungen,
+// der angenommene Zinssatz schreibt dort nichts gut (er läuft nur still mit, damit nach der letzten Buchung der angefangene Monat stimmt). Danach geht es mit dem Zinssatz weiter.
+const FMAP = new WeakMap(); function fileMap(f){ let m = FMAP.get(f); if (!m) { m = {R: (f.R || []).map(r => r.map(dnum)), D: new Map((f.D || []).map(x => [dnum(x[0]), [+x[1], x.length > 2 ? +x[2] : +x[1]]]))}; FMAP.set(f, m); } return m; }
 function accWalk(a, upto, cb, EV){ const E = [...(a.h || []).map(e => [dnum(e[0]), 1, +e[1]]), ...(a.tx || []).map(e => [dnum(e[0]), 0, +e[1]])].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-  if (!E.length || E[0][0] > upto) return 0; const R = (a.r || []).map(x => [dnum(x[0]), +x[1]]).sort((p, q) => p[0] - q[0]), ip = IPD(a);
+  const F = a.f ? fileMap(a.f) : null, Z = new Map(); if (F) (a.zr || []).forEach(x => Z.set(dnum(x[0]), (Z.get(dnum(x[0])) || 0) + +x[1]));
+  const s0 = Math.min(E.length ? E[0][0] : Infinity, F && F.R.length ? Math.min(...F.R.map(r => r[0])) : Infinity);
+  if (!isFinite(s0) || s0 > upto) return 0; const R = (a.r || []).map(x => [dnum(x[0]), +x[1]]).sort((p, q) => p[0] - q[0]), ip = IPD(a);
   let v = 0, pend = 0, dep = 0, k = 0, ri = -1, rate = 0, any = false;
-  for (let d = E[0][0]; d <= upto; d++) { while (ri + 1 < R.length && R[ri + 1][0] <= d) { ri++; rate = R[ri][1]; }
-    if (d > E[0][0]) { if (v > 0) pend += v * (dayF(rate) - 1); if (pend > 0 && isCred(ip, d)) { v += pend; if (EV) EV.push({d, k: 'z', v: pend}); pend = 0; } }
+  for (let d = s0; d <= upto; d++) { while (ri + 1 < R.length && R[ri + 1][0] <= d) { ri++; rate = R[ri][1]; }
+    const inF = F && F.R.some(r => d >= r[0] && d <= r[1]);
+    if (d > s0) { if (v > 0) pend += v * (dayF(rate) - 1); if (inF) { if (isCred(ip, d) || Z.has(d)) pend = 0; } else if (pend > 0 && isCred(ip, d)) { v += pend; if (EV) EV.push({d, k: 'z', v: pend}); pend = 0; } }
+    if (inF && F.D.has(d)) { const [n, own] = F.D.get(d), z = Z.get(d) || 0; v += n; dep += own; any = true; if (EV) { if (z) EV.push({d, k: 'z', v: z}); if (Math.abs(n - z) >= 0.005) EV.push({d, k: 'f', v: n - z}); } }
     while (k < E.length && E[k][0] === d) { const [, h, x] = E[k]; if (h) { if (any && EV && Math.abs(x - v) >= 0.005) EV.push({d, k: 'adj', v: x - v}); if (!any) dep += x; v = x; } else { v += x; dep += x; } any = true; k++; }
     if (cb) cb(d, v, dep); }
   return v; }
 const accAt = (a, d) => accWalk(a, d), accNow = a => accAt(a, dnum(T0));
-const accInt = a => { if (a.zr) return a.zr.reduce((s, x) => s + x[1], 0) + (() => { const E = []; accWalk(a, dnum(T0), null, E); const l = a.zr.length ? dnum(a.zr[a.zr.length - 1][0]) : 0; return E.reduce((s, e) => s + (e.k === 'z' && e.d > l ? e.v : 0), 0); })();
+const accInt = a => { if (a.zr && !a.f) return a.zr.reduce((s, x) => s + x[1], 0) + (() => { const E = []; accWalk(a, dnum(T0), null, E); const l = a.zr.length ? dnum(a.zr[a.zr.length - 1][0]) : 0; return E.reduce((s, e) => s + (e.k === 'z' && e.d > l ? e.v : 0), 0); })();
   const E = []; accWalk(a, dnum(T0), null, E); return E.reduce((s, e) => s + (e.k === 'z' ? e.v : 0), 0); };   // gutgeschriebene Zinsen seit Beginn (v18: bei Trade Republic die echten Zinsbuchungen aus der Datei)   // gutgeschriebene Zinsen seit Beginn
-const lastEv = a => [...(a.h || []), ...(a.tx || [])].map(e => e[0]).sort().slice(-1)[0];
+const lastEv = a => [...(a.h || []), ...(a.tx || []), ...(((a.f || {}).R) || []).map(r => [r[1]])].map(e => e[0]).sort().slice(-1)[0];
 // echte Logos: das Website-Symbol des Anbieters (geladen über Google, falls nicht da: Anfangsbuchstabe)
 const DOM = [[/trade ?republic/i, 'traderepublic.com'], [/scalable/i, 'scalable.capital'], [/sparda/i, 'sparda.de'], [/bondora|go ?& ?grow/i, 'bondora.com'], [/bitvavo/i, 'bitvavo.com'], [/bitget/i, 'bitget.com'],
   [/ing\b|ing-diba/i, 'ing.de'], [/dkb/i, 'dkb.de'], [/comdirect/i, 'comdirect.de'], [/sparkasse/i, 'sparkasse.de'], [/volksbank|raiffeisen/i, 'vr.de'], [/n26/i, 'n26.com'], [/paypal/i, 'paypal.com'], [/consorsbank/i, 'consorsbank.de'],
@@ -942,7 +960,7 @@ async function buildCurve(){ const S = stockPos(), K = cryptoPos(), dates = [];
   if (AK) { for (const [id, L] of Object.entries(TXA)) { const r = AK.rows.find(x => x.id === id); if (!r) continue; for (const x of L || []) { const f = spF(r, x[0]); (SEV[id] = SEV[id] || []).push([dnum(x[0]), x[1] * f, x[2] / f]); } }
     for (const [id, L] of Object.entries(PA)) { const r = AK.rows.find(x => x.id === id); if (!r) continue; for (const t of L || []) { if (t.ref && TXA[id]) continue; if (!t.d) { undS = true; (SEV[id] = SEV[id] || []).push([-1e9, t.n, t.p]); continue; } const f = spF(r, t.d); (SEV[id] = SEV[id] || []).push([dnum(t.d), t.n * f, t.p / f]); } } }
   Object.values(SEV).forEach(L => { L.sort((a, b) => a[0] - b[0]); L.forEach(e => e[0] > 0 && dates.push(e[0])); });
-  K.forEach(x => x.L.forEach(t => t.d && dates.push(dnum(t.d)))); ACC.forEach(a => [...(a.h || []), ...(a.tx || [])].forEach(e => dates.push(dnum(e[0]))));
+  K.forEach(x => x.L.forEach(t => t.d && dates.push(dnum(t.d)))); ACC.forEach(a => [...(a.h || []), ...(a.tx || []), ...(((a.f || {}).R) || [])].forEach(e => dates.push(dnum(e[0]))));
   const end = dnum(T0); let start = dates.length ? Math.min(...dates) : end; start = Math.max(start, end - 12 * 366); if (end - start < 2) { CURVE = null; return; }
   const N = end - start + 1, tot = new Float64Array(N), parts = [new Float64Array(N), new Float64Array(N), new Float64Array(N)], inv = [new Float64Array(N), new Float64Array(N), new Float64Array(N)], cash0 = new Float64Array(N), FL = [];
   const fill = (ts, vs) => { const o = new Float64Array(N); let j = 0, last = NaN; for (let d = 0; d < N; d++) { const day = start + d; while (j < ts.length && ts[j] <= day) { last = vs[j]; j++; } o[d] = last; } return o; };
@@ -989,29 +1007,72 @@ function akReal(){ if (!AK) return 0; const TXA = J('ak_tx', {}) || {}; let real
     const E = (L || []).slice().sort((a, b) => String(a[0]).localeCompare(String(b[0])) || b[1] - a[1]), lots = [];
     E.forEach(x => { const f = sp(x[0]), u = x[1] * f, pu = x[2] / f; if (u > 0) lots.push({u, pu}); else { let need = -u, c = 0; while (need > 1e-9 && lots.length) { const l = lots[0], q = Math.min(l.u, need); c += q * l.pu; l.u -= q; need -= q; if (l.u <= 1e-9) lots.shift(); } real += -x[1] * x[2] - c; } }); }
   return real; }
-// v18: Trade-Republic-Transaktionsexport → Konto „Trade Republic“: Kontostand (Summe aller Buchungen), echte Zinsen (INTEREST_PAYMENT) und Saveback (BENEFITS_SAVEBACK).
-// Gespeichert werden nur Datum, Betrag und Art – keine Gegenpartei, IBAN, Verwendungszweck oder Kartendetails.
-function csvR(t){ const R = []; let row = [], f = '', q = false; t = t.replace(/^\ufeff/, ''); for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
-  else if (ch === '"') q = true; else if (ch === ',' || ch === ';') { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; }
+// v18/v61: Datei einlesen – Trade Republic (Transaktionsexport) oder Scalable (Transaktionen als CSV) → Konto: echter Kontostand Tag für Tag, echte Zinsen, Saveback.
+// Die Datei gilt für ihren Zeitraum: Handeinträge und angenommene Zinsen werden dort ersetzt (mit Vorschau und Bestätigung). Käufe und Verkäufe liest die Aktien-App ein.
+// Gespeichert werden je Tag nur Datum und Summe, dazu Zinsen und Saveback – keine Gegenpartei, IBAN, Verwendungszweck oder Kartendetails.
+function csvR(t){ const R = []; let row = [], f = '', q = false; t = t.replace(/^\ufeff/, ''); const h = t.split(/\r?\n/)[0], del = h.split(';').length > h.split(',').length ? ';' : ',';
+  for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+  else if (ch === '"') q = true; else if (ch === del) { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; } else f += ch; }
   if (f !== '' || row.length) { row.push(f); R.push(row); } return R.filter(r => r.some(x => x.trim() !== '')); }
-const nm2 = x => { x = String(x || '').trim(); if (!x) return 0; if (/,\d{1,2}$/.test(x) && x.indexOf('.') < 0) x = x.replace(',', '.'); const v = parseFloat(x.replace(/[^\d.\-eE]/g, '')); return isFinite(v) ? v : 0; };
+const nm2 = x => { x = String(x || '').replace(/[^\d.,\-+eE]/g, ''); if (!x) return 0; if (x.includes(',') && x.lastIndexOf(',') > x.lastIndexOf('.')) x = x.replace(/\./g, '').replace(',', '.'); else x = x.replace(/,/g, ''); const v = parseFloat(x); return isFinite(v) ? v : 0; };
+const c2 = v => Math.round(v * 100) / 100, dDE = d => new Date(d + 'T12:00:00').toLocaleDateString('de-DE');
+const isoD = x => { x = String(x || '').trim(); const m = x.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : x.slice(0, 10); };
 let TRP = null;
-function trParse(txt){ const R = csvR(txt); if (R.length < 2) return {err: 'Datei leer'}; const H = R[0].map(h => h.trim().toLowerCase()), ix = n => H.indexOf(n);
-  const c = {d: ix('date'), ty: ix('type'), cat: ix('category'), amt: ix('amount'), fee: ix('fee'), tax: ix('tax'), cur: ix('currency')};
-  if (c.d < 0 || c.amt < 0 || ix('transaction_id') < 0) return {err: 'Das ist kein Trade-Republic-Transaktionsexport (Spalten: ' + H.slice(0, 8).join(', ') + ' …)'};
-  let bal = 0, last = '', n = 0; const zr = [], sb = [], types = {};
-  R.slice(1).forEach(r => { const d = String(r[c.d] || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return; const ty = String(r[c.ty] || '').toUpperCase().trim(), a = nm2(r[c.amt]), fe = c.fee >= 0 ? nm2(r[c.fee]) : 0, tx = c.tax >= 0 ? nm2(r[c.tax]) : 0;
-    types[ty] = (types[ty] || 0) + 1; n++; bal += a + fe + tx; if (d > last) last = d;
-    if (/INTEREST/.test(ty)) zr.push([d, a + tx]); if (/SAVEBACK/.test(ty)) sb.push([d, Math.abs(a)]); });
-  return {bal: Math.round(bal * 100) / 100, last, n, zr: zr.sort(), sb: sb.sort(), types}; }
-document.addEventListener('click', e => { const b = e.target.closest('[data-trimp]'); if (!b) return; const k = b.dataset.trimp;
-  if (k === 'pick') { $('trF').click(); return; } if (k === 'no') { TRP = null; $('trBox').innerHTML = ''; return; }
-  if (k === 'ok' && TRP) { let a = ACC.find(x => /trade republic/i.test(x.n)); if (!a) { a = {n: 'Trade Republic', h: [], r: [[T0, 2.5]], tx: [], ok: T0}; ACC.push(a); }
-    a.h = (a.h || []).filter(x => !x[2]).concat([[TRP.last, TRP.bal, 'tr']]); a.zr = TRP.zr; a.sb = TRP.sb; accSave(); TRP = null; toast('Trade Republic übernommen'); render(); } });
-document.addEventListener('change', e => { if (e.target.id !== 'trF' || !e.target.files[0]) return; const fr = new FileReader(); fr.onload = () => { const res = trParse(String(fr.result)), box = $('trBox');
-    if (res.err) { box.innerHTML = `<p class="note">${esc(res.err)}</p>`; return; } TRP = res; const zi = res.zr.reduce((s, x) => s + x[1], 0), sv = res.sb.reduce((s, x) => s + x[1], 0);
-    box.innerHTML = `<p class="note"><b>Trade Republic erkannt</b> – ${res.n} Buchungen bis ${new Date(res.last).toLocaleDateString('de-DE')}.<br>Kontostand laut Datei: <b>${eur2(res.bal)}</b><br>Zinsen: <b class="up">${eur2(zi)}</b> (${res.zr.length} Gutschriften) · Saveback: <b class="up">${eur2(sv)}</b> (${res.sb.length}×)<br><small>Weicht der Kontostand von der App ab (z. B. weil alte Buchungen in der Datei fehlen), korrigierst du ihn danach einfach von Hand.</small></p>
-      <div class="btnrow"><button class="chip on" data-trimp="ok">Übernehmen</button><button class="chip" data-trimp="no">Abbrechen</button></div>`; };
+// Buchungen → Tagessummen. „own“ = eigenes Geld (Ein-/Auszahlungen und Geld, das in Käufe geht); Zinsen, Dividenden, Saveback, Steuern und Gebühren sind Ergebnis.
+// Verkaufserlöse bleiben gedanklich angelegt und werden beim nächsten Kauf zuerst verbraucht – genauso rechnet die Kurve bei den Aktien.
+function bankDays(L){ const D = {}; let cs = 0, run = 0, min = 0; L.sort((a, b) => a.d.localeCompare(b.d) || b.net - a.net); L.forEach(x => { const o = D[x.d] = D[x.d] || [0, 0]; o[0] += x.net; let own = 0; if (x.k === 'in') own = x.net; else if (x.k === 'sell') cs += Math.abs(x.a); else if (x.k === 'buy') { const u = Math.min(cs, Math.abs(x.a)); cs -= u; own = -(Math.abs(x.a) - u); } o[1] += own; });
+  const out = Object.keys(D).sort().map(d => { run += D[d][0]; min = Math.min(min, run); const n = c2(D[d][0]), w = c2(D[d][1]); return n === w ? [d, n] : [d, n, w]; }); return {D: out, sum: c2(run), min: c2(min)}; }
+function bankParse(txt){ const R = csvR(txt); if (R.length < 2) return {err: 'Die Datei ist leer.'}; const H = R[0].map(h => h.trim().toLowerCase()), ix = n => H.indexOf(n);
+  const tr = ix('transaction_id') >= 0 && ix('amount') >= 0, find = (...n) => { const i = H.findIndex(h => n.includes(h)); return i >= 0 ? i : H.findIndex(h => n.some(x => x.length > 2 && h.includes(x))); };
+  const c = tr ? {d: ix('date'), ty: ix('type'), cat: ix('category'), a: ix('amount'), fee: ix('fee'), tax: ix('tax')}
+    : {d: find('date', 'datum'), st: find('status'), ty: find('type', 'typ', 'art'), isin: find('isin'), sh: find('shares', 'stück', 'anzahl', 'quantity', 'menge'), px: find('price', 'kurs', 'preis'), a: find('amount', 'betrag'), fee: find('fee', 'gebühr'), tax: find('tax', 'steuer')};
+  if (!tr) { const i = H.findIndex(h => h === 'type' || h === 'typ' || h === 'art'); if (i >= 0) c.ty = i; }
+  if (c.d < 0 || c.a < 0 || c.ty < 0 || (!tr && (c.isin < 0 || c.sh < 0))) return {err: 'Datei nicht erkannt. Es geht der Transaktionsexport von Trade Republic oder Scalable. Gefundene Spalten: ' + H.slice(0, 10).join(', ')};
+  const L = [], zr = [], sb = [], types = {}; let skip = 0, sec = 0;
+  R.slice(1).forEach(r => { const d = isoD(r[c.d]); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return; const g = i => i >= 0 ? nm2(r[i]) : 0, T = String(r[c.ty] || '').trim(), t = (T + ' ' + (tr && c.cat >= 0 ? r[c.cat] || '' : '')).toLowerCase(); let a = g(c.a), fee = g(c.fee), tax = g(c.tax), net, k;
+    if (tr) { net = a + fee + tax; k = /interest|dividend|distribution|saveback|benefit|bonus|reward|referral|earnings|^tax|fee/.test(t) ? 'gain' : /buy|sell|trading|savings_plan|order/.test(t) ? (a < 0 ? 'buy' : 'sell') : 'in'; if (/interest/i.test(T)) zr.push([d, c2(a + tax)]); if (/saveback/i.test(T)) sb.push([d, Math.abs(a)]); }
+    else { const st = c.st >= 0 ? String(r[c.st] || '').toLowerCase() : ''; if (st && !/execut|ausgef|settled|abgerechnet|done/.test(st)) { skip++; return; }
+      const sell = /sell|verkauf/.test(t), buy = !sell && /buy|kauf|savings|sparplan/.test(t), out = /withdraw|auszahl|entnahme/.test(t), dep = /deposit|einzahl|lastschrift/.test(t), n = Math.abs(g(c.sh));
+      if (!sell && !buy && n > 0 && !/divid|distribution|aussch|interest|zins|tax|steuer|fee|gebühr/.test(t)) { sec++; return; }      // Depotübertrag, Split, Kapitalmaßnahme: kein Geld auf dem Konto
+      if (sell || buy) { const w = n * Math.abs(g(c.px)), A = Math.abs(a) || w, inkl = w > 0 && Math.abs(A - w) > 0.02 && (fee || tax); a = buy ? -A : A; net = inkl ? a : a - Math.abs(fee) - tax; k = buy ? 'buy' : 'sell'; if (inkl) a = buy ? -w : w; }
+      else { if (out) a = -Math.abs(a); else if (dep) a = Math.abs(a); net = a - (/^fee|gebühr/.test(t) ? 0 : Math.abs(fee)); k = /divid|distribution|aussch|interest|zins|tax|steuer|fee|gebühr|bonus|prämie|cashback/.test(t) ? 'gain' : 'in'; if (/interest|zins/.test(t)) zr.push([d, c2(a)]); } }
+    types[T || '–'] = (types[T || '–'] || 0) + 1; L.push({d, net, a, k}); });
+  if (!L.length) return {err: 'In der Datei stehen keine ausgeführten Buchungen.'}; const B = bankDays(L), sum1 = (X, d) => { const o = {}; X.forEach(x => { o[x[0]] = c2((o[x[0]] || 0) + x[1]); }); return Object.entries(o).sort(); };
+  return {src: tr ? 'Trade Republic' : 'Scalable', D: B.D, sum: B.sum, min: B.min, d0: B.D[0][0], d1: B.D[B.D.length - 1][0], n: L.length, zr: sum1(zr), sb: sum1(sb), types, skip, sec}; }
+const bankAccs = src => { const L = ACC.map((a, i) => [a, i]).filter(([a]) => src === 'Scalable' ? /scalable/i.test(a.n) : /trade ?republic/i.test(a.n)); return L.sort((p, q) => /tagesgeld/i.test(p[0].n) - /tagesgeld/i.test(q[0].n)); };
+// Was die Datei auf diesem Konto ersetzt. full = beginnt mit der Kontoeröffnung → auch alles davor
+function bankPlan(P, a, full){ const inR = d => d <= P.d1 && (full || d >= P.d0), h = (a.h || []).filter(x => !x[2] && inR(x[0])), tx = (a.tx || []).filter(x => inR(x[0])), E = []; accWalk(a, dnum(P.d1), null, E);
+  const zi = E.filter(e => e.k === 'z' && inR(dstr(e.d)) && !(a.zr || []).some(z => dnum(z[0]) === e.d)).reduce((s, e) => s + e.v, 0);
+  const vor = [...(a.h || []).filter(x => !x[2]), ...(a.tx || []), ...(((a.f || {}).D) || [])].some(x => x[0] < P.d0); return {h, tx, zi, vor}; }
+function bankMerge(P, a, full, soll){ const inR = d => d <= P.d1 && (full || d >= P.d0), o = a.f || {}, N = JSON.parse(JSON.stringify(a)), vor = bankPlan(P, a, full).vor;
+  N.h = (N.h || []).filter(x => !x[2] && !inR(x[0])); N.tx = (N.tx || []).filter(x => !inR(x[0]));
+  const alt = (o.R || []).flatMap(([s, e]) => { const L = []; if (!full && s < P.d0) L.push([s, e < P.d0 ? e : dstr(dnum(P.d0) - 1)]); if (e > P.d1) L.push([s > P.d1 ? s : dstr(dnum(P.d1) + 1), e]); return L; });
+  const R = alt.concat([[P.d0, P.d1]]).sort((p, q) => p[0].localeCompare(q[0])).reduce((L, r) => { const l = L[L.length - 1]; if (l && dnum(r[0]) <= dnum(l[1]) + 1) l[1] = r[1] > l[1] ? r[1] : l[1]; else L.push(r.slice()); return L; }, []);
+  const mix = (A, B) => (A || []).filter(x => !inR(x[0])).concat(B).sort((p, q) => p[0].localeCompare(q[0]));
+  N.f = {src: P.src, R, D: mix(o.D, P.D)}; N.zr = mix(a.zr, P.zr); N.sb = mix(a.sb, P.sb); if (!N.sb.length) delete N.sb;
+  if (soll != null) { if (!full && !vor) N.h.push([dstr(dnum(P.d0) - 1), c2(soll - P.sum)]); else N.h.push([P.d1, soll]); }      // echter Stand aus der Bank-App: fehlt der Anfang, ergibt er den Stand vor der Datei
+  return N; }
+function bankBox(){ const box = $('trBox'); if (!box || !TRP) return; const P = TRP, L = bankAccs(P.src); if (P.i == null) P.i = L.length ? L[0][1] : -1; const a = ACC[P.i] || {n: P.src, h: [], tx: [], r: []}, vor = bankPlan(P, a, false).vor, neg = P.min < -1;
+  const full = neg ? false : P.full != null ? P.full : vor ? null : true, G = bankPlan(P, a, !!full), soll = P.soll === '' || P.soll == null ? null : nm2(P.soll), N = full == null ? null : bankMerge(P, a, full, soll), alle = [...G.h.map(x => [x[0], 'Kontostand', x[1]]), ...G.tx.map(x => [x[0], x[2] || (x[1] >= 0 ? 'Einzahlung' : 'Auszahlung'), x[1]])].sort((p, q) => p[0].localeCompare(q[0]));
+  const zi = P.zr.reduce((s, x) => s + x[1], 0), sv = P.sb.reduce((s, x) => s + x[1], 0), brauch = N && !full && !vor && soll == null; P.ok = N && !brauch ? {full, soll, weg: alle.length} : null;
+  box.innerHTML = `<p class="note"><b>${P.src} erkannt</b> – ${P.n} Buchungen vom ${dDE(P.d0)} bis ${dDE(P.d1)}.<br>Zinsen: <b class="up">${eur2(zi)}</b> (${P.zr.length}×)${sv ? ` · Saveback: <b class="up">${eur2(sv)}</b> (${P.sb.length}×)` : ''}</p>
+    ${L.length > 1 ? `<label class="note">Für welches Konto?<select class="inp" data-trk>${L.map(([x, i]) => `<option value="${i}"${i === P.i ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>` : ''}
+    ${neg ? '<p class="note"><span class="warn">Der Anfang fehlt:</span> Nur mit dieser Datei wäre das Konto zwischendurch im Minus. Ersetzt wird deshalb nur ihr eigener Zeitraum.</p>'
+      : vor || P.full != null ? `<p class="note"><b>Beginnt die Datei mit der Kontoeröffnung?</b> In der App gibt es Einträge vor dem ${dDE(P.d0)}.</p><div class="btnrow"><button class="chip sm${full === true ? ' on' : ''}" data-trimp="full">Ja, alles davor ersetzen</button><button class="chip sm${full === false ? ' on' : ''}" data-trimp="teil">Nein, davor behalten</button></div>` : `<p class="note">Vor dem ${dDE(P.d0)} steht nichts in der App. Die Datei gilt deshalb ab Kontoeröffnung. <a href="#" data-trimp="teil">Stimmt nicht, der Anfang fehlt</a></p>`}
+    ${N ? `<p class="note">${alle.length ? `<b>${alle.length} ${alle.length === 1 ? 'Handeintrag wird' : 'Handeinträge werden'} ersetzt:</b><br>${alle.slice(0, 8).map(x => `${dDE(x[0])} · ${esc(x[1])} · ${eur2(x[2])}`).join('<br>')}${alle.length > 8 ? `<br>… und ${alle.length - 8} weitere` : ''}` : 'In diesem Zeitraum gibt es keine Handeinträge.'}${Math.abs(G.zi) >= 0.005 ? `<br>Angenommene Zinsen von ${eur2(G.zi)} werden durch die echten ersetzt.` : ''}</p>
+    <p class="note">Kontostand am ${dDE(P.d1)}: <b>${brauch ? 'noch unbekannt' : eur2(accAt(N, dnum(P.d1)))}</b> · bisher in der App ${eur2(accAt(a, dnum(P.d1)))}</p>
+    <label class="note">${brauch ? `<span class="warn">Bitte eintragen:</span> Kontostand am ${dDE(P.d1)} laut ${P.src}. Ohne den Anfang kann die App ihn nicht ausrechnen.` : `Laut ${P.src} war der Stand am ${dDE(P.d1)} anders? Dann hier eintragen (freiwillig):`}<span class="suf"><input class="inp" data-trs type="text" inputmode="decimal" value="${esc(P.soll || '')}"><em>€</em></span></label>` : ''}
+    <details class="note"><summary>Erkannte Buchungsarten</summary>${Object.entries(P.types).sort((x, y) => y[1] - x[1]).map(([t, n]) => `${esc(t)}: ${n}`).join('<br>')}${P.skip ? `<br>nicht ausgeführt, übersprungen: ${P.skip}` : ''}${P.sec ? `<br>ohne Geldbewegung (z. B. Depotübertrag): ${P.sec}` : ''}</details>
+    <p class="note">Käufe und Verkäufe liest du wie bisher in der Aktien-App ein. Hier zählt nur das Geld auf dem Konto.</p>
+    <div class="btnrow">${P.ok ? '<button class="chip on" data-trimp="ok">Übernehmen</button>' : ''}${alle.length || a.f ? '<button class="chip" data-bk="save">Vorher sichern</button>' : ''}<button class="chip" data-trimp="no">Abbrechen</button></div>`; }
+document.addEventListener('click', async e => { const b = e.target.closest('[data-trimp]'); if (!b) return; const k = b.dataset.trimp; if (b.tagName === 'A') e.preventDefault();
+  if (k === 'pick') { $('trF').click(); return; } if (k === 'no') { TRP = null; $('trBox').innerHTML = ''; return; } if (!TRP) return;
+  if (k === 'full' || k === 'teil') { TRP.full = k === 'full'; bankBox(); return; }
+  if (k === 'ok' && TRP.ok) { const P = TRP, {full, soll, weg} = P.ok; if (weg && !sure(`${weg} ${weg === 1 ? 'Handeintrag' : 'Handeinträge'} wirklich durch die Datei ersetzen?`)) return;
+    if (P.i < 0) { ACC.push({n: P.src === 'Scalable' ? 'Scalable Capital Verrechnungskonto' : P.src, h: [], r: [[T0, P.src === 'Scalable' ? 0 : 2.5]], tx: [], ok: T0}); P.i = ACC.length - 1; }
+    ACC[P.i] = bankMerge(P, ACC[P.i], full, soll); accSave(); TRP = null; toast(P.src + ' übernommen'); await buildCurve(); render(); } });
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.trk != null && TRP) { TRP.i = +e.target.value; delete TRP.full; TRP.soll = ''; bankBox(); return; } if (e.target.dataset && e.target.dataset.trs != null && TRP) { TRP.soll = e.target.value.trim(); setTimeout(bankBox, 200); return; }
+  if (e.target.id !== 'trF' || !e.target.files[0]) return; const fr = new FileReader(); fr.onload = () => { const res = bankParse(String(fr.result)); if (res.err) { TRP = null; $('trBox').innerHTML = `<p class="note">${esc(res.err)}</p>`; return; } TRP = res; bankBox(); };
   fr.readAsText(e.target.files[0]); e.target.value = ''; });
 function provRows(kind){ const G = {};
   if (kind === 'kr') { cryptoPos().forEach(p => { const m = KR.coins.find(x => x.s === p.sym); p.L.forEach(e => { if (!(e.p > 0) || !m) return; const k = e.pv || 'ohne Anbieter', r = krVal(e, m.p, KR.fx || 1); G[k] = G[k] || {v: 0, c: 0, r: 0}; G[k].v += r.v; G[k].c += r.c; }); });
@@ -1067,7 +1128,7 @@ function homeHtml(){ const {S, K, sS, cS, sK, cK, sA, tot} = sums(), res = Math.
         <small class="mut bxl">Kontostand</small><div class="bxv">${eur2(sA)}</div>${(() => { const zi = ACC.reduce((s, a) => s + accInt(a), 0); return zi > 0.005 ? `<small class="mut bxl">Zinsen seit Beginn</small><div class="bxg up">+${INC ? '••••' : eur2(zi).replace(' €', '')} €</div>` : ''; })()}${res ? `<div class="kbrk"><span><small class="mut">davon Notreserve</small><b>${eur(Math.min(res, Math.max(0, sA)))}</b></span><span><small class="mut"><i style="background:${COL[2]}"></i>Verfügbares Kapital</small><b>${eur(Math.max(0, sA - res))}</b></span></div>` : ''}
         ${ACC.map((a, i) => { const v = accNow(a), r = rateAt(a, dnum(T0)), le = lastEv(a);
           return `<div class="row prow2" data-acc="${i}">${logo(a)}<div class="nm"><b>${esc(a.n)}</b><small>${r ? r.toLocaleString('de-DE') + ' % Zinsen' : 'ohne Zinsen'}${le ? ' · Stand ' + new Date(le).toLocaleDateString('de-DE') : ' · noch leer'}${(() => { const z = accInt(a); return z > 0.005 ? ` · <span class="up">+${INC ? '••••' : eur2(z).replace(' €', '')} € Zinsen</span>` : ''; })()}${a.sb && a.sb.length ? (() => { const t = a.sb.reduce((s, x) => s + x[1], 0), y = a.sb.filter(x => x[0].startsWith(T0.slice(0, 4))).reduce((s, x) => s + x[1], 0); return `<br><span class="up">Saveback bisher ${INC ? '••••' : eur2(t)}</span> <span class="mut">(${T0.slice(0, 4)}: ${INC ? '••••' : eur2(y)})</span>`; })() : ''}</small></div><div class="rt"><b>${eur2(v)}</b></div></div>`; }).join('')}
-        <div class="impk"><button class="chip sm" data-trimp="pick">Datei einlesen</button><small class="mut">Trade Republic: Kontostand, Zinsen und Saveback (Profil → Kontoauszüge → Transaktionsexport)</small><input type="file" id="trF" accept=".csv,text/csv,text/plain" hidden><div id="trBox"></div></div></div>
+        <div class="impk"><button class="chip sm" data-trimp="pick">Datei einlesen</button><small class="mut">Trade Republic (Profil → Kontoauszüge → Transaktionsexport) oder Scalable (Transaktionen als CSV): Kontostand und Zinsen. Die Datei ersetzt Handeinträge in ihrem Zeitraum.</small><input type="file" id="trF" accept=".csv,text/csv,text/plain" hidden><div id="trBox"></div></div></div>
       ${invBox(ICS.s, COL[0], 'Aktien & ETFs', S.length, sS, cS, 'ak')}
       ${invBox(ICS.k, COL[1], 'Krypto', K.length, sK, cK, 'kr')}
     </div>
@@ -1087,9 +1148,9 @@ function bookHtml(){ return `<h2>Buchung</h2><div class="card">${bookForm(accSel
 function accHtml(){ const i = accSel, a = ACC[i]; if (!a) { tab = 'home'; return homeHtml(); } const v = accNow(a), r = rateAt(a, dnum(T0)), R = (a.r || []).slice().sort((p, q) => q[0].localeCompare(p[0])), age = (Date.now() - Date.parse((a.ok || T0) + 'T12:00:00Z')) / 864e5;
   const ev = [...(a.h || []).map(e => ({d: e[0], k: 'h', v: +e[1]})), ...(a.tx || []).map((e, x) => ({d: e[0], k: 'x', v: +e[1], n: e[2], id: e[3], x}))];
   const CE = []; accWalk(a, dnum(T0), null, CE); CE.forEach(c => ev.push({d: dstr(c.d), k: c.k, v: c.v}));
-  ev.sort((p, q) => q.d.localeCompare(p.d) || ({adj: 0, h: 1, x: 2, z: 3}[p.k] - {adj: 0, h: 1, x: 2, z: 3}[q.k]));
+  ev.sort((p, q) => q.d.localeCompare(p.d) || ({adj: 0, h: 1, x: 2, f: 3, z: 4}[p.k] - {adj: 0, h: 1, x: 2, f: 3, z: 4}[q.k]));
   const ip = IPD(a), nc = nextCred(a);
-  const evRow = e => `<div class="hl"><span>${new Date(e.d).toLocaleDateString('de-DE')} · ${e.k === 'h' ? 'Kontostand' : e.k === 'z' ? 'Zinsen' : e.k === 'adj' ? 'Abgleich' : esc(e.n || (e.v >= 0 ? 'Einzahlung' : 'Auszahlung'))}</span><span><b class="${e.k === 'h' ? '' : cls(e.v)}">${e.k === 'h' ? eur2(e.v) : sg(e.v)}</b> ${e.k === 'h' || e.k === 'x' ? `<button data-edel="${i}:${e.k}:${e.k === 'h' ? e.d : e.x}">×</button>` : '<span class="xsp"></span>'}</span></div>`;
+  const evRow = e => `<div class="hl"><span>${new Date(e.d).toLocaleDateString('de-DE')} · ${e.k === 'h' ? 'Kontostand' : e.k === 'z' ? 'Zinsen' : e.k === 'adj' ? 'Abgleich' : e.k === 'f' ? 'Buchungen laut Datei' : esc(e.n || (e.v >= 0 ? 'Einzahlung' : 'Auszahlung'))}</span><span><b class="${e.k === 'h' ? '' : cls(e.v)}">${e.k === 'h' ? eur2(e.v) : sg(e.v)}</b> ${e.k === 'h' || e.k === 'x' ? `<button data-edel="${i}:${e.k}:${e.k === 'h' ? e.d : e.x}">×</button>` : '<span class="xsp"></span>'}</span></div>`;
   return `<div class="btnrow" style="margin-top:14px"><button class="chip sm" data-tab="home">‹ Übersicht</button></div>
     <div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(a, 44)}<div style="min-width:0;flex:1"><input class="inp nmi" data-an="${i}" value="${esc(a.n)}" aria-label="Name"></div></div>
       <div class="big" style="margin-top:10px">${eur2(v)}</div><div class="note" style="margin:0">${r ? `${r.toLocaleString('de-DE')} % Zinsen pro Jahr` : 'ohne Zinsen'}${lastEv(a) ? ` · letzte Eintragung ${new Date(lastEv(a)).toLocaleDateString('de-DE')}` : ''}</div>
@@ -1102,7 +1163,7 @@ function accHtml(){ const i = accSel, a = ACC[i]; if (!a) { tab = 'home'; return
       ${R.map(e => `<div class="hl"><span>ab ${new Date(e[0]).toLocaleDateString('de-DE')}</span><span><b>${(+e[1]).toLocaleString('de-DE')} %</b> <button data-rdel="${i}:${e[0]}">×</button></span></div>`).join('')}
       ${r > 0 ? `<div class="btnrow"><button class="chip" data-rok="${i}">✓ Zinssatz ist noch aktuell</button></div><p class="note">Bestätigt ${new Date(a.ok || T0).toLocaleDateString('de-DE')}${age > 90 ? ' – <span class="warn">bitte prüfen</span>' : ''}. Gerechnet als Jahreszins mit Zinseszins, wie bei Tagesgeld-Anbietern.</p>` : ''}</div>
     <h2>Verlauf</h2><div class="card">${ev.slice(0, 15).map(evRow).join('') || '<p class="note">Noch keine Einträge.</p>'}${ev.length > 15 ? `<details><summary class="note" style="cursor:pointer">${ev.length - 15} ältere Einträge anzeigen</summary>${ev.slice(15).map(evRow).join('')}</details>` : ''}
-      <p class="note">„Zinsen“ rechnet die Seite selbst aus. „Abgleich“ zeigt, wie weit sie von deinem eingetragenen Kontostand entfernt war.</p></div>
+      <p class="note">„Zinsen“ rechnet die Seite selbst aus. „Abgleich“ zeigt, wie weit sie von deinem eingetragenen Kontostand entfernt war.</p>${a.f ? `<p class="note">Aus der ${esc(a.f.src)}-Datei: ${a.f.R.map(r => dDE(r[0]) + ' bis ' + dDE(r[1])).join(', ')}. In dieser Zeit gelten nur die echten Buchungen und Zinsen.</p><div class="btnrow"><button class="chip" data-fdel="${i}">Eingelesenes entfernen</button></div>` : ''}</div>
     <h2>Einstellungen</h2><div class="card"><label class="note">Logo von Website (z. B. meinebank.de)<input class="inp" data-adom="${i}" value="${esc(a.dom || '')}" placeholder="${esc(domOf(a) || 'automatisch')}"></label>
       <div class="btnrow"><button class="chip" data-adel="${i}">Konto löschen</button></div></div>`; }
 function syncHtml(){ const S = window.HubSync; if (!S) return '<p class="note">Nicht verfügbar.</p>'; const x = S.status();
@@ -1165,7 +1226,7 @@ function taxLots(){ const out = [], real = {}, TXA = J('ak_tx', {}) || {}, PA = 
   return {out, real}; }
 // v42: schon verbraucht automatisch – Dividenden/Zinsen aus der Scalable-Datei (Aktien-App) und Zinsen der Konten dieser Bank (Finanzen)
 function taxUsedAuto(bank){ const y = TXYEAR(); let div = 0, zin = 0;
-  Object.values(J('ak_inc', {}) || {}).forEach(x => { if (!x || String(x[0]).slice(0, 4) !== y) return; if (!new RegExp(String(x[3] || 'Scalable').split(' ')[0], 'i').test(bank)) return; if (x[1] === 'z') zin += +x[2] || 0; else div += +x[2] || 0; });
+  Object.values(J('ak_inc', {}) || {}).forEach(x => { if (!x || String(x[0]).slice(0, 4) !== y) return; if (!new RegExp(String(x[3] || 'Scalable').split(' ')[0], 'i').test(bank)) return; if (x[1] === 'z') { if (!ACC.some(a => a.f && a.f.src === 'Scalable')) zin += +x[2] || 0; } else div += +x[2] || 0; });
   const key = bank.split(' ')[0].toLowerCase(), y0 = dnum(y + '-01-01');
   (typeof ACC !== 'undefined' ? ACC : []).forEach(a => { if (!String(a.n || '').toLowerCase().includes(key)) return; try { const E = []; accWalk(a, dnum(T0), null, E); E.forEach(e => { if (e.k === 'z' && e.d >= y0) zin += e.v; }); } catch (e) {} });
   return {div, zin, sum: div + zin}; }
@@ -1347,6 +1408,7 @@ document.addEventListener('click', async e => { const g = s => e.target.closest(
   if ((b = g('[data-edel]'))) { if (!sure('Diesen Eintrag wirklich löschen?')) return; const [i, k, x] = b.dataset.edel.split(':'), A = ACC[+i];
     if (k === 'h') A.h = A.h.filter(e => e[0] !== x); else { const t = A.tx[+x]; if (t && t[3]) ACC.forEach(o => o.tx = (o.tx || []).filter(e => e[3] !== t[3])); else A.tx.splice(+x, 1); }
     accSave(); await buildCurve(); render(); return; }
+  if ((b = g('[data-fdel]'))) { if (!sure('Eingelesene Buchungen, Zinsen und Saveback dieses Kontos wirklich entfernen? Ersetzte Handeinträge kommen dadurch nicht zurück.')) return; const A = ACC[+b.dataset.fdel]; delete A.f; delete A.zr; delete A.sb; accSave(); await buildCurve(); render(); return; }
   if ((b = g('[data-stk]'))) { const k = b.dataset.stk, x = $('st_' + k); SET.st = SET.st || {}; if (b.dataset.stm === '0') { delete SET.st[k]; setSave(); render(); return; }
     x.hidden = false; b.parentElement.querySelectorAll('button').forEach(y => y.classList.toggle('on', y === b)); if (!x.value) { x.value = SET.setup || T0; } SET.st[k] = x.value; setSave(); x.focus(); return; }
   if ((b = g('[data-setup]'))) { if (b.dataset.setup === '0') delete SET.setup; else { const v = $('setupD').value; if (!v) { toast('Bitte ein Datum wählen'); return; } SET.setup = v; } setSave(); toast('Gespeichert'); render(); return; }
